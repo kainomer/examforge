@@ -417,10 +417,12 @@ The comparison also caught a bug in our own first version: rounding each TOS cel
 
 ## 17. Contributors
 
-| Name | GitHub username | Role |
-|------|-----------------|------|
-| Member 1 (full name) | `@github-username` | Backend and data: models, database, seed data, REST API |
-| Member 2 (full name) | `@github-username` | Pipeline, external API and tests |
-| Member 3 (full name) | `@github-username` | Frontend and UI/UX, architecture page, AI slop comparison, deployment |
+| Name | GitHub username | Role in `docs/TEAM_PLAN.md` | Owns and presents |
+|------|-----------------|-----------------------------|-------------------|
+| Egie Boy Paragas Dela Cruz | [`@egie264394-dev`](https://github.com/egie264394-dev) | Member 1: Backend and data | Models and custom exceptions, SQLite schema, topic tree recursion, item, TOS and user services, REST API, security (CSRF, roles), seed data |
+| Lorren De Guzman Rabe | [`@lorrenrabe`](https://github.com/lorrenrabe) | Member 2: Pipeline, generator, external APIs, tests | Six-stage import pipeline, randomized test generator and PDF export, Open Trivia DB client, Gemini lesson generation (`services/gemini.py`, `services/lesson_reader.py`), the unit tests |
+| Patricia Capinpin | [`@kainomer`](https://github.com/kainomer) | Member 3: Frontend, docs, deployment | Pages and forest-themed UI, animated logo, architecture page, AI slop comparison, screenshots, README, GitHub repository and Render deployment |
+
+Every member reviews and merges pull requests from their own account, and everyone can explain every part of the system (`docs/DEFENSE.md`).
 
 Suggested split of work and commits per member: [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md). Q&A preparation: [`docs/DEFENSE.md`](docs/DEFENSE.md).
