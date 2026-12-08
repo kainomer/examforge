@@ -1,19 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Edit item' if item else 'New item' }}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{{ url_for('pages.items') }}">Item bank</a> / {{ 'Edit item #' ~ item.id if item else 'New item' }}</div>
+<div class="breadcrumb"><a href="{{ url_for('pages.items') }}">Question bank</a> / {{ 'Edit question #' ~ item.id if item else 'New question' }}</div>
 <div class="page-head">
   <div>
     <h1>{{ 'Edit item #' ~ item.id if item else 'Write a new item' }}</h1>
-    <p>{% if current_user.can_review() %}Items you save are approved right away.{% else %}New and edited items go to the program chair's review queue before they can appear in a test.{% endif %}</p>
+    <p>{% if current_user.can_review() %}Questions you save are approved right away.{% else %}New and edited questions go to the program chair's review queue before they can appear in a test.{% endif %}</p>
   </div>
 </div>
 
 {% if not item %}
-<div class="alert alert-info ai-hint">
-  {% from "_macros.html" import icon %}{{ icon('sparkle') }}
-  <span><b>Don't want to type every question?</b> Upload your lesson and let the AI write them, then just review.</span>
-  <a class="btn btn-sm btn-primary" href="{{ url_for('pages.import_items') }}#lesson-form">Generate from a lesson</a>
+<div class="alert alert-info">
+  <b>Have many questions?</b> <a href="{{ url_for('pages.import_items') }}">Upload them all at once</a> from a Word, PDF, PowerPoint or Excel file.
 </div>
 {% endif %}
 {% if errors.form %}<div class="alert alert-error" role="alert">{{ errors.form }}</div>{% endif %}

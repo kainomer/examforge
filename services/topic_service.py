@@ -107,35 +107,48 @@ def subjects(conn) -> list:
         "SELECT DISTINCT subject FROM topics WHERE subject <> '' ORDER BY subject")]
 
 
-def check_new_lesson_topic(conn, subject: str, unit_id, unit_name: str, lesson_name: str) -> dict:
-    """Validate a new unit/lesson typed on the lesson upload form without saving it.
-    Returns the cleaned values; raises ValidationError with a clear reason."""
+def subject_counts(conn) -> dict:
+    """Approved and pending question counts for each subject, for the Generate test page."""
+    counts = {}
+    for subject, status, n in conn.execute(
+            "SELECT t.subject, i.status, COUNT(*) FROM items i JOIN topics t ON t.id = i.topic_id "
+            "WHERE t.subject <> '' AND i.status IN ('approved', 'pending') GROUP BY t.subject, i.status"):
+        counts.setdefault(subject, {"approved": 0, "pending": 0})[status] = n
+    return counts
+
+
+def check_new_topic(subject: str, lesson_name: str, unit_name: str = "") -> dict:
+    """Validate a new subject / lesson typed on the Add questions form, without saving.
+    The unit is optional; when blank the lesson is filed under a unit named after the subject."""
     subject = " ".join((subject or "").split())
     lesson_name = " ".join((lesson_name or "").split())
-    unit_name = " ".join((unit_name or "").split())
+    unit_name = " ".join((unit_name or "").split()) or subject
     if len(subject) < 2:
-        raise ValidationError("Type the subject of the lesson (for example General Biology).")
+        raise ValidationError("Type the subject (for example General Biology).")
     if len(lesson_name) < 3:
-        raise ValidationError("Lesson name must be at least 3 characters.")
-    if unit_id and unit_id != "new":
-        unit = get_topic(conn, int(unit_id))
-        if unit["parent_id"] is not None:
-            raise ValidationError("Choose a unit, not a lesson, as the parent.")
-        unit_id, unit_name = unit["id"], unit["name"]
-    else:
-        if len(unit_name) < 3:
-            raise ValidationError("Unit name must be at least 3 characters.")
-        unit_id = None
+        raise ValidationError("Type the lesson name (at least 3 characters).")
+    if len(unit_name) < 2:
+        raise ValidationError("Unit name must be at least 2 characters.")
     if lesson_name.lower() == unit_name.lower():
-        raise ValidationError("Give the lesson a different name from its unit.")
-    return {"subject": subject, "unit_id": unit_id, "unit_name": unit_name, "lesson_name": lesson_name}
+        raise ValidationError("Give the lesson a different name from its unit or subject.")
+    return {"subject": subject, "unit_name": unit_name, "lesson_name": lesson_name}
 
 
-def save_new_lesson_topic(conn, plan: dict) -> int:
-    """Create the unit (if new) and the lesson from check_new_lesson_topic(). Reuses
-    topics that already exist with the same name. Returns the lesson's id."""
-    unit_id = plan["unit_id"] or get_or_create_topic(conn, plan["unit_name"], plan["subject"])
+def save_new_topic(conn, plan: dict) -> int:
+    """Create the unit (if new) and the lesson from check_new_topic(). Reuses topics
+    that already exist with the same name. Returns the lesson's id."""
+    unit_id = get_or_create_topic(conn, plan["unit_name"], plan["subject"])
     return get_or_create_topic(conn, plan["lesson_name"], plan["subject"], unit_id)
+
+
+def subject_groups(conn) -> list:
+    """Units and lessons grouped by subject: [{"subject", "units": [{"unit", "lessons"}]}]."""
+    all_topics = list_topics(conn)
+    by_subject = {}
+    for unit in (t for t in all_topics if t["parent_id"] is None):
+        lessons = [t for t in all_topics if t["parent_id"] == unit["id"]]
+        by_subject.setdefault(unit["subject"] or "Other", []).append({"unit": unit, "lessons": lessons})
+    return [{"subject": name, "units": units} for name, units in sorted(by_subject.items())]
 
 
 def get_or_create_topic(conn, name: str, subject: str = "", parent_id=None) -> int:

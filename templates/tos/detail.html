@@ -2,17 +2,17 @@
 {% from "_macros.html" import icon %}
 {% block title %}{{ tos.title }}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{{ url_for('pages.tos_list') }}">Tables of specifications</a> / {{ tos.title }}</div>
+<div class="breadcrumb"><a href="{{ url_for('pages.tos_list') }}">Test blueprints</a> / {{ tos.title }}</div>
 <div class="page-head">
   <div>
     <h1>{{ tos.title }} {% if tos.is_template %}<span class="badge b-template">Template</span>{% endif %}</h1>
-    <p>{{ tos.total_items }} items &middot; {{ tos.subject }}{% if owner %} &middot; by {{ owner.full_name }}{% endif %}</p>
+    <p>{{ tos.total_items }} questions &middot; {{ tos.subject }}{% if owner %} &middot; by {{ owner.full_name }}{% endif %}</p>
   </div>
   <div class="page-actions">
     <a class="btn" href="{{ url_for('pages.tos_new', copy=tos.id) }}">{{ icon('copy') }} Copy</a>
     {% if current_user.can_manage_templates() or tos.owner_id == current_user.id %}
     <a class="btn" href="{{ url_for('pages.tos_edit', tos_id=tos.id) }}">{{ icon('edit') }} Edit</a>
-    <button class="btn btn-danger" data-delete="/api/tos/{{ tos.id }}" data-redirect="{{ url_for('pages.tos_list') }}" data-title="Delete this TOS?" data-message="Tests already generated from it are kept.">{{ icon('trash') }} Delete</button>
+    <button class="btn btn-danger" data-delete="/api/tos/{{ tos.id }}" data-redirect="{{ url_for('pages.tos_list') }}" data-title="Delete this blueprint?" data-message="Tests already generated from it are kept.">{{ icon('trash') }} Delete</button>
     {% endif %}
     <a class="btn btn-primary" href="{{ url_for('pages.generate', tos_id=tos.id) }}">{{ icon('generate') }} Generate test</a>
   </div>

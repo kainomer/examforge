@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, flow_steps %}
+{% block title %}Questions added{% endblock %}
+{% block content %}
+{{ flow_steps('questions') }}
+{% set saved = run.records_out %}
+{% set skipped = run.rejected %}
+<section class="card done-card {{ 'is-good' if saved else 'is-warn' }}">
+  <div class="done-icon" aria-hidden="true">{{ icon('check' if saved else 'empty') }}</div>
+  <div class="done-text">
+    {% if saved %}
+    <h1>{{ saved }} question{{ 's' if saved != 1 }} added to the bank</h1>
+    <p>
+      {% if current_user.can_review() %}They are waiting in the review queue. Approve them so they can be used in tests.
+      {% else %}They are waiting for the program chair to approve them. You can still read and edit them.{% endif %}
+    </p>
+    {% else %}
+    <h1>No new questions were added</h1>
+    <p>None of the {{ run.records_in }} question{{ 's' if run.records_in != 1 }} could be saved. The reasons are below.</p>
+    {% endif %}
+    <div class="done-stats">
+      <span class="done-stat ok"><b>{{ saved }}</b> saved</span>
+      <span class="done-stat {{ 'bad' if skipped else '' }}"><b>{{ skipped }}</b> skipped</span>
+    </div>
+  </div>
+  <div class="done-actions">
+    {% if saved %}
+      {% if current_user.can_review() %}
+      <a class="btn btn-primary btn-lg" href="{{ url_for('pages.review') }}">{{ icon('review') }} Review them now</a>
+      {% else %}
+      <a class="btn btn-primary btn-lg" href="{{ url_for('pages.items', status='pending', mine='1') }}">{{ icon('bank') }} See my new questions</a>
+      {% endif %}
+    {% endif %}
+    <a class="btn {{ '' if saved else 'btn-primary btn-lg' }}" href="{{ url_for('pages.import_items') }}">{{ icon('import') }} Add more questions</a>
+  </div>
+</section>
+
+{% if run.errors %}
+<section class="card">
+  <h2>Skipped questions</h2>
+  <p class="small muted">Fix these in your file and upload it again. Questions that were saved will not be added twice.</p>
+  <ul class="skip-list">
+    {% for e in run.errors %}
+    {% set r = e.reason %}
+    {% if 'already in the bank' in r %}{% set plain = 'Already in the question bank' %}
+    {% elif 'earlier in this file' in r %}{% set plain = 'Appears twice in this file' %}
+    {% elif 'answer' in r|lower and 'missing' in r|lower %}{% set plain = 'No answer was given (add an "Answer:" line)' %}
+    {% elif 'stem' in r|lower and 'missing' in r|lower %}{% set plain = 'The question text is empty' %}
+    {% elif 'choices' in r and 'at least' in r %}{% set plain = 'Multiple choice needs at least 3 choices (a. b. c.)' %}
+    {% elif 'separated by |' in r %}{% set plain = r|replace(' separated by |', '') %}
+    {% else %}{% set plain = r %}{% endif %}
+    <li>
+      <span class="skip-no">#{{ e.row_number }}</span>
+      <div><div class="skip-q">{{ e.raw.stem or '(no question text)' }}</div>
+        <div class="skip-why">{{ icon('help') }} {{ plain }}</div></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<p class="small muted done-tech">For the technical view of this upload, see <a href="{{ url_for('pages.pipeline_page', run=run.id) }}">how it was processed</a>.</p>
+{% endblock %}

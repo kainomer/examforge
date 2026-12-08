@@ -178,7 +178,25 @@ def seed_tos_and_tests(conn, users, rng) -> None:
                     WHERE times_used > 0""")
     conn.execute("UPDATE pipeline_runs SET started_at = datetime(started_at, '-160 days'), "
                  "finished_at = datetime(finished_at, '-160 days') WHERE source = 'seed'")
+    spread_item_dates(conn, rng, now)
     conn.commit()
+
+
+def spread_item_dates(conn, rng, now) -> None:
+    """Spread when the sample questions were written over the school term, so the dashboard's
+    monthly chart looks like real use instead of every question added today.
+    A question is written before its first use in a test; questions still waiting for review are recent."""
+    rows = conn.execute("""SELECT i.id, i.status, MIN(u.used_at) AS first_used
+                           FROM items i LEFT JOIN item_usage u ON u.item_id = i.id GROUP BY i.id""").fetchall()
+    for r in rows:
+        if r["status"] == "pending":
+            when = now - timedelta(days=rng.randint(0, 20), hours=rng.randint(0, 23))
+        elif r["first_used"]:
+            first = datetime.strptime(r["first_used"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            when = first - timedelta(days=rng.randint(3, 40), hours=rng.randint(0, 23))
+        else:
+            when = now - timedelta(days=rng.randint(5, 175), hours=rng.randint(0, 23))
+        conn.execute("UPDATE items SET created_at = ?, updated_at = ? WHERE id = ?", (stamp(when), stamp(when), r["id"]))
 
 
 def seed(conn, seed_value: int = 42) -> dict:
@@ -200,7 +218,7 @@ def seed_if_empty(conn) -> bool:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Load ExamForge sample data.")
+    parser = argparse.ArgumentParser(description="Load NexTest sample data.")
     parser.add_argument("--keep", action="store_true", help="only seed when the database is empty")
     parser.add_argument("--yes", action="store_true", help="do not ask before deleting the database")
     args = parser.parse_args(argv)

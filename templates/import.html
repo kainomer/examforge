@@ -1,232 +1,248 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
-{% block title %}Import items{% endblock %}
+{% from "_macros.html" import icon, flow_steps %}
+{% block title %}Add questions{% endblock %}
 {% block content %}
+{{ flow_steps('questions') }}
 <div class="page-head">
   <div>
-    <h1>Add questions in bulk</h1>
-    <p>Let the AI write questions from your lesson, or import a CSV file. Everything runs through the pipeline (Acquire, Validate, Clean, Process, Store, Serve) and waits in the review queue before it can be used in a test.</p>
+    <h1>Add questions</h1>
+    <p>Save your questions in the question bank, for any subject. Tests are made later from these questions on the <a href="{{ url_for('pages.generate') }}">Generate test</a> page.</p>
   </div>
-  <div class="page-actions"><a class="btn" href="{{ url_for('pages.pipeline_page') }}">{{ icon('pipeline') }} View pipeline runs</a></div>
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('pages.item_new') }}">{{ icon('bank') }} Type a question</a>
+    <a class="btn" href="{{ url_for('pages.pipeline_page') }}">{{ icon('pipeline') }} Import history</a>
+  </div>
 </div>
 
-<form class="card lesson-card" id="lesson-form" method="post" enctype="multipart/form-data" novalidate data-busy-form data-busy-label="Reading your lesson and writing questions... this can take up to a minute">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="hidden" name="source" value="lesson">
-  <div class="card-head">
-    <h2>{{ icon('sparkle') }} Generate questions from a lesson <span class="badge {{ 'b-approved' if ai_enabled else 'b-retired' }}">{{ 'AI ready' if ai_enabled else 'AI not set up yet' }}</span></h2>
-  </div>
-  <p class="muted lesson-intro">Upload your lesson, tell ExamForge how many questions you want, and the AI (Google Gemini) writes them for you. You still check every question in the review queue before it goes into a test.</p>
-
-  {% if not ai_enabled %}
-  <div class="alert alert-warn setup-steps">
-    <strong>One-time setup (about 2 minutes, free):</strong>
-    <ol>
-      <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, sign in with a Google account and press <b>Create API key</b>.</li>
-      <li>Open the <code>.env</code> file in the project folder and paste it after <code>GEMINI_API_KEY=</code>.</li>
-      <li>Stop the app (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and run it again. This card turns on.</li>
-    </ol>
-  </div>
-  {% endif %}
-
-  <fieldset class="lesson-grid" {% if not ai_enabled %}disabled{% endif %}>
-    <div class="lesson-step">
-      <div class="step-title"><span class="path-num-sm">1</span> Upload the lesson</div>
-      <label class="dropzone" for="lesson">
-        {{ icon('import') }}
-        <span class="dz-main" data-file-name>Click to choose a file, or drag it here</span>
-        <span class="dz-sub">PDF, Word (.docx), PowerPoint (.pptx), text (.txt, .md) or a picture (.png, .jpg). Up to 10 MB.</span>
-        <input id="lesson" name="lesson" type="file" accept="{{ lesson_accept }}" required>
-      </label>
+<div class="upload-layout">
+  <form class="card upload-card" method="post" enctype="multipart/form-data" novalidate data-busy-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="source" value="file">
+    <div class="upload-head">
+      <h2>Put questions in the bank</h2>
+      <p class="muted">Three quick steps. Only steps 1 and 2 are required.</p>
     </div>
 
-    <div class="lesson-step">
-      <div class="step-title"><span class="path-num-sm">2</span> Choose what you need</div>
-      <div class="form-grid">
-        <div class="field full">
-          <label for="lesson-topic">Save the questions under this topic</label>
-          <select id="lesson-topic" name="topic_id" required>
-            <option value="new">+ New topic (another subject or a new lesson)</option>
-            {% for grp in topic_groups %}
-            <optgroup label="{{ grp.unit.name }}{{ ' · ' ~ grp.unit.subject if grp.unit.subject }}">
-              {% for t in grp.topics %}<option value="{{ t.id }}" {% if loop.first and grp is sameas topic_groups[0] %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
-            </optgroup>
-            {% endfor %}
-          </select>
-          <div class="hint">Lesson from a different subject? Pick <b>+ New topic</b> at the top of the list.</div>
-        </div>
-        <div class="field full new-topic" data-new-topic hidden>
-          <div class="new-topic-box">
-            <div class="form-grid">
-              <div class="field">
-                <label for="new-subject">Subject</label>
-                <input id="new-subject" name="new_subject" type="text" list="subject-list" placeholder="e.g. General Biology" autocomplete="off">
-                <datalist id="subject-list">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist>
-              </div>
-              <div class="field">
-                <label for="new-unit">Unit</label>
-                <select id="new-unit" name="new_unit_id">
-                  <option value="new">+ New unit</option>
-                  {% for grp in topic_groups %}<option value="{{ grp.unit.id }}">{{ grp.unit.name }}</option>{% endfor %}
-                </select>
-              </div>
-              <div class="field" data-new-unit-name>
-                <label for="new-unit-name">New unit name</label>
-                <input id="new-unit-name" name="new_unit_name" type="text" placeholder="e.g. Unit 1: The Cell">
-              </div>
-              <div class="field">
-                <label for="new-lesson">Lesson name</label>
-                <input id="new-lesson" name="new_lesson_name" type="text" placeholder="e.g. Parts of the Cell">
-                <div class="hint">Filled in from the file name. Change it if you like.</div>
-              </div>
-            </div>
-            <p class="small muted" style="margin:6px 0 0">The unit and lesson are added to Topics only after the questions are written.</p>
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">1</span>
+        <div><h3><label for="topic">Where do these questions belong?</label></h3>
+          <p class="small muted">Every question in the file goes to this subject and lesson.</p></div>
+      </div>
+      <div class="up-step-body">
+        <select id="topic" name="topic_id" required>
+          {% for grp in topic_groups %}
+          <optgroup label="{{ grp.unit.subject ~ ' · ' if grp.unit.subject }}{{ grp.unit.name }}">
+            {% for t in grp.topics %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        <div class="new-topic" id="new-topic" hidden>
+          <input type="hidden" name="topic_id" value="new" disabled data-new-id>
+          <div class="new-topic-fields">
+            <div class="field"><label for="new-subject">Subject</label>
+              <input id="new-subject" name="new_subject" type="text" list="subject-list" placeholder="e.g. General Biology" autocomplete="off">
+              <datalist id="subject-list">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
+            <div class="field"><label for="new-lesson">Lesson</label>
+              <input id="new-lesson" name="new_lesson" type="text" placeholder="e.g. Parts of the Cell"></div>
+            <div class="field"><label for="new-unit">Unit <span class="muted">(optional)</span></label>
+              <input id="new-unit" name="new_unit" type="text" placeholder="Blank = same as the subject"></div>
           </div>
+          <p class="small muted">Pick an existing subject from the suggestions or type a new one. It is added to Topics when you import.</p>
+        </div>
+        <button type="button" class="link-btn" data-new-toggle aria-expanded="false" aria-controls="new-topic">+ Not in the list? Add a new subject or lesson</button>
+      </div>
+    </section>
+
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">2</span>
+        <div><h3>Add your questions</h3>
+          <p class="small muted">Upload your questions or your lecture notes, or type the questions right here. Not sure how to write them? See the guide on the right.</p></div>
+      </div>
+      <div class="up-step-body">
+        <div class="seg up-mode" role="tablist" aria-label="How to add the questions">
+          <button type="button" role="tab" aria-selected="true" data-mode="file">{{ icon('import') }} Upload a file</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="type">{{ icon('edit') }} Type or paste</button>
+        </div>
+        <div class="up-type" data-panel="type" hidden>
+          <label class="sr-only" for="pasted">Questions</label>
+          <textarea id="pasted" name="pasted" rows="11" spellcheck="true" placeholder="1. Which function returns the length of a list?&#10;a. len()&#10;b. size()&#10;c. count()&#10;Answer: a&#10;&#10;2. A list can hold mixed types.&#10;Answer: True"></textarea>
+          <p class="small muted">Same format as the file: number each question, put choices on their own lines, end with <code>Answer:</code>. You can paste straight from Word or Google Docs.</p>
+        </div>
+        <label class="dropzone" for="file" data-panel="file">
+          {{ icon('import') }}
+          <span class="dz-main" data-file-name>Click to choose a file, or drag it here</span>
+          <span class="file-chips" aria-hidden="true">
+            <span class="chip chip-word">DOCX</span><span class="chip chip-ppt">PPTX</span><span class="chip chip-pdf">PDF</span><span class="chip chip-xls">XLSX</span><span class="chip chip-txt">TXT</span>
+          </span>
+          <input id="file" name="file" type="file" accept="{{ accept }}" required>
+        </label>
+      </div>
+    </section>
+
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">3</span>
+        <div><h3>Set the level <span class="up-optional">Optional</span></h3>
+          <p class="small muted">Used for questions that have no <code>Difficulty:</code> or <code>Bloom:</code> line of their own.</p></div>
+      </div>
+      <div class="up-step-body upload-fields">
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" name="difficulty">{% for d in difficulties %}<option value="{{ d }}" {% if d == 'average' %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}</select>
         </div>
         <div class="field">
-          <label for="lesson-count">How many questions</label>
-          <input id="lesson-count" name="count" type="number" min="1" max="{{ max_lesson_items }}" value="10" required>
-          <div class="hint">1 to {{ max_lesson_items }} at a time.</div>
-        </div>
-        <div class="field">
-          <label for="lesson-bloom">Bloom level</label>
-          <select id="lesson-bloom" name="bloom"><option value="any">Mixed (recommended)</option>{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
-        </div>
-        <div class="field full">
-          <span class="label" id="diff-label">Difficulty</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="diff-label">
-            <label><input type="radio" name="difficulty" value="mixed" checked><span>Mixed</span></label>
-            {% for d in difficulties %}<label><input type="radio" name="difficulty" value="{{ d }}"><span>{{ d|capitalize }}</span></label>{% endfor %}
-          </div>
-          <div class="hint">Mixed follows the usual 30% easy, 50% average, 20% difficult split.</div>
-        </div>
-        <div class="field full">
-          <span class="label" id="type-label">Types of questions</span>
-          <div class="check-row" role="group" aria-labelledby="type-label">
-            <label class="check"><input type="checkbox" name="item_types" value="mcq" checked> Multiple choice</label>
-            <label class="check"><input type="checkbox" name="item_types" value="tf" checked> True or false</label>
-            <label class="check"><input type="checkbox" name="item_types" value="identification"> Identification</label>
-          </div>
+          <label for="bloom">Bloom level</label>
+          <select id="bloom" name="bloom">{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="lesson-step lesson-go">
-      <div class="step-title"><span class="path-num-sm">3</span> Generate and review</div>
-      <p class="small muted">The new questions are saved as <b>pending</b>. Open the review queue to approve, edit or reject each one.</p>
-      <button class="btn btn-primary btn-lg" type="submit">{{ icon('sparkle') }} Generate questions</button>
+    <div class="upload-foot">
+      <p class="small muted">{{ icon('review') }} New questions wait in the review queue until the program chair approves them.</p>
+      <button class="btn btn-primary btn-lg" type="submit">{{ icon('import') }} Import questions</button>
     </div>
-  </fieldset>
-</form>
-
-<h2 class="section-title">Other ways to import</h2>
-<div class="grid grid-3">
-  <form class="card stack" method="post" enctype="multipart/form-data" novalidate data-busy-form>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="source" value="csv">
-    <h3>Upload a CSV file</h3>
-    <p class="small muted">Columns: <code>item_type, topic, stem, choices, answer, difficulty, bloom, points</code>. Separate choices with <code>|</code>. Topic names must match the topic list.</p>
-    <div class="field"><label for="file">CSV file (UTF-8, up to 2 MB)</label><input id="file" name="file" type="file" accept=".csv,text/csv" required></div>
-    <a class="small" href="{{ url_for('pages.sample_csv') }}">{{ icon('download') }} Download a sample CSV with 30 rows</a>
-    <button class="btn btn-primary" type="submit">Run the pipeline</button>
   </form>
 
-  <form class="card stack" method="post" novalidate data-busy-form>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="source" value="trivia">
-    <h3>Open Trivia DB</h3>
-    <p class="small muted">Free external API (no key). Imports sample computer science questions into the <em>Computer Science Trivia</em> topic. Results are cached for 24 hours.</p>
-    <div class="field"><label for="amount">How many questions</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
-    <div class="field"><label for="difficulty">Difficulty</label>
-      <select id="difficulty" name="difficulty"><option value="">Any</option><option value="easy">Easy</option><option value="average">Average (medium)</option><option value="difficult">Difficult (hard)</option></select></div>
-    <button class="btn btn-primary" type="submit">Fetch and import</button>
-  </form>
-
-  <form class="card stack" id="ai-form" novalidate>
-    <h3>Quick AI draft by topic <span class="badge {{ 'b-approved' if ai_enabled else 'b-retired' }}">{{ 'Live' if ai_enabled else 'Inactive' }}</span></h3>
-    <p class="small muted">No lesson file? Gemini drafts 3 items from the topic name alone. They go to the review queue like any other item.</p>
-    <div class="field"><label for="ai-topic">Topic</label><select id="ai-topic" name="topic_id" {% if not ai_enabled %}disabled{% endif %}>{% for t in topics %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
-    <div class="form-grid">
-      <div class="field"><label for="ai-diff">Difficulty</label><select id="ai-diff" name="difficulty" {% if not ai_enabled %}disabled{% endif %}>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
-      <div class="field"><label for="ai-type">Type</label><select id="ai-type" name="item_type" {% if not ai_enabled %}disabled{% endif %}><option value="mcq">Multiple choice</option><option value="tf">True or false</option><option value="identification">Identification</option></select></div>
+  <aside class="card format-card" aria-labelledby="format-title">
+    <h2 id="format-title">How to write the file</h2>
+    <div class="format-block">
+      <h3>Easiest: start from a template</h3>
+      <div class="format-downloads">
+        <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='docx') }}">{{ icon('download') }} Word template</a>
+        <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='xlsx') }}">{{ icon('download') }} Excel template</a>
+      </div>
     </div>
-    <button class="btn" type="submit" {% if not ai_enabled %}disabled{% endif %}>Draft 3 items</button>
-  </form>
+    <div class="format-block">
+      <h3>Or write it like this</h3>
+      <p class="small muted">Number each question, put the choices on their own lines, and end with an <b>Answer</b> line.</p>
+<pre class="format-sample">1. Which function returns the
+   length of a list?
+a. len()
+b. size()
+c. count()
+Answer: a
+
+2. A list can hold mixed types.
+Answer: True
+
+3. What keyword defines a function?
+Answer: def</pre>
+    </div>
+    <div class="format-block format-notes">
+      <h3>Only have lecture notes?</h3>
+      <p class="small muted">Upload them as they are. Lines written as <b>Term: description</b> become questions, and the term is the answer:</p>
+<pre class="format-sample">WSDL: An XML file that describes
+   what a web service offers.</pre>
+      <p class="small muted">&rarr; <i>Which term matches this description?</i> &nbsp;Answer: <b>WSDL</b>. The other terms in the file become the wrong choices.</p>
+    </div>
+    <div class="format-block">
+      <h3>The question type is set for you</h3>
+      <ul class="format-rules small">
+        <li><b>Has choices</b> &rarr; multiple choice</li>
+        <li><b>Answer is True or False</b> &rarr; true or false</li>
+        <li><b>Any other answer</b> &rarr; identification</li>
+      </ul>
+      <p class="small muted">In Excel, use one row per question with the columns <b>Question, A, B, C, D, Answer</b>.</p>
+    </div>
+  </aside>
 </div>
+
+<form class="card trivia-strip" method="post" novalidate data-busy-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="source" value="trivia">
+  <div class="trivia-text">
+    <h3>No questions yet?</h3>
+    <p class="small muted">Get free sample computer science questions from Open Trivia DB to try the system.</p>
+  </div>
+  <div class="trivia-fields">
+    <div class="field"><label for="amount">How many</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
+    <div class="field"><label for="t-difficulty">Difficulty</label>
+      <select id="t-difficulty" name="difficulty"><option value="">Any</option>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Get sample questions</button>
+  </div>
+</form>
 {% endblock %}
 {% block scripts %}
 <script>
 document.querySelectorAll('[data-busy-form]').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     const file = form.querySelector('input[type=file]');
-    if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
-    if (form.id === 'lesson-form' && !form.querySelector('input[name=item_types]:checked')) {
-      e.preventDefault(); EF.toast('Tick at least one type of question.', 'error'); return;
-    }
-    if (form.id === 'lesson-form' && form.topic_id.value === 'new') {
-      const need = [['new_subject', 'Type the subject of the lesson.'], ['new_lesson_name', 'Type a lesson name.']];
-      if (form.new_unit_id.value === 'new') need.splice(1, 0, ['new_unit_name', 'Type a name for the new unit.']);
-      const missing = need.find(function (n) { return form[n[0]].value.trim().length < 2; });
-      if (missing) { e.preventDefault(); EF.toast(missing[1], 'error'); form[missing[0]].focus(); return; }
-    }
-    EF.busy(form.querySelector('button[type=submit]'), true, form.dataset.busyLabel || 'Running pipeline...');
+    const typed = form.querySelector('#pasted');
+    if (typed && !typed.closest('[hidden]')) {
+      if (!typed.value.trim()) { e.preventDefault(); EF.toast('Type or paste your questions first.', 'error'); typed.focus(); return; }
+    } else if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
+    EF.busy(form.querySelector('button[type=submit]'), true, 'Importing...');
   });
 });
 
-// lesson drop zone: show the chosen file and accept drag and drop
+// "+ New subject or lesson": swap the topic list for the subject / lesson fields
+const newBox = document.getElementById('new-topic');
+const topicSel = document.getElementById('topic');
+const newId = document.querySelector('[data-new-id]');
+const newBtn = document.querySelector('[data-new-toggle]');
+document.querySelectorAll('[data-new-toggle]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const open = newBox.hidden;
+    newBox.hidden = !open; topicSel.disabled = open; topicSel.hidden = open; newId.disabled = !open;
+    newBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    newBtn.textContent = open ? '\u2190 Choose from the list instead' : '+ Not in the list? Add a new subject or lesson';
+    if (open) document.getElementById('new-subject').focus();
+  });
+});
+document.querySelector('[data-busy-form]').addEventListener('submit', function (e) {
+  if (newBox.hidden) return;
+  const miss = [['new-subject', 'Type the subject.'], ['new-lesson', 'Type the lesson name.']].find(function (f) {
+    return document.getElementById(f[0]).value.trim().length < 2; });
+  if (miss) { e.preventDefault(); e.stopImmediatePropagation(); EF.toast(miss[1], 'error'); document.getElementById(miss[0]).focus(); }
+}, true);
+
 const zone = document.querySelector('.dropzone');
-const lessonInput = document.getElementById('lesson');
+const input = document.getElementById('file');
 const nameEl = document.querySelector('[data-file-name]');
 function showFile() {
-  const f = lessonInput.files[0];
+  const f = input.files[0];
   if (!f) return;
   nameEl.textContent = f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
   zone.classList.add('has-file');
-  if (f.size > 10 * 1048576) EF.toast('This file is larger than 10 MB. Choose a smaller file.', 'error');
+  if (f.size > 10 * 1048576) EF.toast('This file is larger than 10 MB.', 'error');
 }
-lessonInput.addEventListener('change', showFile);
-
-// "+ New topic": show the subject / unit / lesson fields only when chosen
-const topicSel = document.getElementById('lesson-topic');
-const newBox = document.querySelector('[data-new-topic]');
-const unitSel = document.getElementById('new-unit');
-const unitNameField = document.querySelector('[data-new-unit-name]');
-const lessonName = document.getElementById('new-lesson');
-function syncTopic() {
-  if (!newBox) return;
-  newBox.hidden = topicSel.value !== 'new';
-  unitNameField.hidden = unitSel.value !== 'new';
-  if (!newBox.hidden && !lessonName.value && lessonInput.files[0]) {
-    lessonName.value = lessonInput.files[0].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-  }
-}
-topicSel.addEventListener('change', function () { syncTopic(); if (!newBox.hidden) document.getElementById('new-subject').focus(); });
-if (unitSel) unitSel.addEventListener('change', syncTopic);
-lessonInput.addEventListener('change', syncTopic);
-syncTopic();
+input.addEventListener('change', showFile);
 ['dragenter', 'dragover'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('drag'); }); });
 ['dragleave', 'drop'].forEach(function (ev) { zone.addEventListener(ev, function () { zone.classList.remove('drag'); }); });
 zone.addEventListener('drop', function (e) {
   e.preventDefault();
-  if (lessonInput.closest('fieldset').disabled || !e.dataTransfer.files.length) return;
-  lessonInput.files = e.dataTransfer.files;
+  if (!e.dataTransfer.files.length) return;
+  input.files = e.dataTransfer.files;
   showFile();
 });
-
-const ai = document.getElementById('ai-form');
-ai.addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const btn = ai.querySelector('button');
-  EF.busy(btn, true, 'Drafting...');
-  try {
-    const data = Object.fromEntries(new FormData(ai).entries());
-    data.count = 3;
-    const res = await EF.api('POST', '/api/ai/draft', data);
-    window.location.href = '/pipeline?run=' + res.run.run_id;
-  } catch (err) {
-    EF.toast(err.error || 'AI drafting failed.', 'error');
-    EF.busy(btn, false);
-  }
+// Step 2: upload a file or type the questions. Only the visible one is sent.
+const modeBtns = document.querySelectorAll('.up-mode [data-mode]');
+modeBtns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const mode = btn.dataset.mode;
+    modeBtns.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+    document.querySelectorAll('[data-panel]').forEach(function (el) { el.hidden = el.dataset.panel !== mode; });
+    const fileIn = document.getElementById('file'), typed = document.getElementById('pasted');
+    fileIn.disabled = mode !== 'file'; typed.disabled = mode !== 'type';
+    if (mode === 'type') typed.focus();
+  });
 });
+document.getElementById('pasted').disabled = true;
+
+// Coming from "Add questions for this subject" on Generate test: pick that subject
+const presetSubject = {{ preset_subject|tojson }};
+if (presetSubject) {
+  const grp = Array.from(topicSel.querySelectorAll('optgroup')).find(function (g) {
+    return g.label.split(' \u00b7 ')[0].trim().toLowerCase() === presetSubject.toLowerCase(); });
+  if (grp && grp.querySelector('option')) {
+    topicSel.value = grp.querySelector('option').value;
+  } else {
+    newBtn.click();
+    document.getElementById('new-subject').value = presetSubject;
+    document.getElementById('new-lesson').focus();
+  }
+}
 </script>
 {% endblock %}

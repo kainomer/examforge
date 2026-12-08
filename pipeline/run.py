@@ -144,7 +144,7 @@ def main(argv=None) -> int:
     from db import connect, init_schema
     from services.trivia import client_from_config
 
-    parser = argparse.ArgumentParser(description="Run the ExamForge item import pipeline.")
+    parser = argparse.ArgumentParser(description="Run the NexTest item import pipeline.")
     parser.add_argument("--source", choices=("csv", "trivia"), default="csv")
     parser.add_argument("--file", default=str(Config.RAW_DIR / "items_sample.csv"))
     parser.add_argument("--amount", type=int, default=10)

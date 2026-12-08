@@ -29,7 +29,7 @@ class TestPaperPDF(FPDF):
     def header(self):
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(110, 110, 110)
-        self.cell(0, 6, self.header_text, align="R")
+        self.cell(0, 6, self.header_text, align="L")
         self.ln(8)
         self.set_text_color(0, 0, 0)
 
@@ -43,33 +43,45 @@ class TestPaperPDF(FPDF):
 def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
     title = pdf_safe(test["title"])
     label = test_set["label"]
-    pdf = TestPaperPDF(f"ExamForge  |  {title}  |  Set {label}",
+    pdf = TestPaperPDF(f"NexTest  |  {title}  |  Set {label}",
                        f"Set {label}" + ("  ANSWER KEY" if with_key else ""))
     pdf.alias_nb_pages()
     pdf.add_page()
     width = pdf.w - pdf.l_margin - pdf.r_margin
 
     pdf.set_font("Helvetica", "B", 15)
-    pdf.multi_cell(width, 8, title + (" - Answer Key" if with_key else ""), align="C")
+    pdf.multi_cell(width, 8, title + (" - Answer Key" if with_key else ""), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 10)
     total = sum(e["points"] for e in test_set["items"])
-    pdf.cell(0, 6, f"Set {label}   |   {len(test_set['items'])} items   |   {total} points",
+    pdf.cell(width, 6, f"Set {label}   |   {len(test_set['items'])} items   |   {total} points",
              align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(3)
+    pdf.ln(4)
 
     if with_key:
+        # No. | Answer | Points | Item ID: the answer gets most of the width
+        cols = [("No.", width * 0.12), ("Answer", width * 0.52), ("Points", width * 0.16), ("Item ID", width * 0.20)]
         pdf.set_font("Helvetica", "B", 10)
-        col = width / 4
-        for header in ("No.", "Answer", "Points", "Item ID"):
-            pdf.cell(col, 7, header, border=1, align="C")
+        pdf.set_fill_color(225, 242, 232)
+        pdf.set_draw_color(120, 120, 120)
+        for header, w in cols:
+            pdf.cell(w, 8, header, border=1, align="C", fill=True)
         pdf.ln()
         pdf.set_font("Helvetica", "", 10)
-        for row in test_set["answer_key"]:
-            pdf.cell(col, 6, str(row["no"]), border=1, align="C")
-            pdf.cell(col, 6, pdf_safe(row["answer"])[:40], border=1, align="C")
-            pdf.cell(col, 6, str(row["points"]), border=1, align="C")
-            pdf.cell(col, 6, f"#{row['item_id']}", border=1, align="C")
+        for i, row in enumerate(test_set["answer_key"]):
+            pdf.set_fill_color(247, 250, 248)
+            fill = i % 2 == 1  # light stripes make long keys easier to read
+            answer = pdf_safe(row["answer"])
+            while pdf.get_string_width(answer) > cols[1][1] - 4 and len(answer) > 4:
+                answer = answer[:-4] + "..."
+            pdf.cell(cols[0][1], 7, str(row["no"]), border=1, align="C", fill=fill)
+            pdf.cell(cols[1][1], 7, answer, border=1, align="C", fill=fill)
+            pdf.cell(cols[2][1], 7, str(row["points"]), border=1, align="C", fill=fill)
+            pdf.cell(cols[3][1], 7, f"#{row['item_id']}", border=1, align="C", fill=fill)
             pdf.ln()
+        pdf.ln(3)
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.cell(cols[0][1] + cols[1][1], 7, "Total", align="R")
+        pdf.cell(cols[2][1], 7, str(total), align="C", new_x="LMARGIN", new_y="NEXT")
         return bytes(pdf.output())
 
     pdf.set_font("Helvetica", "", 10)
@@ -90,16 +102,37 @@ def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
         pdf.cell(0, 7, pdf_safe(f"Test {part['roman']}. {part['title']}"),
                  new_x="LMARGIN", new_y="NEXT")
         pdf.set_font("Helvetica", "I", 9)
-        pdf.multi_cell(width, 5, instructions.get(part["item_type"], ""))
+        pdf.multi_cell(width, 5, instructions.get(part["item_type"], ""), new_x="LMARGIN", new_y="NEXT")
         pdf.ln(1)
         for entry in part["items"]:
             pdf.set_font("Helvetica", "", 10)
             prefix = f"_____ {entry['no']}. "
-            pdf.multi_cell(width, 5.4, pdf_safe(prefix + entry["stem"]))
+            question, _, code = entry["stem"].partition("\n\n")  # same split as the web print page
+            code_lines = code.rstrip().splitlines() if code.strip() else []
+            choice_rows = len(entry["choices"]) if entry["item_type"] == "mcq" else 0
+            needed = 6 + len(code_lines) * 4.4 + choice_rows * 5.2 + 4
+            if code_lines and needed < 200 and pdf.get_y() + needed > pdf.page_break_trigger:
+                pdf.add_page()  # keep a question, its code and its choices on one page
+            pdf.multi_cell(width, 5.4, pdf_safe(prefix + question), new_x="LMARGIN", new_y="NEXT")
+            if code_lines:
+                # code in a monospaced font, indented, with a grey bar on the left
+                pdf.set_font("Courier", "", 9)
+                top = pdf.get_y() + 1
+                pdf.set_y(top)
+                for line in code_lines:
+                    pdf.set_x(pdf.l_margin + 14)
+                    pdf.cell(width - 14, 4.4, pdf_safe(line.replace("\t", "    ")), new_x="LMARGIN", new_y="NEXT")
+                pdf.set_draw_color(150, 150, 150)
+                pdf.set_line_width(0.5)
+                if pdf.get_y() > top:  # a very long block may still cross a page
+                    pdf.line(pdf.l_margin + 11.5, top, pdf.l_margin + 11.5, pdf.get_y())
+                pdf.set_line_width(0.2)
+                pdf.set_y(pdf.get_y() + 1.5)
+                pdf.set_font("Helvetica", "", 10)
             if entry["item_type"] == "mcq":
                 for index, choice in enumerate(entry["choices"]):
                     pdf.set_x(pdf.l_margin + 12)
-                    pdf.multi_cell(width - 12, 5.2, pdf_safe(f"{LETTERS[index]}. {choice}"))
+                    pdf.multi_cell(width - 12, 5.2, pdf_safe(f"{LETTERS[index]}. {choice}"), new_x="LMARGIN", new_y="NEXT")
             pdf.ln(1.5)
     return bytes(pdf.output())
 

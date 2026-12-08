@@ -6,7 +6,7 @@ whole family in one place and turn it into a friendly JSON or flash message.
 
 
 class ExamForgeError(Exception):
-    """Base class for all ExamForge errors."""
+    """Base class for all NexTest errors (the class keeps its original name)."""
 
     status_code = 400
 
@@ -59,21 +59,13 @@ class AuthenticationError(ExamForgeError):
 
 
 class ExternalServiceError(ExamForgeError):
-    """An external API (Open Trivia DB, Gemini) failed or timed out."""
+    """An external API (Open Trivia DB) failed or timed out."""
 
     status_code = 502
 
 
 class TriviaServiceError(ExternalServiceError):
     """Open Trivia DB is unavailable, rate limited or returned no results."""
-
-
-class AIDraftServiceError(ExternalServiceError):
-    """Gemini drafting is not configured or failed."""
-
-
-class LessonFileError(ValidationError):
-    """An uploaded lesson file is the wrong type, too big, empty or unreadable."""
 
 
 class PipelineError(ExamForgeError):

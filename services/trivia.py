@@ -27,7 +27,7 @@ RESPONSE_CODES = {
     4: "Open Trivia DB session token has run out of questions.",
     5: "Open Trivia DB rate limit reached. Wait 5 seconds and try again.",
 }
-USER_AGENT = "ExamForge/1.0 (ELEC4 case study; educational use)"
+USER_AGENT = "NexTest/1.0 (ELEC4 case study; educational use)"
 
 
 class TriviaClient:

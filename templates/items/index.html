@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon %}
-{% block title %}Item bank{% endblock %}
+{% block title %}Question bank{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Item bank</h1>
-    <p>Search and filter every question by topic, difficulty, type and status. Data loads from <code>GET /api/items</code>.</p>
+    <h1>Question bank</h1>
+    <p>Find any question by words, lesson, difficulty, type or review status. Click a question to see or edit it.</p>
   </div>
   <div class="page-actions">
     <a class="btn" href="{{ url_for('pages.import_items') }}">{{ icon('import') }} Import</a>
-    <a class="btn btn-primary" href="{{ url_for('pages.item_new') }}">{{ icon('plus') }} New item</a>
+    <a class="btn btn-primary" href="{{ url_for('pages.item_new') }}">{{ icon('plus') }} New question</a>
   </div>
 </div>
 
-<form id="filters" class="filters card" style="padding:14px" role="search" aria-label="Filter items">
-  <div class="field grow"><label for="q">Search</label><input id="q" name="q" type="search" placeholder="Words in the question or answer"></div>
+<form id="filters" class="filters card" style="padding:14px" role="search" aria-label="Filter questions">
+  <div class="field grow"><label for="q">Search</label><input id="q" name="q" type="search" autocomplete="off" placeholder="Words in the question or answer"></div>
   <div class="field"><label for="topic_id">Topic</label>
     <select id="topic_id" name="topic_id"><option value="">All topics</option>
       {% for t in topics %}<option value="{{ t.id }}">{{ ' ' if t.parent_id }}{{ t.name }}</option>{% endfor %}
@@ -27,19 +27,19 @@
     <select id="status" name="status"><option value="">Any</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="retired">Retired</option></select></div>
   <div class="field"><label for="sort">Sort</label>
     <select id="sort" name="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="most_used">Most used</option><option value="least_used">Least used</option><option value="topic">Topic</option></select></div>
-  <label class="check" style="grid-column:1/-1"><input type="checkbox" name="mine" value="1"> Only items I wrote</label>
+  <label class="check" style="grid-column:1/-1"><input type="checkbox" name="mine" value="1"> Only questions I wrote</label>
 </form>
 
 <div class="table-wrap" aria-live="polite">
   <table>
-    <thead><tr><th class="num">#</th><th>Question</th><th class="hide-sm">Topic</th><th>Difficulty</th><th class="hide-sm">Type</th><th>Status</th><th class="num hide-sm">Used</th><th class="right">Actions</th></tr></thead>
+    <thead><tr><th class="num">#</th><th>Question</th><th class="hide-sm">Topic</th><th>Difficulty</th><th class="hide-sm">Type</th><th>Status</th><th class="num hide-sm">Used</th><th class="actions-col">Actions</th></tr></thead>
     <tbody id="rows">
       {% for _ in range(6) %}<tr><td colspan="8"><div class="skeleton"></div></td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 <div class="pager">
-  <span id="summary" class="small muted">Loading items...</span>
+  <span id="summary" class="small muted">Loading questions...</span>
   <div class="page-actions">
     <button class="btn btn-sm" id="prev" type="button">Previous</button>
     <button class="btn btn-sm" id="next" type="button">Next</button>
@@ -61,7 +61,7 @@
     const params = new URLSearchParams(new FormData(form));
     params.set('page', page);
     params.set('limit', 20);
-    summary.textContent = 'Loading items...';
+    summary.textContent = 'Loading questions...';
     try {
       const data = await EF.api('GET', '/api/items?' + params.toString());
       pages = data.pages;
@@ -74,7 +74,7 @@
 
   function render(data) {
     if (!data.items.length) {
-      rows.innerHTML = '<tr><td colspan="8"><div class="empty"><p>No items match these filters.</p><a class="btn btn-sm" href="/items/new">Write a new item</a></div></td></tr>';
+      rows.innerHTML = '<tr><td colspan="8"><div class="empty"><p>No questions match these filters.</p><a class="btn btn-sm" href="/items/new">Write a new question</a></div></td></tr>';
     } else {
       rows.innerHTML = data.items.map(function (it) {
         const canEdit = chair || it.author_id === me;
@@ -87,16 +87,16 @@
           '<td class="hide-sm small">' + typeLabel[it.item_type] + '</td>' +
           '<td><span class="badge b-' + it.status + '">' + it.status + '</span></td>' +
           '<td class="num hide-sm">' + it.times_used + '</td>' +
-          '<td class="right nowrap">' + (canEdit ?
+          '<td class="actions-col nowrap">' + (canEdit ?
             '<a class="btn btn-sm btn-ghost" href="/items/' + it.id + '/edit">Edit</a>' +
-            '<button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/items/' + it.id + '" data-title="Delete item #' + it.id + '?" data-message="The question will be removed from the bank. Items already used in a test can only be retired by the program chair.">Delete</button>'
+            '<button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/items/' + it.id + '" data-title="Delete question #' + it.id + '?" data-message="The question will be removed from the bank. Questions already used in a test can only be retired by the program chair.">Delete</button>'
             : '<a class="btn btn-sm btn-ghost" href="/items/' + it.id + '">View</a>') + '</td>' +
           '</tr>';
       }).join('');
     }
     const start = data.total ? (data.page - 1) * data.limit + 1 : 0;
     const end = Math.min(data.page * data.limit, data.total);
-    summary.textContent = 'Showing ' + start + ' to ' + end + ' of ' + data.total + ' items (page ' + data.page + ' of ' + data.pages + ')';
+    summary.textContent = 'Showing ' + start + ' to ' + end + ' of ' + data.total + ' questions (page ' + data.page + ' of ' + data.pages + ')';
     document.getElementById('prev').disabled = data.page <= 1;
     document.getElementById('next').disabled = data.page >= data.pages;
   }
@@ -106,7 +106,7 @@
   document.getElementById('prev').addEventListener('click', function () { if (page > 1) { page--; load(); } });
   document.getElementById('next').addEventListener('click', function () { if (page < pages) { page++; load(); } });
   const preset = new URLSearchParams(location.search);
-  ['status', 'topic_id', 'difficulty'].forEach(function (k) { if (preset.get(k)) form.elements[k].value = preset.get(k); });
+  ['q', 'status', 'topic_id', 'difficulty'].forEach(function (k) { if (preset.get(k)) form.elements[k].value = preset.get(k); });
   if (preset.get('mine') === '1') form.elements.mine.checked = true;
   document.addEventListener('ef:deleted', function () { load(); });
   load();
