@@ -2,7 +2,7 @@
 
 A Python Flask system where instructors build a reviewed bank of exam items and generate randomized test sets (Set A, B, C...) with answer keys from a table of specifications.
 
-**Live URL:** `https://YOUR-SERVICE.up.railway.app` (replace after deploying, see section 14)
+**Live URL:** https://examforge-bv40.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
 **Case study:** CS-10, ELEC4 Python Case Study, Pangasinan State University, BSIT IV, 1st Semester SY 2026-2027
 **Test accounts:** `chair` / `ExamForge2026` (program chair) and `instructor` / `ExamForge2026` (instructor)
 
@@ -63,7 +63,7 @@ Phone layout: ![Mobile](docs/screenshots/engineered-mobile.png)
 | External API calls | requests (timeouts, error handling, file cache) |
 | Configuration | python-dotenv (`.env`) |
 | Testing | unittest and unittest.mock (built in) |
-| Hosting | Railway, connected to GitHub (`railway.json`), SQLite on a persistent volume |
+| Hosting | Render free web service, connected to GitHub (`render.yaml`; `railway.json` as an alternative) |
 
 **Installed Python modules** (`pip freeze`, identical to `requirements.txt`):
 
@@ -85,7 +85,7 @@ Phone layout: ![Mobile](docs/screenshots/engineered-mobile.png)
 | fpdf2 | 2.9.0 | PDF test papers and answer keys |
 | fonttools | 4.69.1 | Used by fpdf2 |
 | pillow | 13.0.0 | Used by fpdf2 |
-| gunicorn | 27.0.1 | Production server on Railway |
+| gunicorn | 27.0.1 | Production server on Render |
 
 Check them yourself with `pip list` (readable table) or `pip freeze` (exact `name==version` lines for requirements.txt).
 
@@ -95,7 +95,7 @@ The full architecture page is part of the deployed system at **`/architecture`**
 
 ```mermaid
 flowchart TB
-  U["Users: Instructor, Program Chair, API client"] -->|HTTPS| H["Railway service: gunicorn app:app"]
+  U["Users: Instructor, Program Chair, API client"] -->|HTTPS| H["Render web service: gunicorn app:app"]
   H --> F["Frontend: Jinja2 pages, app.css, app.js, Chart.js, Mermaid"]
   F -->|"fetch() JSON under /api"| B["Backend: Flask routes, security, services, pipeline, models"]
   B -->|"sqlite3 with ? placeholders"| D[("SQLite: users, topics, items, tos, tests, test_sets, item_usage, pipeline_runs")]
@@ -262,14 +262,14 @@ Open http://127.0.0.1:8000 and sign in with `chair` / `ExamForge2026`. (Port 800
 |----------|---------|---------|
 | `SECRET_KEY` | long random string | Signs session cookies. Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `DATABASE_PATH` | `data/examforge.db` | SQLite file location |
-| `AUTO_SEED` | `1` | Load sample data automatically when the database is empty (the first start on a new volume) |
+| `AUTO_SEED` | `1` | Load sample data automatically when the database is empty (needed on the Render free tier, whose disk resets) |
 | `DEFAULT_EXCLUDE_DAYS` | `30` | Default number of days to hold back recently used items |
 | `OPENTDB_BASE_URL` | `https://opentdb.com/api.php` | Open Trivia DB endpoint |
 | `OPENTDB_CACHE_HOURS` | `24` | How long Open Trivia DB results stay cached |
 | `HTTP_TIMEOUT` | `6` | Seconds before an external call gives up |
 | `GEMINI_API_KEY` | blank | Optional; blank keeps AI generation Inactive. Get a free key at https://aistudio.google.com/apikey, paste it here and restart the app |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name |
-| `SESSION_COOKIE_SECURE` | `0` locally, `1` on Railway | HTTPS-only cookies |
+| `SESSION_COOKIE_SECURE` | `0` locally, `1` on Render | HTTPS-only cookies |
 
 ## 12. Database setup and sample data
 
@@ -287,7 +287,7 @@ erDiagram
   pipeline_runs ||--o{ pipeline_errors : rejects
 ```
 
-Seed command: `python -m scripts.seed` (rebuilds `data/examforge.db`). On Railway the app seeds itself on the first start, when the database on the volume is empty. All names and emails are made up (`@examforge.test`) and every password is stored as a scrypt hash. Code-output questions in the sample bank get their answers by actually running the code, so the answer keys are correct.
+Seed command: `python -m scripts.seed` (rebuilds `data/examforge.db`). On Render the app seeds itself on start when the database is empty. All names and emails are made up (`@examforge.test`) and every password is stored as a scrypt hash. Code-output questions in the sample bank get their answers by actually running the code, so the answer keys are correct.
 
 | User role | Sample accounts |
 |-----------|-----------------|
@@ -341,27 +341,21 @@ What each test file covers:
 
 ## 14. Deployment
 
-**Platform:** Railway (connected to this GitHub repository). New accounts start with a 30-day trial (one-time $5 credit, higher limits), then move to the permanent Free plan ($0, $5 of usage each month, no credit card). `render.yaml` is kept as a backup option for Render.
+**Platform:** Render free web service, connected to this GitHub repository.
 
 1. Push the repository to GitHub.
-2. Sign in to [railway.com](https://railway.com) with the GitHub account that can see the repository, then **New Project > Deploy from GitHub repo** and pick it. Railway reads `requirements.txt` and `.python-version` (Python 3.12) and uses `railway.json`: start command `gunicorn app:app --workers 1 --threads 4 --timeout 180` (gunicorn listens on Railway's `$PORT` by itself), health check `/api/health`, restart on failure.
-3. Add a **Volume** (right-click the project canvas, or press Ctrl+K and type Volume), attach it to the service and set the mount path to `/data`. This keeps the SQLite database between restarts and redeploys.
-4. In the service's **Variables**, add:
-   | Variable | Value |
-   |---|---|
-   | `SECRET_KEY` | a long random string; make one with `python -c "import secrets; print(secrets.token_hex(32))"` |
-   | `DATABASE_PATH` | `/data/examforge.db` |
-   | `SESSION_COOKIE_SECURE` | `1` |
-   | `AUTO_SEED` | `1` |
-   | `GEMINI_API_KEY` | your key (optional; switches AI generation on) |
-   | `GEMINI_MODEL` | `gemini-2.5-flash` |
+2. Sign in to [render.com](https://render.com) with GitHub, then **New > Blueprint** and pick the repository. `render.yaml` sets the build command `pip install -r requirements.txt`, the start command `gunicorn app:app --workers 1 --threads 4 --timeout 180`, the health check `/api/health` and the environment variables (a random `SECRET_KEY` is generated).
+   (Or **New > Web Service** and enter the same build and start commands and the variables from `.env.example` by hand.)
+3. Optional: add `GEMINI_API_KEY` in the Render dashboard (**Environment**) to switch AI generation on. The key is never put in the repository.
+4. After the first deploy, open the URL: the empty database seeds itself in a few seconds.
+5. Test on the live URL: sign in, upload a lesson, generate a test, import from Open Trivia DB, register a new user.
+6. Put the live URL at the top of this README, in the repository's About box and in the group sign-up sheet. Every merge to `main` redeploys automatically.
 
-   The other variables in `.env.example` have working defaults. The app refuses to start on Railway or Render without a real `SECRET_KEY`.
-5. **Settings > Networking > Generate Domain** gives a `https://...up.railway.app` address. On the first start the empty database seeds itself in a few seconds.
-6. Test on the live URL: sign in, upload a lesson, generate a test, import from Open Trivia DB, register a new user.
-7. Put the live URL at the top of this README, in the repository's About box and in the group sign-up sheet. Every merge to `main` redeploys automatically.
+The app refuses to start on Render (or Railway) without a real `SECRET_KEY`, so a deployed copy can never run with the development secret.
 
-**Free-plan limits:** each service gets 1 vCPU and 0.5 GB RAM, one 0.5 GB volume and no custom domain. The service sleeps after 5 to 10 minutes without traffic and wakes on the next visit, so open the URL a minute before presenting. If the monthly $5 of usage runs out, the service stops until the next billing cycle (the volume and its data are kept). One worker is used so SQLite is not written by several processes at once.
+**Free-tier limits we ran into:** the service sleeps after 15 minutes without traffic and takes about a minute to wake, so open the URL a few minutes before presenting. The free plan has no permanent disk, so the SQLite file resets on every restart or redeploy; that is why `AUTO_SEED=1` reloads the sample data. Items added during the demo disappear after a restart. One worker is used so SQLite is not written by several processes at once.
+
+**Alternative: Railway.** `railway.json` is also included (same start command and health check). On Railway, connect the repository with **New Project > Deploy from GitHub repo**, attach a volume at `/data`, and set `SECRET_KEY`, `DATABASE_PATH=/data/examforge.db`, `SESSION_COOKIE_SECURE=1`, `AUTO_SEED=1` and optionally `GEMINI_API_KEY`. The volume keeps the database between restarts. We chose Render for this case study because it is free without a trial and Railway's free plan allows only one project.
 
 ## 15. AI slop vs engineered comparison
 

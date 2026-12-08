@@ -29,7 +29,7 @@ GitHub only counts commits whose email matches the member's GitHub account.
 |--------|-----------------------------------------------------------------|
 | **Member 1: Backend and data** | `config.py`, `db.py`, `factory.py`, `app.py`, `security.py`, `models/`, `services/item_service.py`, `services/topic_service.py`, `services/tos_service.py`, `services/user_service.py`, `services/stats_service.py`, `routes/api.py`, `scripts/` |
 | **Member 2: Pipeline, generator, external API, tests** | `pipeline/`, `services/generator.py`, `services/test_service.py`, `services/trivia.py`, `services/gemini.py`, `services/export_service.py`, `data/raw/`, `tests/` |
-| **Member 3: Frontend, docs, deployment** | `routes/pages.py`, `templates/`, `static/`, `docs/architecture.html`, `docs/pipeline.md`, `ai-slop/`, `docs/screenshots/`, `railway.json`, `README.md` |
+| **Member 3: Frontend, docs, deployment** | `routes/pages.py`, `templates/`, `static/`, `docs/architecture.html`, `docs/pipeline.md`, `ai-slop/`, `docs/screenshots/`, `render.yaml`, `README.md` |
 
 Everyone still learns every part (section 15 of the guide): use `docs/DEFENSE.md` for mock Q&A.
 
@@ -50,7 +50,7 @@ Everyone still learns every part (section 15 of the guide): use `docs/DEFENSE.md
 | 4 | `test/unit-tests` | 2 | `tests/` | `test: unit tests for stages, classes, API and mocked APIs` |
 | 4 | `docs/architecture` | 3 | `docs/architecture.html`, `docs/pipeline.md` | `docs: architecture page and pipeline diagram` |
 | 4 | `feat/ai-slop-compare` | 3 | `ai-slop/`, `templates/compare.html`, `docs/slop-comparison.json` | `feat: AI slop comparison with tests` |
-| 4 | `chore/deploy` | 3 | `railway.json`, `docs/screenshots/`, `README.md`, `docs/test-results.txt` | `docs: README, screenshots and Railway deployment` |
+| 4 | `chore/deploy` | 3 | `render.yaml`, `docs/screenshots/`, `README.md`, `docs/test-results.txt` | `docs: README, screenshots and Render deployment` |
 
 For each row:
 ```bash
@@ -76,4 +76,4 @@ Then open a pull request on GitHub, ask a teammate to review it (Reviewers), and
 | 1 to 2 | AI slop vs engineered (Compare page, `python ai-slop/compare.py`) | Member 3 |
 | 1 to 2 | GitHub contributors and README | Member 1 |
 
-Rehearse twice with a timer, on the live URL and the PC you will use. Open the live URL a few minutes early (Railway sleeps after 5 to 10 idle minutes and wakes on the first visit).
+Rehearse twice with a timer, on the live URL and the PC you will use. Open the live URL 5 minutes early (Render wakes in about a minute).
