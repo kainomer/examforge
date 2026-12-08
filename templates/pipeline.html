@@ -37,7 +37,7 @@
   <div class="card-head"><h2>Pipeline diagram</h2><span class="small muted">Short-label version of docs/pipeline.md (scroll sideways)</span></div>
   <pre class="mermaid" id="pipeline-diagram">
 flowchart LR
-  A["1 Acquire<br/>CSV, Open Trivia DB, AI"] --> B{"2 Validate"}
+  A["1 Acquire<br/>CSV, Open Trivia DB"] --> B{"2 Validate"}
   B -->|valid| C["3 Clean<br/>dedupe with sets"]
   B -->|invalid| X[("pipeline_errors")]
   C -->|duplicate| X

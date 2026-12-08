@@ -203,12 +203,6 @@ class TestPipelineAndOtherAPI(AppTestCase):
         self.assertEqual(res.status_code, 502)
         self.assertEqual(list(res.get_json()), ["error"])
 
-    def test_ai_inactive_without_key(self):
-        self.login()
-        self.assertFalse(self.client.get("/api/ai/status").get_json()["enabled"])
-        res = self.api("POST", "/api/ai/draft", {"topic_id": self.topics["Lesson 1"]})
-        self.assertEqual(res.status_code, 502)
-
     def test_users_endpoints_are_chair_only(self):
         self.login()
         self.assertEqual(self.client.get("/api/users").status_code, 403)

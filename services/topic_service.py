@@ -107,37 +107,6 @@ def subjects(conn) -> list:
         "SELECT DISTINCT subject FROM topics WHERE subject <> '' ORDER BY subject")]
 
 
-def check_new_lesson_topic(conn, subject: str, unit_id, unit_name: str, lesson_name: str) -> dict:
-    """Validate a new unit/lesson typed on the lesson upload form without saving it.
-    Returns the cleaned values; raises ValidationError with a clear reason."""
-    subject = " ".join((subject or "").split())
-    lesson_name = " ".join((lesson_name or "").split())
-    unit_name = " ".join((unit_name or "").split())
-    if len(subject) < 2:
-        raise ValidationError("Type the subject of the lesson (for example General Biology).")
-    if len(lesson_name) < 3:
-        raise ValidationError("Lesson name must be at least 3 characters.")
-    if unit_id and unit_id != "new":
-        unit = get_topic(conn, int(unit_id))
-        if unit["parent_id"] is not None:
-            raise ValidationError("Choose a unit, not a lesson, as the parent.")
-        unit_id, unit_name = unit["id"], unit["name"]
-    else:
-        if len(unit_name) < 3:
-            raise ValidationError("Unit name must be at least 3 characters.")
-        unit_id = None
-    if lesson_name.lower() == unit_name.lower():
-        raise ValidationError("Give the lesson a different name from its unit.")
-    return {"subject": subject, "unit_id": unit_id, "unit_name": unit_name, "lesson_name": lesson_name}
-
-
-def save_new_lesson_topic(conn, plan: dict) -> int:
-    """Create the unit (if new) and the lesson from check_new_lesson_topic(). Reuses
-    topics that already exist with the same name. Returns the lesson's id."""
-    unit_id = plan["unit_id"] or get_or_create_topic(conn, plan["unit_name"], plan["subject"])
-    return get_or_create_topic(conn, plan["lesson_name"], plan["subject"], unit_id)
-
-
 def get_or_create_topic(conn, name: str, subject: str = "", parent_id=None) -> int:
     row = conn.execute("SELECT id FROM topics WHERE lower(name) = lower(?)", (name.strip(),)).fetchone()
     if row:

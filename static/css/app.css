@@ -678,45 +678,19 @@ dialog { border-radius: var(--radius); }
   a { color: #000; text-decoration: none; }
 }
 
-/* ---------- lesson to AI questions (import page) ---------- */
-.lesson-card { border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background:
-  radial-gradient(400px 160px at 100% 0%, color-mix(in srgb, #f2c14e 14%, transparent), transparent 70%), var(--surface); }
-.lesson-card .card-head h2 svg { animation: twinkle-soft 2.6s ease-in-out infinite; }
-.lesson-intro { max-width: 80ch; }
-.setup-steps ol { margin: 6px 0 0; padding-left: 20px; }
-.setup-steps li { margin: 3px 0; }
-kbd { font: 600 .8em var(--font-mono); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--surface); color: var(--ink); }
-.lesson-grid { border: 0; padding: 0; margin: 8px 0 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
-.lesson-grid[disabled] { opacity: .55; }
-.lesson-step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-.lesson-go { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.lesson-go p { margin: 0; flex: 1; min-width: 220px; }
-.lesson-go .step-title { margin: 0; }
-.step-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 1.02rem; margin-bottom: 12px; }
-.path-num-sm { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #f2c14e; color: #4a3210; font: 800 .78rem var(--font-body); }
-.dropzone {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
-  min-height: 210px; padding: 20px; border: 2.5px dashed var(--line-strong); border-radius: 16px; background: var(--surface);
-  cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
-}
-.dropzone svg { width: 40px; height: 40px; stroke: var(--accent); animation: bob-lg 2.4s ease-in-out infinite; }
-.dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
-.dropzone.drag { transform: scale(1.01); }
-.dropzone.has-file { border-style: solid; border-color: var(--green); background: var(--green-soft); }
-.dropzone:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.dz-main { font-weight: 800; }
-.dz-sub { font-size: .82rem; color: var(--muted); max-width: 36ch; }
-.dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
-.check-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+/* ---------- import page: three ways to add questions ---------- */
+.add-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; align-items: start; }
+.add-ways > .card { margin: 0; }
+.add-way { display: flex; flex-direction: column; gap: 12px; }
+.add-way p { margin: 0; }
+.add-way .btn { align-self: flex-start; }
+.step-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; }
+.path-num-sm { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #f2c14e; color: #4a3210; font: 800 .8rem var(--font-body); flex-shrink: 0; }
+.how-to { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem; }
+.how-to svg { width: 15px; height: 15px; vertical-align: -2px; }
+.csv-help summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.csv-help ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .btn-lg { min-height: 48px; padding: 10px 22px; font-size: 1rem; }
-.section-title { margin: 28px 0 12px; }
-@keyframes twinkle-soft { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(12deg); } }
-@keyframes bob-lg { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@media (max-width: 860px) { .lesson-grid { grid-template-columns: 1fr; } .dropzone { min-height: 160px; } }
-.ai-hint { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ai-hint svg { width: 20px; height: 20px; stroke: var(--accent); flex-shrink: 0; }
-.new-topic-box { border: 2px dashed color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 14px; padding: 14px; background: var(--surface); animation: rise .35s ease both; }
-[data-new-topic][hidden], [data-new-unit-name][hidden] { display: none; }
 optgroup { font-style: normal; font-weight: 800; color: var(--muted); }
 option { font-weight: 500; color: var(--ink); }
 

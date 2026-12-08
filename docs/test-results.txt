@@ -10,7 +10,6 @@ test_list_filters_and_bad_filter (test_api.TestItemsAPI.test_list_filters_and_ba
 test_other_instructor_cannot_edit_403 (test_api.TestItemsAPI.test_other_instructor_cannot_edit_403) ... ok
 test_review_is_chair_only (test_api.TestItemsAPI.test_review_is_chair_only) ... ok
 test_validation_errors_are_400_with_one_format (test_api.TestItemsAPI.test_validation_errors_are_400_with_one_format) ... ok
-test_ai_inactive_without_key (test_api.TestPipelineAndOtherAPI.test_ai_inactive_without_key) ... ok
 test_csv_upload_runs_pipeline (test_api.TestPipelineAndOtherAPI.test_csv_upload_runs_pipeline) ... ok
 test_topics_and_stats (test_api.TestPipelineAndOtherAPI.test_topics_and_stats) ... ok
 test_trivia_import_success_and_failure (test_api.TestPipelineAndOtherAPI.test_trivia_import_success_and_failure) ... ok
@@ -22,46 +21,17 @@ test_generate_requires_tos (test_api.TestTosAndTestsAPI.test_generate_requires_t
 test_generate_short_bank_is_409 (test_api.TestTosAndTestsAPI.test_generate_short_bank_is_409) ... ok
 test_tos_create_preview_update_delete (test_api.TestTosAndTestsAPI.test_tos_create_preview_update_delete) ... ok
 test_tos_weights_must_total_100 (test_api.TestTosAndTestsAPI.test_tos_weights_must_total_100) ... ok
-test_draft_calls_api_with_key_header (test_external.TestGeminiDrafter.test_draft_calls_api_with_key_header) ... ok
-test_draft_failure (test_external.TestGeminiDrafter.test_draft_failure) ... ok
-test_inactive_without_key (test_external.TestGeminiDrafter.test_inactive_without_key) ... ok
-test_parse_reply (test_external.TestGeminiDrafter.test_parse_reply) ... ok
 test_amount_boundaries (test_external.TestTriviaClient.test_amount_boundaries) ... ok
 test_api_response_code_errors (test_external.TestTriviaClient.test_api_response_code_errors) ... ok
 test_http_error_and_rate_limit (test_external.TestTriviaClient.test_http_error_and_rate_limit) ... ok
 test_maps_questions_and_unescapes_html (test_external.TestTriviaClient.test_maps_questions_and_unescapes_html) ... ok
 test_second_call_uses_cache (test_external.TestTriviaClient.test_second_call_uses_cache) ... ok
 test_timeout_gives_friendly_error (test_external.TestTriviaClient.test_timeout_gives_friendly_error) ... ok
-test_busy_and_slow_gemini_give_clear_messages (test_lesson_ai.TestGenerateFromLesson.test_busy_and_slow_gemini_give_clear_messages) ... Gemini m answered 503 (try 1)
-Gemini m answered 503 (try 2)
-Gemini gemini-2.5-flash-lite answered 503 (try 1)
-Gemini gemini-2.5-flash-lite answered 503 (try 2)
-ok
-test_busy_gemini_is_retried_then_backup_model_used (test_lesson_ai.TestGenerateFromLesson.test_busy_gemini_is_retried_then_backup_model_used) ... Gemini gemini-2.5-flash answered 503 (try 1)
-Gemini gemini-2.5-flash answered 503 (try 2)
-ok
-test_inactive_without_key (test_lesson_ai.TestGenerateFromLesson.test_inactive_without_key) ... ok
-test_parse_forces_the_requested_options (test_lesson_ai.TestGenerateFromLesson.test_parse_forces_the_requested_options) ... ok
-test_pdf_lesson_is_attached (test_lesson_ai.TestGenerateFromLesson.test_pdf_lesson_is_attached) ... ok
-test_rate_limit_message (test_lesson_ai.TestGenerateFromLesson.test_rate_limit_message) ... ok
-test_refused_request_shows_googles_reason (test_lesson_ai.TestGenerateFromLesson.test_refused_request_shows_googles_reason) ... Gemini refused the lesson request: 400 API key not valid.
-ok
-test_text_lesson_goes_in_the_prompt (test_lesson_ai.TestGenerateFromLesson.test_text_lesson_goes_in_the_prompt) ... ok
-test_validates_options_before_calling_gemini (test_lesson_ai.TestGenerateFromLesson.test_validates_options_before_calling_gemini) ... ok
-test_after_generating_each_role_is_shown_where_the_questions_went (test_lesson_ai.TestLessonImportPage.test_after_generating_each_role_is_shown_where_the_questions_went) ... ok
-test_after_generating_the_chair_is_sent_to_the_review_queue (test_lesson_ai.TestLessonImportPage.test_after_generating_the_chair_is_sent_to_the_review_queue) ... ok
-test_bad_file_shows_reason (test_lesson_ai.TestLessonImportPage.test_bad_file_shows_reason) ... ok
-test_chair_can_file_items_under_a_new_subject (test_lesson_ai.TestLessonImportPage.test_chair_can_file_items_under_a_new_subject) ... ok
-test_instructor_can_add_a_new_topic_and_items_stay_pending (test_lesson_ai.TestLessonImportPage.test_instructor_can_add_a_new_topic_and_items_stay_pending) ... ok
-test_new_topic_needs_names (test_lesson_ai.TestLessonImportPage.test_new_topic_needs_names) ... ok
-test_new_topic_under_existing_unit_and_no_topic_left_when_ai_fails (test_lesson_ai.TestLessonImportPage.test_new_topic_under_existing_unit_and_no_topic_left_when_ai_fails) ... ok
-test_page_explains_setup_when_ai_is_off (test_lesson_ai.TestLessonImportPage.test_page_explains_setup_when_ai_is_off) ... ok
-test_upload_creates_pending_items_through_the_pipeline (test_lesson_ai.TestLessonImportPage.test_upload_creates_pending_items_through_the_pipeline) ... ok
-test_pdf_and_images_are_sent_as_files (test_lesson_ai.TestLessonReader.test_pdf_and_images_are_sent_as_files) ... ok
-test_plain_text (test_lesson_ai.TestLessonReader.test_plain_text) ... ok
-test_reads_powerpoint_slides_in_order (test_lesson_ai.TestLessonReader.test_reads_powerpoint_slides_in_order) ... ok
-test_reads_word_paragraphs (test_lesson_ai.TestLessonReader.test_reads_word_paragraphs) ... ok
-test_rejects_bad_files (test_lesson_ai.TestLessonReader.test_rejects_bad_files) ... ok
+test_chair_is_sent_to_review_and_duplicates_are_explained (test_import_page.TestImportPage.test_chair_is_sent_to_review_and_duplicates_are_explained) ... ok
+test_instructor_is_shown_their_pending_questions (test_import_page.TestImportPage.test_instructor_is_shown_their_pending_questions) ... ok
+test_lesson_source_is_no_longer_accepted (test_import_page.TestImportPage.test_lesson_source_is_no_longer_accepted) ... ok
+test_page_offers_typing_csv_and_trivia_without_ai (test_import_page.TestImportPage.test_page_offers_typing_csv_and_trivia_without_ai) ... ok
+test_wrong_file_type_shows_reason (test_import_page.TestImportPage.test_wrong_file_type_shows_reason) ... ok
 test_base_check_answer_must_be_overridden (test_models.TestItemModels.test_base_check_answer_must_be_overridden) ... ok
 test_factory_builds_each_subclass (test_models.TestItemModels.test_factory_builds_each_subclass) ... ok
 test_identification_accepts_alternatives (test_models.TestItemModels.test_identification_accepts_alternatives) ... ok
@@ -169,6 +139,6 @@ test_leaf_returns_itself (test_services.TestTopicRecursion.test_leaf_returns_its
 test_unit_collects_all_descendants (test_services.TestTopicRecursion.test_unit_collects_all_descendants) ... ok
 
 ----------------------------------------------------------------------
-Ran 159 tests in 162.082s
+Ran 136 tests in 131.245s
 
 OK

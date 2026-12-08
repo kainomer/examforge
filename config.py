@@ -26,20 +26,17 @@ class Config:
     # External services
     OPENTDB_BASE_URL = os.getenv("OPENTDB_BASE_URL", "https://opentdb.com/api.php")
     OPENTDB_CACHE_HOURS = int(os.getenv("OPENTDB_CACHE_HOURS", "24"))
-    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     HTTP_TIMEOUT = float(os.getenv("HTTP_TIMEOUT", "6"))
 
     # Business rules
     DEFAULT_EXCLUDE_DAYS = int(os.getenv("DEFAULT_EXCLUDE_DAYS", "30"))
     MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB = 2 * 1024 ** 2 (CSV imports)
-    MAX_LESSON_BYTES = 10 * 1024 * 1024  # 10 MB (lesson files for AI generation)
     AUTO_SEED = os.getenv("AUTO_SEED", "1") == "1"
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "0") == "1"
-    MAX_CONTENT_LENGTH = MAX_LESSON_BYTES + 64 * 1024  # largest upload plus room for form fields
+    MAX_CONTENT_LENGTH = MAX_UPLOAD_BYTES + 64 * 1024  # largest upload plus room for form fields
     TESTING = False
     CSRF_ENABLED = True
 
@@ -50,4 +47,3 @@ class TestConfig(Config):
     TESTING = True
     AUTO_SEED = False
     SECRET_KEY = "test-secret"
-    GEMINI_API_KEY = ""

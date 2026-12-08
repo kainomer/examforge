@@ -1,6 +1,6 @@
 # ExamForge processing pipeline
 
-Every item import (CSV upload, Open Trivia DB, optional Gemini items from a lesson file or a topic name) goes through the same six stages.
+Every item import (CSV upload or Open Trivia DB) goes through the same six stages.
 Each stage is its own class in `pipeline/` and inherits from `PipelineStage` (overriding `run()`).
 `pipeline/run.py` runs them in order and saves one row in `pipeline_runs` plus one row in
 `pipeline_errors` for every rejected record. Run it from the command line:
@@ -13,7 +13,7 @@ python -m pipeline.run --source trivia --amount 10 --difficulty easy
 
 ```mermaid
 flowchart LR
-  A["1 Acquire<br/>CSV upload, Open Trivia DB API, AI drafts"] --> B{"2 Validate<br/>required fields, types, ranges"}
+  A["1 Acquire<br/>CSV upload, Open Trivia DB API"] --> B{"2 Validate<br/>required fields, types, ranges"}
   B -->|valid| C["3 Clean<br/>trim, standardize, dedupe with sets"]
   B -->|invalid| X[("pipeline_errors<br/>row + reason")]
   C -->|duplicate| X

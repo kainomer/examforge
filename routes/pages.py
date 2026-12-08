@@ -9,13 +9,11 @@ from flask import (Blueprint, Response, abort, current_app, flash, g, redirect,
 from db import get_db, table_counts
 from models.exceptions import ExamForgeError, ValidationError
 from models.item import BLOOM_LEVELS, DIFFICULTIES, ITEM_TYPES
-from pipeline.acquire import CsvAcquire, ListAcquire, TriviaAcquire
+from pipeline.acquire import CsvAcquire, TriviaAcquire
 from pipeline.run import STAGE_NAMES, latest_run, list_runs, run_pipeline
 from security import chair_required, login_required, safe_next
 from services import (export_service, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
-from services.gemini import MAX_LESSON_ITEMS, drafter_from_config
-from services.lesson_reader import ACCEPT_ATTR, read_lesson
 from services.trivia import client_from_config
 
 pages_bp = Blueprint("pages", __name__)
@@ -362,10 +360,6 @@ def import_items():
                 flash("Amount must be from 1 to 50.", "error")
                 return redirect(url_for("pages.import_items"))
             stage = TriviaAcquire(client_from_config(cfg), amount, 18, request.form.get("difficulty", ""))
-        elif source == "lesson":
-            stage = _lesson_stage(conn, cfg)
-            if stage is None:
-                return redirect(url_for("pages.import_items"))
         else:
             abort(400)
         summary = run_pipeline(conn, stage, cfg["PROCESSED_DIR"], cfg["LOG_DIR"], user=g.user, source=source)
@@ -378,42 +372,7 @@ def import_items():
                                                          else "New items wait for the program chair's review."),
                   "success")
         return redirect(url_for("pages.pipeline_page", run=summary["run_id"]))
-    return render_template("import.html", topics=leaf_topics(conn), difficulties=DIFFICULTIES,
-                           topic_groups=topic_service.topic_groups(conn), subjects=topic_service.subjects(conn),
-                           blooms=BLOOM_LEVELS, ai_enabled=drafter_from_config(cfg).enabled,
-                           lesson_accept=ACCEPT_ATTR, max_lesson_items=MAX_LESSON_ITEMS)
-
-
-def _lesson_stage(conn, cfg):
-    """Read the uploaded lesson, ask Gemini for items, and return a pipeline stage
-    holding the drafts. Flashes the reason and returns None when something is wrong."""
-    upload = request.files.get("lesson")
-    if upload is None or not upload.filename:
-        flash("Choose a lesson file to upload.", "error")
-        return None
-    form = request.form
-    new_topic = None
-    try:
-        if form.get("topic_id") == "new":
-            # A lesson from another subject: the unit and lesson are created only after
-            # Gemini succeeds, so a failed call leaves no empty topics behind. Instructors
-            # may add one here too; the items they get still wait for the chair's review.
-            new_topic = topic_service.check_new_lesson_topic(
-                conn, form.get("new_subject"), form.get("new_unit_id"), form.get("new_unit_name"),
-                form.get("new_lesson_name"))
-            topic_name = new_topic["lesson_name"]
-        else:
-            topic_name = topic_service.get_topic(conn, int(form.get("topic_id") or 0))["name"]
-        lesson = read_lesson(upload.filename, upload.read())
-        rows = drafter_from_config(cfg).generate_from_lesson(
-            lesson, topic_name, form.get("count", 10), form.get("difficulty", "mixed"),
-            form.getlist("item_types"), form.get("bloom", "any"))
-    except (ExamForgeError, ValueError) as exc:
-        flash(getattr(exc, "message", "Choose a topic for the new items."), "error")
-        return None
-    if new_topic:
-        topic_service.save_new_lesson_topic(conn, new_topic)
-    return ListAcquire(rows)
+    return render_template("import.html", topics=leaf_topics(conn))
 
 
 @pages_bp.route("/pipeline")

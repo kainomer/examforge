@@ -3,7 +3,7 @@ from models.exceptions import (  # noqa: F401
     ExamForgeError, ValidationError, InvalidItemError, TOSConstraintError,
     InsufficientItemsError, DuplicateItemError, NotFoundError,
     PermissionDeniedError, AuthenticationError, ExternalServiceError,
-    TriviaServiceError, AIDraftServiceError, PipelineError,
+    TriviaServiceError, PipelineError,
 )
 from models.user import User, Instructor, ProgramChair, user_from_row  # noqa: F401
 from models.item import (  # noqa: F401

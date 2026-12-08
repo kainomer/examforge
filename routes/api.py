@@ -9,12 +9,11 @@ from flask import Blueprint, current_app, g, jsonify, request, session
 import security
 from db import get_db, table_counts
 from models.exceptions import ValidationError
-from pipeline.acquire import CsvAcquire, ListAcquire, TriviaAcquire
+from pipeline.acquire import CsvAcquire, TriviaAcquire
 from pipeline.run import latest_run, list_runs, run_detail, run_pipeline
 from security import chair_required, login_required
 from services import (generator, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
-from services.gemini import drafter_from_config
 from services.trivia import client_from_config
 
 api_bp = Blueprint("api", __name__)
@@ -282,7 +281,7 @@ def stats_coverage():
     return jsonify({"coverage": stats_service.coverage(get_db())})
 
 
-# ---- pipeline, external API and AI drafting ---------------------------
+# ---- pipeline and external API ---------------------------
 @api_bp.get("/pipeline/runs")
 @login_required
 def pipeline_runs():
@@ -353,20 +352,3 @@ def trivia_preview():
     items = client.fetch(amount, 18, request.args.get("difficulty", ""))
     return jsonify({"source": "Open Trivia DB", "items": items})
 
-
-@api_bp.get("/ai/status")
-@login_required
-def ai_status():
-    return jsonify({"provider": "Gemini", "enabled": drafter_from_config(current_app.config).enabled})
-
-
-@api_bp.post("/ai/draft")
-@login_required
-def ai_draft():
-    data = body()
-    conn = get_db()
-    topic = topic_service.get_topic(conn, int(data.get("topic_id") or 0))
-    rows = drafter_from_config(current_app.config).draft(
-        topic["name"], data.get("difficulty", "average"), data.get("item_type", "mcq"),
-        int(data.get("count", 3)))
-    return _run(ListAcquire(rows), "gemini")

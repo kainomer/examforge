@@ -197,7 +197,7 @@
     "Approved questions are the only ones used in tests, so check the review queue often.",
     "Make a test blueprint (TOS) first. The generator uses it to pick the right mix of questions.",
     "Questions used recently are held back, so each new test feels fresh.",
-    "Need many questions fast? Upload your lesson in Import / AI generate and let the AI write them.",
+    "Have many questions? Type them in Excel, save as CSV and upload them in Add questions.",
     "Generate 2 to 5 sets at once. Each set gets its own answer key.",
     "Use the search box in the item bank to find any question by its words.",
     "Night mode is easier on the eyes in the evening. Find it at the bottom of this menu.",

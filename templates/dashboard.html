@@ -12,8 +12,8 @@
 {% set step2 = {'title': 'Get them approved', 'text': (s.my_pending ~ ' of yours are waiting for the program chair.') if s.my_pending else 'The program chair approves items before tests can use them.', 'done': s.items_approved > 0 and s.my_pending == 0, 'href': url_for('pages.items'), 'cta': 'See items', 'icon': 'review'} %}
 {% endif %}
 {% set steps = [
-  {'title': 'Add questions', 'text': 'Upload a lesson and let the AI write them, or type one at a time.', 'done': n_items > 0,
-   'href': url_for('pages.import_items'), 'cta': 'From a lesson', 'alt_href': url_for('pages.item_new'), 'alt': 'Type one', 'icon': 'bank'},
+  {'title': 'Add questions', 'text': 'Type them one at a time, or upload many from a spreadsheet (CSV).', 'done': n_items > 0,
+   'href': url_for('pages.item_new'), 'cta': 'Type one', 'alt_href': url_for('pages.import_items'), 'alt': 'Upload many', 'icon': 'bank'},
   step2,
   {'title': 'Make a test blueprint', 'text': 'Pick topics, percents and the easy / average / difficult split (TOS).', 'done': s.tos_total > 0,
    'href': url_for('pages.tos_new'), 'cta': 'New TOS', 'icon': 'tos'},

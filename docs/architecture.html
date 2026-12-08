@@ -104,7 +104,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
 <header class="top">
   <div>
     <div class="title"><img class="mark" src="/static/img/logo.svg" onerror="this.onerror=null;this.src='../static/img/logo.svg'" alt="" width="64" height="64"><div><h1>ExamForge System Architecture</h1><div style="color:var(--muted);font-size:.9rem">CS-10 Exam Item Bank and Randomized Test Generator &middot; ELEC4 Python Case Study &middot; Pangasinan State University BSIT IV</div></div></div>
-    <p class="summary" style="margin-top:12px">ExamForge is a Python Flask web system where instructors write exam items by topic and difficulty, the program chair reviews them, and anyone can turn a table of specifications into randomized test sets (Set A, B, C...) with their own answer keys. Items used in recent tests are held back automatically and every use is logged. Item imports (CSV upload, Open Trivia DB, and optional AI questions written by Gemini from an uploaded lesson file) pass through a six-stage processing pipeline. Live system: <a id="live-url" href="/">open the deployed site</a>.</p>
+    <p class="summary" style="margin-top:12px">ExamForge is a Python Flask web system where instructors write exam items by topic and difficulty, the program chair reviews them, and anyone can turn a table of specifications into randomized test sets (Set A, B, C...) with their own answer keys. Items used in recent tests are held back automatically and every use is logged. Item imports (CSV upload and Open Trivia DB) pass through a six-stage processing pipeline. Live system: <a id="live-url" href="/">open the deployed site</a>.</p>
     <div class="legend" aria-label="Status legend">
       <span class="st live">Live: built and running</span>
       <span class="st inactive">Inactive: set up but not switched on</span>
@@ -181,7 +181,6 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
     <div class="layer-head"><h3>6. External APIs and payment</h3><span>Called from the backend only</span></div>
     <div class="nodes">
       <div class="node"><div class="node-top"><strong>Open Trivia DB</strong><span class="st live">Live</span></div><p>No key. Sample item import through the pipeline; 6 s timeout, friendly error, 24 h file cache.</p></div>
-      <div class="node"><div class="node-top"><strong>Gemini API (free tier)</strong><span class="st inactive">Inactive</span></div><p>Writes exam items from an uploaded lesson (PDF, .docx, .pptx, text or image) and quick drafts by topic. Switched on by <code>GEMINI_API_KEY</code>; every draft goes to the review queue.</p></div>
       <div class="node"><div class="node-top"><strong>Email notices (Brevo)</strong><span class="st plan">Planned</span></div><p>Tell authors when an item is approved or rejected.</p></div>
       <div class="node"><div class="node-top"><strong>Payments</strong><span class="st inactive">Not needed</span></div><p>CS-10 collects no money, so no payment provider is used.</p></div>
     </div>
@@ -203,7 +202,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
   <h2 id="proc">Processing pipeline</h2>
   <p style="color:var(--muted);margin-top:0">Each stage is its own class in <code>pipeline/</code>, run in order by <code>pipeline/run.py</code> (<code>python -m pipeline.run</code>), with records in, records out, rejected rows and time saved for every run.</p>
   <div class="pipeline">
-    <div class="node"><div class="num">STAGE 1</div><strong>Acquire</strong><p>CSV upload or file, Open Trivia DB API, AI drafts.</p></div>
+    <div class="node"><div class="num">STAGE 1</div><strong>Acquire</strong><p>CSV upload or file, Open Trivia DB API.</p></div>
     <div class="node"><div class="num">STAGE 2</div><strong>Validate</strong><p>Required fields, types, ranges. Raises <code>InvalidItemError</code>.</p></div>
     <div class="node"><div class="num">STAGE 3</div><strong>Clean</strong><p>Trim, standardize synonyms, remove duplicates with sets.</p></div>
     <div class="node"><div class="num">STAGE 4</div><strong>Process</strong><p>Map topics, build typed Item objects, quality flags.</p></div>
@@ -282,7 +281,6 @@ flowchart LR
         <li>Email notices to authors after review (Planned).</li>
         <li>Item analysis from student scores: difficulty index and discrimination index after a test is checked (Planned).</li>
         <li>Persistent database; the free Render disk resets, so SQLite is re-seeded on start. Railway with a volume (<code>railway.json</code>) or PostgreSQL would keep data (Planned).</li>
-        <li>Gemini lesson generation and drafting are coded and tested with mocks but stay Inactive until a key is added.</li>
       </ul>
     </div>
   </div>

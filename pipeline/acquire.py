@@ -1,5 +1,5 @@
 """Stage 1: Acquire. Read raw item rows from a CSV file, an upload, Open Trivia DB
-or a list (for example AI drafts). Every row gets a _row number for error logs."""
+or a list (for example seed rows). Every row gets a _row number for error logs."""
 import csv
 import io
 from pathlib import Path
@@ -69,7 +69,7 @@ class TriviaAcquire(PipelineStage):
 
 class ListAcquire(PipelineStage):
     name = "Acquire"
-    description = "Take rows that were already collected (form or AI draft)"
+    description = "Take rows that were already collected (for example seed rows)"
 
     def __init__(self, rows):
         self.rows = rows
