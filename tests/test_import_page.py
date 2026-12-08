@@ -79,6 +79,30 @@ class TestQuestionParser(unittest.TestCase):
         self.assertEqual(rows[0]["answer"], "len()")
         self.assertEqual(rows[0]["_row"], 2)  # Excel row number, for error messages
 
+    def test_lecture_slides_become_questions_with_answers_from_the_file(self):
+        slides = [["PART 02 SOAP Web Services", "1. Request Dispatch: Client sends XML message over HTTP network.",
+                   "2. Contract Parsing: Server validates payload against WSDL definitions."],
+                  ["3. Execution &amp; Response: Backend processes query and returns response.",
+                   "PART 03 XML and Databases", "WSDL – An XML file that describes what a web service offers.",
+                   "Note: review this before the quiz."]]
+        rows = read_question_file("lecture.pptx", make_pptx(slides), "Lesson 1")
+        self.assertEqual([r["answer"] for r in rows],
+                         ["Request Dispatch", "Contract Parsing", "Execution & Response", "WSDL"])
+        for r in rows:
+            choices = r["choices"].split("|")
+            self.assertEqual((r["item_type"], len(choices)), ("mcq", 4))
+            self.assertIn(r["answer"], choices)
+            self.assertNotIn(r["answer"], r["stem"])  # the answer is not given away
+        self.assertEqual(rows, read_question_file("lecture.pptx", make_pptx(slides), "Lesson 1"))  # same each time
+        few = read_question_file("n.txt", b"Kernel: The core of the operating system that manages hardware.",
+                                 "Lesson 1")
+        self.assertEqual((few[0]["item_type"], few[0]["answer"]), ("identification", "Kernel"))
+
+    def test_notes_without_terms_or_answers_are_explained(self):
+        with self.assertRaises(ValidationError) as ctx:
+            read_question_file("n.txt", b"1. What is XML?\n2. What is WSDL?", "Lesson 1")
+        self.assertIn("No answers were found", ctx.exception.message)
+
     def test_bad_files_give_clear_reasons(self):
         cases = [("old.doc", b"x", "saved in the new format"), ("q.docx", b"", "empty"),
                  ("q.docx", b"not a zip", "could not be opened"), ("q.txt", b"just some notes", "No questions were found")]
@@ -117,14 +141,14 @@ class TestImportPage(AppTestCase):
         for kind in ("docx", "xlsx"):
             res = self.client.get(f"/templates/questions.{kind}")
             self.assertEqual(res.status_code, 200)
-            self.assertIn(f"examforge-questions.{kind}", res.headers["Content-Disposition"])
+            self.assertIn(f"nextest-questions.{kind}", res.headers["Content-Disposition"])
             self.assertTrue(zipfile.is_zipfile(io.BytesIO(res.data)))
         self.assertEqual(self.client.get("/templates/questions.exe").status_code, 404)
 
     def test_upload_saves_pending_items_under_the_chosen_topic(self):
         self.sign_in()
         res = self.upload()
-        self.assertIn("/pipeline?run=", res.headers["Location"])
+        self.assertIn("/import/done/", res.headers["Location"])
         rows = self.conn.execute("SELECT item_type, status, topic_id FROM items WHERE source = 'file'").fetchall()
         self.assertEqual(sorted(r["item_type"] for r in rows), ["identification", "mcq", "tf"])
         self.assertTrue(all(r["status"] == "pending" and r["topic_id"] == self.topics["Lesson 1"] for r in rows))
@@ -137,7 +161,8 @@ class TestImportPage(AppTestCase):
         page = self.client.get(self.upload("q.xlsx", excel_template()).headers["Location"]).data
         self.assertIn(b"Review them now", page)
         page = self.client.get(self.upload("q.xlsx", excel_template()).headers["Location"]).data
-        self.assertIn(b"No new questions were saved", page)
+        self.assertIn(b"No new questions were added", page)
+        self.assertIn(b"Already in the question bank", page)
 
     def test_bad_upload_shows_reason(self):
         self.sign_in()
@@ -145,6 +170,60 @@ class TestImportPage(AppTestCase):
         self.assertIn(b"saved in the new format", self.client.get("/import").data)
         self.upload(topic_id="")
         self.assertIn(b"Choose the topic", self.client.get("/import").data)
+
+    def test_upload_into_a_new_subject_creates_the_subject_and_lesson(self):
+        self.sign_in()
+        self.upload(topic_id="new", new_subject="General Biology", new_lesson="Parts of the Cell", new_unit="")
+        lesson = self.conn.execute("SELECT * FROM topics WHERE name = 'Parts of the Cell'").fetchone()
+        unit = self.conn.execute("SELECT * FROM topics WHERE id = ?", (lesson["parent_id"],)).fetchone()
+        self.assertEqual((unit["name"], unit["subject"], lesson["subject"]),
+                         ("General Biology", "General Biology", "General Biology"))
+        count = self.conn.execute("SELECT COUNT(*) FROM items WHERE topic_id = ?", (lesson["id"],)).fetchone()[0]
+        self.assertEqual(count, 3)
+
+    def test_new_subject_needs_names_and_bad_file_leaves_no_topic(self):
+        self.sign_in()
+        self.upload(topic_id="new", new_subject="", new_lesson="Parts of the Cell")
+        self.assertIn(b"Type the subject", self.client.get("/import").data)
+        self.upload("notes.txt", b"no questions here", topic_id="new", new_subject="General Biology",
+                    new_lesson="Parts of the Cell")
+        self.assertIsNone(self.conn.execute("SELECT 1 FROM topics WHERE name = 'Parts of the Cell'").fetchone())
+
+    def test_generate_and_blueprint_pages_are_grouped_by_subject(self):
+        self.sign_in()
+        self.upload(topic_id="new", new_subject="General Biology", new_lesson="Parts of the Cell")
+        self.create_tos(user=self.teacher)
+        page = self.client.get("/generate").data
+        self.assertIn(b'id="subject-filter"', page)
+        self.assertIn(b'<option value="General Biology">', page)
+        self.assertIn(b"Create a blueprint for this subject", page)
+        form = self.client.get("/tos/new?subject=General+Biology").data
+        self.assertIn(b'value="General Biology"', form)
+        self.assertIn(b'data-subject="General Biology"', form)
+        self.assertIn(b"Parts of the Cell", form)
+
+    def test_typed_questions_are_saved_without_a_file(self):
+        self.sign_in()
+        form = {"source": "file", "topic_id": str(self.topics["Lesson 1"]), "difficulty": "easy",
+                "bloom": "remember", "pasted": TEXT}
+        res = self.form_post("/import", form, content_type="multipart/form-data")
+        self.assertIn("/import/done/", res.headers["Location"])
+        rows = self.conn.execute("SELECT difficulty FROM items WHERE source = 'file'").fetchall()
+        self.assertEqual(len(rows), 3)
+        form["pasted"] = "   "
+        self.form_post("/import", form, content_type="multipart/form-data")
+        self.assertIn(b"type or paste your questions", self.client.get("/import").data)
+
+    def test_pages_show_the_three_steps_and_link_a_new_subject(self):
+        self.sign_in()
+        self.create_tos(user=self.teacher)
+        for url in ("/import", "/generate", "/tos"):
+            page = self.client.get(url).data
+            self.assertIn(b"Make a blueprint (TOS)", page)
+        page = self.client.get("/generate").data
+        self.assertIn(b'value="__new"', page)
+        self.assertIn(b"Add questions for this subject", page)
+        self.assertIn(b'"General Biology"', self.client.get("/import?subject=General+Biology").data)
 
     def test_lesson_ai_is_gone(self):
         self.sign_in()

@@ -7,7 +7,7 @@
 <div class="page-head">
   <div>
     <h1>{{ test.title }}</h1>
-    <p>{{ test.item_count }} items &middot; {{ test.total_points }} points &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }} ({{ 'same items, shuffled' if test.mode == 'shuffle' else 'different items per set' }}) &middot; seed {{ test.seed }} &middot; {{ test.created_at|dt('%b %d, %Y %H:%M') }}</p>
+    <p>{{ test.item_count }} questions &middot; {{ test.total_points }} points &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }} ({{ 'same questions, shuffled' if test.mode == 'shuffle' else 'different questions per set' }}) &middot; seed {{ test.seed }} &middot; {{ test.created_at|dt('%b %d, %Y %H:%M') }}</p>
   </div>
   <div class="page-actions">
     <button class="btn btn-danger" data-delete="/api/tests/{{ test.id }}" data-redirect="{{ url_for('pages.tests') }}" data-title="Delete this test?" data-message="The sets and answer keys are removed. The item usage history is kept.">{{ icon('trash') }} Delete</button>

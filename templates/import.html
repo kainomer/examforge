@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% from "_macros.html" import icon, flow_steps %}
 {% block title %}Add questions{% endblock %}
 {% block content %}
+{{ flow_steps('questions') }}
 <div class="page-head">
   <div>
     <h1>Add questions</h1>
-    <p>Upload a file of questions you already wrote. Every new question waits in the review queue until the program chair approves it.</p>
+    <p>Save your questions in the question bank, for any subject. Tests are made later from these questions on the <a href="{{ url_for('pages.generate') }}">Generate test</a> page.</p>
   </div>
   <div class="page-actions">
     <a class="btn" href="{{ url_for('pages.item_new') }}">{{ icon('bank') }} Type a question</a>
@@ -18,49 +19,104 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="source" value="file">
     <div class="upload-head">
-      <h2>Upload a question file</h2>
-      <p class="muted">Word, PowerPoint, PDF, Excel or text, up to 10 MB.</p>
+      <h2>Put questions in the bank</h2>
+      <p class="muted">Three quick steps. Only steps 1 and 2 are required.</p>
     </div>
 
-    <label class="dropzone" for="file">
-      {{ icon('import') }}
-      <span class="dz-main" data-file-name>Choose a file or drag it here</span>
-      <span class="file-chips" aria-hidden="true">
-        <span class="chip chip-word">DOCX</span><span class="chip chip-ppt">PPTX</span><span class="chip chip-pdf">PDF</span><span class="chip chip-xls">XLSX</span><span class="chip chip-txt">TXT</span>
-      </span>
-      <input id="file" name="file" type="file" accept="{{ accept }}" required>
-    </label>
-
-    <div class="upload-fields">
-      <div class="field">
-        <label for="topic">Topic</label>
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">1</span>
+        <div><h3><label for="topic">Where do these questions belong?</label></h3>
+          <p class="small muted">Every question in the file goes to this subject and lesson.</p></div>
+      </div>
+      <div class="up-step-body">
         <select id="topic" name="topic_id" required>
           {% for grp in topic_groups %}
-          <optgroup label="{{ grp.unit.name }}{{ ' · ' ~ grp.unit.subject if grp.unit.subject }}">
+          <optgroup label="{{ grp.unit.subject ~ ' · ' if grp.unit.subject }}{{ grp.unit.name }}">
             {% for t in grp.topics %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
           </optgroup>
           {% endfor %}
         </select>
+        <div class="new-topic" id="new-topic" hidden>
+          <input type="hidden" name="topic_id" value="new" disabled data-new-id>
+          <div class="new-topic-fields">
+            <div class="field"><label for="new-subject">Subject</label>
+              <input id="new-subject" name="new_subject" type="text" list="subject-list" placeholder="e.g. General Biology" autocomplete="off">
+              <datalist id="subject-list">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
+            <div class="field"><label for="new-lesson">Lesson</label>
+              <input id="new-lesson" name="new_lesson" type="text" placeholder="e.g. Parts of the Cell"></div>
+            <div class="field"><label for="new-unit">Unit <span class="muted">(optional)</span></label>
+              <input id="new-unit" name="new_unit" type="text" placeholder="Blank = same as the subject"></div>
+          </div>
+          <p class="small muted">Pick an existing subject from the suggestions or type a new one. It is added to Topics when you import.</p>
+        </div>
+        <button type="button" class="link-btn" data-new-toggle aria-expanded="false" aria-controls="new-topic">+ Not in the list? Add a new subject or lesson</button>
       </div>
-      <div class="field">
-        <label for="difficulty">Difficulty</label>
-        <select id="difficulty" name="difficulty">{% for d in difficulties %}<option value="{{ d }}" {% if d == 'average' %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}</select>
+    </section>
+
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">2</span>
+        <div><h3>Add your questions</h3>
+          <p class="small muted">Upload your questions or your lecture notes, or type the questions right here. Not sure how to write them? See the guide on the right.</p></div>
       </div>
-      <div class="field">
-        <label for="bloom">Bloom level</label>
-        <select id="bloom" name="bloom">{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
+      <div class="up-step-body">
+        <div class="seg up-mode" role="tablist" aria-label="How to add the questions">
+          <button type="button" role="tab" aria-selected="true" data-mode="file">{{ icon('import') }} Upload a file</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="type">{{ icon('edit') }} Type or paste</button>
+        </div>
+        <div class="up-type" data-panel="type" hidden>
+          <label class="sr-only" for="pasted">Questions</label>
+          <textarea id="pasted" name="pasted" rows="11" spellcheck="true" placeholder="1. Which function returns the length of a list?&#10;a. len()&#10;b. size()&#10;c. count()&#10;Answer: a&#10;&#10;2. A list can hold mixed types.&#10;Answer: True"></textarea>
+          <p class="small muted">Same format as the file: number each question, put choices on their own lines, end with <code>Answer:</code>. You can paste straight from Word or Google Docs.</p>
+        </div>
+        <label class="dropzone" for="file" data-panel="file">
+          {{ icon('import') }}
+          <span class="dz-main" data-file-name>Click to choose a file, or drag it here</span>
+          <span class="file-chips" aria-hidden="true">
+            <span class="chip chip-word">DOCX</span><span class="chip chip-ppt">PPTX</span><span class="chip chip-pdf">PDF</span><span class="chip chip-xls">XLSX</span><span class="chip chip-txt">TXT</span>
+          </span>
+          <input id="file" name="file" type="file" accept="{{ accept }}" required>
+        </label>
       </div>
-    </div>
-    <p class="small muted upload-note">Difficulty and Bloom level apply to every question in the file, unless a question has its own line (for example <code>Difficulty: easy</code>). Not seeing the subject? Add it on the <a href="{{ url_for('pages.topics') }}">Topics</a> page first.</p>
+    </section>
+
+    <section class="up-step">
+      <div class="up-step-head">
+        <span class="up-num">3</span>
+        <div><h3>Set the level <span class="up-optional">Optional</span></h3>
+          <p class="small muted">Used for questions that have no <code>Difficulty:</code> or <code>Bloom:</code> line of their own.</p></div>
+      </div>
+      <div class="up-step-body upload-fields">
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" name="difficulty">{% for d in difficulties %}<option value="{{ d }}" {% if d == 'average' %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}</select>
+        </div>
+        <div class="field">
+          <label for="bloom">Bloom level</label>
+          <select id="bloom" name="bloom">{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
+        </div>
+      </div>
+    </section>
 
     <div class="upload-foot">
+      <p class="small muted">{{ icon('review') }} New questions wait in the review queue until the program chair approves them.</p>
       <button class="btn btn-primary btn-lg" type="submit">{{ icon('import') }} Import questions</button>
     </div>
   </form>
 
   <aside class="card format-card" aria-labelledby="format-title">
     <h2 id="format-title">How to write the file</h2>
-    <p class="small muted">Number each question, put the choices on their own lines, and end with an <b>Answer</b> line.</p>
+    <div class="format-block">
+      <h3>Easiest: start from a template</h3>
+      <div class="format-downloads">
+        <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='docx') }}">{{ icon('download') }} Word template</a>
+        <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='xlsx') }}">{{ icon('download') }} Excel template</a>
+      </div>
+    </div>
+    <div class="format-block">
+      <h3>Or write it like this</h3>
+      <p class="small muted">Number each question, put the choices on their own lines, and end with an <b>Answer</b> line.</p>
 <pre class="format-sample">1. Which function returns the
    length of a list?
 a. len()
@@ -73,15 +129,22 @@ Answer: True
 
 3. What keyword defines a function?
 Answer: def</pre>
-    <ul class="format-rules small">
-      <li><b>With choices</b>: multiple choice</li>
-      <li><b>Answer True or False</b>: true or false</li>
-      <li><b>Any other answer</b>: identification</li>
-    </ul>
-    <p class="small muted">In Excel, use one row per question with the columns <b>Question, A, B, C, D, Answer</b>.</p>
-    <div class="format-downloads">
-      <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='docx') }}">{{ icon('download') }} Word template</a>
-      <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='xlsx') }}">{{ icon('download') }} Excel template</a>
+    </div>
+    <div class="format-block format-notes">
+      <h3>Only have lecture notes?</h3>
+      <p class="small muted">Upload them as they are. Lines written as <b>Term: description</b> become questions, and the term is the answer:</p>
+<pre class="format-sample">WSDL: An XML file that describes
+   what a web service offers.</pre>
+      <p class="small muted">&rarr; <i>Which term matches this description?</i> &nbsp;Answer: <b>WSDL</b>. The other terms in the file become the wrong choices.</p>
+    </div>
+    <div class="format-block">
+      <h3>The question type is set for you</h3>
+      <ul class="format-rules small">
+        <li><b>Has choices</b> &rarr; multiple choice</li>
+        <li><b>Answer is True or False</b> &rarr; true or false</li>
+        <li><b>Any other answer</b> &rarr; identification</li>
+      </ul>
+      <p class="small muted">In Excel, use one row per question with the columns <b>Question, A, B, C, D, Answer</b>.</p>
     </div>
   </aside>
 </div>
@@ -106,10 +169,34 @@ Answer: def</pre>
 document.querySelectorAll('[data-busy-form]').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     const file = form.querySelector('input[type=file]');
-    if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
+    const typed = form.querySelector('#pasted');
+    if (typed && !typed.closest('[hidden]')) {
+      if (!typed.value.trim()) { e.preventDefault(); EF.toast('Type or paste your questions first.', 'error'); typed.focus(); return; }
+    } else if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
     EF.busy(form.querySelector('button[type=submit]'), true, 'Importing...');
   });
 });
+
+// "+ New subject or lesson": swap the topic list for the subject / lesson fields
+const newBox = document.getElementById('new-topic');
+const topicSel = document.getElementById('topic');
+const newId = document.querySelector('[data-new-id]');
+const newBtn = document.querySelector('[data-new-toggle]');
+document.querySelectorAll('[data-new-toggle]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const open = newBox.hidden;
+    newBox.hidden = !open; topicSel.disabled = open; topicSel.hidden = open; newId.disabled = !open;
+    newBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    newBtn.textContent = open ? '\u2190 Choose from the list instead' : '+ Not in the list? Add a new subject or lesson';
+    if (open) document.getElementById('new-subject').focus();
+  });
+});
+document.querySelector('[data-busy-form]').addEventListener('submit', function (e) {
+  if (newBox.hidden) return;
+  const miss = [['new-subject', 'Type the subject.'], ['new-lesson', 'Type the lesson name.']].find(function (f) {
+    return document.getElementById(f[0]).value.trim().length < 2; });
+  if (miss) { e.preventDefault(); e.stopImmediatePropagation(); EF.toast(miss[1], 'error'); document.getElementById(miss[0]).focus(); }
+}, true);
 
 const zone = document.querySelector('.dropzone');
 const input = document.getElementById('file');
@@ -130,5 +217,32 @@ zone.addEventListener('drop', function (e) {
   input.files = e.dataTransfer.files;
   showFile();
 });
+// Step 2: upload a file or type the questions. Only the visible one is sent.
+const modeBtns = document.querySelectorAll('.up-mode [data-mode]');
+modeBtns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const mode = btn.dataset.mode;
+    modeBtns.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+    document.querySelectorAll('[data-panel]').forEach(function (el) { el.hidden = el.dataset.panel !== mode; });
+    const fileIn = document.getElementById('file'), typed = document.getElementById('pasted');
+    fileIn.disabled = mode !== 'file'; typed.disabled = mode !== 'type';
+    if (mode === 'type') typed.focus();
+  });
+});
+document.getElementById('pasted').disabled = true;
+
+// Coming from "Add questions for this subject" on Generate test: pick that subject
+const presetSubject = {{ preset_subject|tojson }};
+if (presetSubject) {
+  const grp = Array.from(topicSel.querySelectorAll('optgroup')).find(function (g) {
+    return g.label.split(' \u00b7 ')[0].trim().toLowerCase() === presetSubject.toLowerCase(); });
+  if (grp && grp.querySelector('option')) {
+    topicSel.value = grp.querySelector('option').value;
+  } else {
+    newBtn.click();
+    document.getElementById('new-subject').value = presetSubject;
+    document.getElementById('new-lesson').focus();
+  }
+}
 </script>
 {% endblock %}

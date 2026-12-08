@@ -69,3 +69,47 @@ def tests_per_month(conn) -> list:
     return [dict(r) for r in conn.execute(
         """SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS n
            FROM tests GROUP BY month ORDER BY month DESC LIMIT 6""")][::-1]
+
+
+def _month_keys(months: int, today=None) -> list:
+    """The last `months` months as 'YYYY-MM', oldest first."""
+    from datetime import date
+    today = today or date.today()
+    y, m = today.year, today.month
+    keys = []
+    for _ in range(months):
+        keys.append(f"{y:04d}-{m:02d}")
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return keys[::-1]
+
+
+def monthly_activity(conn, months=6, today=None) -> dict:
+    """Questions added and tests created per month for the dashboard chart.
+    Months with no activity are filled with zero so the chart has no gaps."""
+    keys = _month_keys(months, today)
+
+    def counts(table):
+        rows = conn.execute(f"SELECT strftime('%Y-%m', created_at) AS m, COUNT(*) FROM {table} "
+                            "WHERE strftime('%Y-%m', created_at) >= ? GROUP BY m", (keys[0],))
+        found = dict(rows.fetchall())
+        return [found.get(k, 0) for k in keys]
+
+    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return {"labels": [names[int(k[5:]) - 1] for k in keys], "questions": counts("items"),
+            "tests": counts("tests")}
+
+
+def recent_activity(conn, limit=6) -> list:
+    """Latest events across the system: tests generated, imports and questions written."""
+    rows = conn.execute(
+        """SELECT * FROM (
+             SELECT 'test' AS kind, t.title AS title, t.created_at AS at, u.full_name AS who, t.id AS ref
+               FROM tests t LEFT JOIN users u ON u.id = t.created_by
+             UNION ALL
+             SELECT 'import', r.source, r.started_at, u.full_name, r.records_out
+               FROM pipeline_runs r LEFT JOIN users u ON u.id = r.triggered_by
+             UNION ALL
+             SELECT 'item', i.stem, i.created_at, u.full_name, i.id
+               FROM items i LEFT JOIN users u ON u.id = i.author_id WHERE i.source = 'manual'
+           ) ORDER BY at DESC LIMIT ?""", (limit,))
+    return [dict(r) for r in rows]

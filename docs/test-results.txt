@@ -4,6 +4,7 @@ test_login_success_and_failure (test_api.TestAuthAPI.test_login_success_and_fail
 test_logout (test_api.TestAuthAPI.test_logout) ... ok
 test_requires_sign_in (test_api.TestAuthAPI.test_requires_sign_in) ... ok
 test_refuses_default_secret_on_a_host (test_api.TestHostSecretGuard.test_refuses_default_secret_on_a_host) ... ok
+test_chair_approves_several_items_at_once (test_api.TestItemsAPI.test_chair_approves_several_items_at_once) ... ok
 test_crud_flow (test_api.TestItemsAPI.test_crud_flow) ... ok
 test_duplicate_is_409 (test_api.TestItemsAPI.test_duplicate_is_409) ... ok
 test_list_filters_and_bad_filter (test_api.TestItemsAPI.test_list_filters_and_bad_filter) ... ok
@@ -29,12 +30,19 @@ test_second_call_uses_cache (test_external.TestTriviaClient.test_second_call_use
 test_timeout_gives_friendly_error (test_external.TestTriviaClient.test_timeout_gives_friendly_error) ... ok
 test_bad_upload_shows_reason (test_import_page.TestImportPage.test_bad_upload_shows_reason) ... ok
 test_chair_is_sent_to_review_and_duplicates_are_explained (test_import_page.TestImportPage.test_chair_is_sent_to_review_and_duplicates_are_explained) ... ok
+test_generate_and_blueprint_pages_are_grouped_by_subject (test_import_page.TestImportPage.test_generate_and_blueprint_pages_are_grouped_by_subject) ... ok
 test_lesson_ai_is_gone (test_import_page.TestImportPage.test_lesson_ai_is_gone) ... ok
+test_new_subject_needs_names_and_bad_file_leaves_no_topic (test_import_page.TestImportPage.test_new_subject_needs_names_and_bad_file_leaves_no_topic) ... ok
 test_page_offers_file_upload_templates_and_trivia (test_import_page.TestImportPage.test_page_offers_file_upload_templates_and_trivia) ... ok
+test_pages_show_the_three_steps_and_link_a_new_subject (test_import_page.TestImportPage.test_pages_show_the_three_steps_and_link_a_new_subject) ... ok
 test_templates_download (test_import_page.TestImportPage.test_templates_download) ... ok
+test_typed_questions_are_saved_without_a_file (test_import_page.TestImportPage.test_typed_questions_are_saved_without_a_file) ... ok
+test_upload_into_a_new_subject_creates_the_subject_and_lesson (test_import_page.TestImportPage.test_upload_into_a_new_subject_creates_the_subject_and_lesson) ... ok
 test_upload_saves_pending_items_under_the_chosen_topic (test_import_page.TestImportPage.test_upload_saves_pending_items_under_the_chosen_topic) ... ok
 test_bad_files_give_clear_reasons (test_import_page.TestQuestionParser.test_bad_files_give_clear_reasons) ... ok
 test_excel_rows (test_import_page.TestQuestionParser.test_excel_rows) ... ok
+test_lecture_slides_become_questions_with_answers_from_the_file (test_import_page.TestQuestionParser.test_lecture_slides_become_questions_with_answers_from_the_file) ... ok
+test_notes_without_terms_or_answers_are_explained (test_import_page.TestQuestionParser.test_notes_without_terms_or_answers_are_explained) ... ok
 test_numbered_format_gives_each_type (test_import_page.TestQuestionParser.test_numbered_format_gives_each_type) ... ok
 test_word_powerpoint_pdf_and_text_files (test_import_page.TestQuestionParser.test_word_powerpoint_pdf_and_text_files) ... ok
 test_base_check_answer_must_be_overridden (test_models.TestItemModels.test_base_check_answer_must_be_overridden) ... ok
@@ -71,10 +79,7 @@ test_form_without_csrf_token_is_rejected (test_pages.TestPages.test_form_without
 test_item_form_validation_and_save (test_pages.TestPages.test_item_form_validation_and_save) ... ok
 test_login_page_and_redirect (test_pages.TestPages.test_login_page_and_redirect) ... ok
 test_protected_pages_redirect_when_signed_out (test_pages.TestPages.test_protected_pages_redirect_when_signed_out) ... ok
-test_public_pages (test_pages.TestPages.test_public_pages) ... C:\examforge\tests\test_pages.py:86: ResourceWarning: unclosed file <_io.BufferedReader name='C:\\examforge\\docs\\architecture.html'>
-  self.assertEqual(self.client.get("/architecture").status_code, 200)
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
+test_public_pages (test_pages.TestPages.test_public_pages) ... ok
 test_register_new_user_then_sign_in (test_pages.TestPages.test_register_new_user_then_sign_in) ... ok
 test_register_validation_messages (test_pages.TestPages.test_register_validation_messages) ... ok
 test_test_pages_print_and_pdf (test_pages.TestPages.test_test_pages_print_and_pdf) ... ok
@@ -144,6 +149,6 @@ test_leaf_returns_itself (test_services.TestTopicRecursion.test_leaf_returns_its
 test_unit_collects_all_descendants (test_services.TestTopicRecursion.test_unit_collects_all_descendants) ... ok
 
 ----------------------------------------------------------------------
-Ran 141 tests in 189.838s
+Ran 149 tests in 130.699s
 
 OK

@@ -1,33 +1,35 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
-{% block title %}Tables of specifications{% endblock %}
+{% from "_macros.html" import icon, flow_steps %}
+{% block title %}Test blueprints{% endblock %}
 {% block content %}
+{{ flow_steps('blueprint') }}
 <div class="page-head">
   <div>
-    <h1>Tables of specifications</h1>
-    <p>A TOS sets how many items come from each topic and at each difficulty. Program chair templates are shared with every instructor.</p>
+    <h1>Test blueprints <span class="muted h-sub">(TOS)</span></h1>
+    <p>A blueprint (table of specifications) sets how many questions come from each lesson and at each difficulty. Program chair templates are shared with every instructor.</p>
   </div>
-  <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">{{ icon('plus') }} New TOS</a></div>
+  <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">{{ icon('plus') }} New blueprint</a></div>
 </div>
 {% if tos_list %}
 <div class="table-wrap"><table>
-  <thead><tr><th>Title</th><th class="num">Items</th><th class="hide-sm">Difficulty split</th><th class="hide-sm">Owner</th><th class="right">Actions</th></tr></thead>
+  <thead><tr><th>Title</th><th>Type</th><th class="num">Questions</th><th class="hide-sm">Difficulty split</th><th class="hide-sm">Owner</th><th class="actions-col">Actions</th></tr></thead>
   <tbody>
   {% for t in tos_list %}
   <tr data-row>
-    <td><a href="{{ url_for('pages.tos_detail', tos_id=t.id) }}">{{ t.title }}</a> {% if t.is_template %}<span class="badge b-template">Template</span>{% endif %}<br><span class="small muted">{{ t.topic_weights|length }} topic{{ 's' if t.topic_weights|length != 1 }}</span></td>
+    <td><a href="{{ url_for('pages.tos_detail', tos_id=t.id) }}">{{ t.title }}</a><br><span class="small muted">{{ t.topic_weights|length }} lesson{{ 's' if t.topic_weights|length != 1 }}</span></td>
+    <td class="nowrap">{% if t.is_template %}<span class="badge b-template">Template</span>{% else %}<span class="badge b-own" title="Made by an instructor for their own tests">Own</span>{% endif %}</td>
     <td class="num">{{ t.total_items }}</td>
     <td class="hide-sm" style="min-width:160px">
       <span class="small">{{ t.difficulty_split.easy }} / {{ t.difficulty_split.average }} / {{ t.difficulty_split.difficult }}</span>
       <div class="split-bar" aria-hidden="true"><span style="width:{{ t.difficulty_split.easy }}%"></span><span style="width:{{ t.difficulty_split.average }}%"></span><span style="width:{{ t.difficulty_split.difficult }}%"></span></div>
     </td>
-    <td class="hide-sm small">{{ t.owner_name or '' }}</td>
-    <td class="right nowrap">
+    <td class="hide-sm small nowrap">{{ t.owner_name or '' }}</td>
+    <td class="actions-col nowrap">
       <a class="btn btn-sm btn-primary" href="{{ url_for('pages.generate', tos_id=t.id) }}">Generate</a>
       <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.tos_new', copy=t.id) }}">Copy</a>
       {% if current_user.can_manage_templates() or t.owner_id == current_user.id %}
       <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.tos_edit', tos_id=t.id) }}">Edit</a>
-      <button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/tos/{{ t.id }}" data-title="Delete this TOS?" data-message="Tests already generated from it are kept.">Delete</button>
+      <button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/tos/{{ t.id }}" data-title="Delete this blueprint?" data-message="Tests already generated from it are kept.">Delete</button>
       {% endif %}
     </td>
   </tr>
@@ -35,6 +37,6 @@
   </tbody>
 </table></div>
 {% else %}
-<div class="card empty">{{ icon('empty') }}<p>No tables of specifications yet.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create one</a></div>
+<div class="card empty">{{ icon('empty') }}<p>No test blueprints yet.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create one</a></div>
 {% endif %}
 {% endblock %}

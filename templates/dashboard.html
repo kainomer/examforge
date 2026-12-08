@@ -1,163 +1,151 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, status_badge %}
+{% from "_macros.html" import icon, plant_books %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 {% set s = summary %}
 {% set is_chair = current_user.can_review() %}
 {% set n_items = s.items_total if is_chair else s.my_items %}
 {% set n_tests = s.tests_total if is_chair else s.my_tests %}
-{% if is_chair %}
-{% set step2 = {'title': 'Review waiting items', 'text': (s.items_pending ~ ' item(s) need your approval.') if s.items_pending else 'Nothing is waiting. Nice work!', 'done': s.items_pending == 0 and s.items_approved > 0, 'href': url_for('pages.review'), 'cta': 'Open queue', 'icon': 'review'} %}
-{% else %}
-{% set step2 = {'title': 'Get them approved', 'text': (s.my_pending ~ ' of yours are waiting for the program chair.') if s.my_pending else 'The program chair approves items before tests can use them.', 'done': s.items_approved > 0 and s.my_pending == 0, 'href': url_for('pages.items'), 'cta': 'See items', 'icon': 'review'} %}
-{% endif %}
-{% set steps = [
-  {'title': 'Add questions', 'text': 'Type them one at a time, or upload a Word, PDF, PowerPoint or Excel file of questions.', 'done': n_items > 0,
-   'href': url_for('pages.item_new'), 'cta': 'Type one', 'alt_href': url_for('pages.import_items'), 'alt': 'Upload a file', 'icon': 'bank'},
-  step2,
-  {'title': 'Make a test blueprint', 'text': 'Pick topics, percents and the easy / average / difficult split (TOS).', 'done': s.tos_total > 0,
-   'href': url_for('pages.tos_new'), 'cta': 'New TOS', 'icon': 'tos'},
-  {'title': 'Generate test sets', 'text': 'Get Set A, B, C... each with its own answer key.', 'done': n_tests > 0,
-   'href': url_for('pages.generate'), 'cta': 'Generate', 'icon': 'generate'},
-  {'title': 'Print or download', 'text': 'Open a test to print it or save each set as PDF.', 'done': False, 'ready': n_tests > 0,
-   'href': url_for('pages.tests'), 'cta': 'My tests', 'icon': 'print'},
-] %}
-{% set ns = namespace(next=None) %}
-{% for st in steps %}{% if ns.next is none and not st.done %}{% set ns.next = loop.index0 %}{% endif %}{% endfor %}
+{% set new_items = monthly.questions[-1] %}
+{% set new_tests = monthly.tests[-1] %}
+{% set approval = ((s.items_approved * 100 / s.items_total)|round|int) if s.items_total else 0 %}
+{% set first_name = current_user.full_name.split(' ')[0] if current_user.full_name.split(' ')[0]|length > 3 else current_user.full_name %}
 
-<section class="hero" aria-labelledby="hero-title">
-  <svg class="hero-scene" viewBox="0 0 1200 260" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
-    <rect class="sky" width="1200" height="260"/>
-    <circle class="sun" cx="1010" cy="70" r="34"/>
-    <g class="stars">{% for x, y in [(90,40),(260,90),(420,30),(600,80),(760,40),(880,110),(1130,60),(340,140)] %}<circle cx="{{ x }}" cy="{{ y }}" r="1.6" style="--d:{{ loop.index * 0.4 }}s"/>{% endfor %}</g>
-    <g class="cloud c1"><ellipse cx="200" cy="60" rx="56" ry="16"/><ellipse cx="228" cy="48" rx="30" ry="18"/><ellipse cx="180" cy="52" rx="22" ry="14"/></g>
-    <g class="cloud c2"><ellipse cx="640" cy="40" rx="44" ry="12"/><ellipse cx="662" cy="31" rx="24" ry="14"/></g>
-    <g class="cloud c3"><ellipse cx="880" cy="95" rx="36" ry="10"/><ellipse cx="896" cy="88" rx="18" ry="10"/></g>
-    <g class="birds"><path d="M520 70 q6 -6 12 0 q6 -6 12 0"/><path d="M552 58 q5 -5 10 0 q5 -5 10 0"/></g>
-    <path class="hill far" d="M0 170 Q150 120 320 160 T650 150 T1000 140 T1200 150 V260 H0Z"/>
-    <path class="hill mid" d="M0 205 Q200 160 420 195 T850 185 T1200 180 V260 H0Z"/>
-    {% for x, sc, d in [(55,1.05,0),(122, 0.85, 0.6),(380, 0.9,1.4),(880, 0.8, 0.9),(990,1.25, 0.3),(1060, 0.95,1.1),(1130,1.15, 0.4)] %}
-    <g transform="translate({{ x }} {{ 222 - 8 * sc }}) scale({{ sc }})"><g class="pine" style="--d:{{ d }}s"><path d="M0 -92 L-22 -40 H-10 L-30 -2 H30 L10 -40 H22Z"/><rect x="-4" y="-2" width="8" height="14" class="trunk"/></g></g>
-    {% endfor %}
-    {# Wooden signpost with today's date and the time, planted between the trees on the left. #}
-    <g class="clock-sign" transform="translate(251 0)">
-      <rect class="post" x="-4" y="176" width="8" height="50" rx="2"/>
-      <rect class="board" x="-80" y="126" width="160" height="56" rx="12"/>
-      <rect class="board-edge" x="-80" y="126" width="160" height="56" rx="12"/>
-      <circle class="nail" cx="-70" cy="136" r="2"/><circle class="nail" cx="70" cy="136" r="2"/>
-      <text class="sign-date" x="0" y="148" text-anchor="middle" data-today>&nbsp;</text>
-      <text class="sign-time" x="0" y="172" text-anchor="middle" data-clock>&nbsp;</text>
-    </g>
-    <g transform="translate(740 212)"><path d="M-30 -66 Q40 -90 122 -68" class="bunting"/>{% for i in range(6) %}<path class="flag f{{ i % 3 }}" d="M{{ -14 + i * 22 }} {{ -74 + (i - 2.5)|abs * 2.5 }} l8 0 l-4 9z"/>{% endfor %}<path d="M0 0 L46 -58 L92 0Z" class="tent-body"/><path d="M46 -58 L46 0 L30 0Z" class="tent-door"/></g>
-    <path class="hill near" d="M0 238 Q260 210 560 230 T1200 222 V260 H0Z"/>
-    <g class="flowers">{% for x in [90,150,240,410,520,690,940,1080,1160] %}<circle cx="{{ x }}" cy="{{ 240 + (loop.index % 3) * 6 }}" r="4" style="--d:{{ loop.index * 0.3 }}s"/>{% endfor %}</g>
-    <g class="fireflies">{% for x, y in [(180,200),(300,180),(470,215),(640,190),(900,205),(1040,185)] %}<circle cx="{{ x }}" cy="{{ y }}" r="2.4" style="--d:{{ loop.index * 0.7 }}s"/>{% endfor %}</g>
-  </svg>
-  <div class="hero-body">
-    <div>
-      <h1 id="hero-title"><span data-greeting>Welcome back</span>, {{ current_user.full_name }}!</h1>
-      <p>{{ current_user.dashboard_title() }} &middot; here is your item bank today.</p>
-    </div>
+<section class="nt-hero" aria-labelledby="hero-title">
+  <div class="nt-hero-text">
+    <h1 id="hero-title">Welcome back, {{ first_name }}!</h1>
+    <p>Let's create better assessments together.</p>
+    <span class="nt-underline" aria-hidden="true"></span>
+    <p class="small muted nt-role">{{ current_user.dashboard_title() }}</p>
   </div>
+  {{ plant_books() }}
 </section>
 
-<section class="card path-card" aria-labelledby="path-title">
-  <div class="card-head">
-    <h2 id="path-title">{{ icon('leaf') }} Your path to a printed exam</h2>
-    <span class="small muted">Go left to right. The glowing step is what to do next.</span>
+<div class="nt-stats">
+  <a class="nt-stat green" href="{{ url_for('pages.items') }}">
+    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('bank') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
+    <div class="nt-stat-value" data-count="{{ n_items }}">{{ '{:,}'.format(n_items) }}</div>
+    <div class="nt-stat-label">{{ 'Total questions' if is_chair else 'My questions' }}
+      {% if new_items and is_chair %}<span class="nt-up">&uarr; {{ new_items }} this month</span>{% endif %}</div>
+  </a>
+  <a class="nt-stat yellow" href="{{ url_for('pages.tests') }}">
+    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('tests') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
+    <div class="nt-stat-value" data-count="{{ n_tests }}">{{ n_tests }}</div>
+    <div class="nt-stat-label">{{ 'Tests created' if is_chair else 'My tests' }}
+      {% if new_tests and is_chair %}<span class="nt-up">&uarr; {{ new_tests }} this month</span>{% endif %}</div>
+  </a>
+  {% if is_chair %}
+  <a class="nt-stat orange" href="{{ url_for('pages.review') }}">
+    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('trophy') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
+    <div class="nt-stat-value">{{ approval }}%</div>
+    <div class="nt-stat-label">Approved and ready
+      {% if s.items_pending %}<span class="nt-wait">{{ s.items_pending }} waiting for review</span>{% endif %}</div>
+  </a>
+  {% else %}
+  <a class="nt-stat orange" href="{{ url_for('pages.items', status='pending', mine='1') }}">
+    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('review') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
+    <div class="nt-stat-value" data-count="{{ s.my_pending }}">{{ s.my_pending }}</div>
+    <div class="nt-stat-label">Waiting for approval</div>
+  </a>
+  {% endif %}
+</div>
+
+<div class="nt-row">
+  <section class="card nt-chart" aria-labelledby="chart-title">
+    <div class="nt-card-head">
+      <div><h2 id="chart-title">Performance overview</h2><p class="small muted">Last 6 months</p></div>
+      <div class="nt-legend small"><span class="dot q"></span> Questions added <span class="dot t"></span> Tests created</div>
+    </div>
+    <div class="nt-chart-box">
+      <canvas id="chart-activity" role="img" aria-label="Questions added per month: {% for l in monthly.labels %}{{ l }} {{ monthly.questions[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}. Tests created per month: {% for l in monthly.labels %}{{ l }} {{ monthly.tests[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}."></canvas>
+    </div>
+  </section>
+
+  <section class="card nt-actions" aria-labelledby="actions-title">
+    <h2 id="actions-title">Quick actions</h2>
+    <a class="nt-action" href="{{ url_for('pages.item_new') }}"><span class="nt-action-icon">{{ icon('plus') }}</span> Add question {{ icon('chevron') }}</a>
+    <a class="nt-action" href="{{ url_for('pages.import_items') }}"><span class="nt-action-icon">{{ icon('import') }}</span> Upload a question file {{ icon('chevron') }}</a>
+    <a class="nt-action" href="{{ url_for('pages.generate') }}"><span class="nt-action-icon">{{ icon('play') }}</span> Generate test {{ icon('chevron') }}</a>
+    {% if is_chair %}
+    <a class="nt-action" href="{{ url_for('pages.reports') }}"><span class="nt-action-icon">{{ icon('reports') }}</span> View reports {{ icon('chevron') }}</a>
+    {% else %}
+    <a class="nt-action" href="{{ url_for('pages.tests') }}"><span class="nt-action-icon">{{ icon('print') }}</span> Print my tests {{ icon('chevron') }}</a>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card nt-activity" aria-labelledby="activity-title">
+  <div class="nt-card-head">
+    <h2 id="activity-title">Recent activity</h2>
+    <a class="nt-viewall" href="{{ url_for('pages.usage') }}">View all {{ icon('arrow') }}</a>
   </div>
-  <ol class="path">
-    {% for st in steps %}
-    <li class="path-step{{ ' done' if st.done }}{{ ' next' if loop.index0 == ns.next }}{{ ' ready' if st.ready }}">
-      <span class="path-num">{% if st.done %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</span>
-      <div class="path-icon">{{ icon(st.icon) }}</div>
-      <h3>{{ st.title }}</h3>
-      <p>{{ st.text }}</p>
-      <div class="path-actions">
-        <a class="btn btn-sm{{ ' btn-primary' if loop.index0 == ns.next or st.ready }}" href="{{ st.href }}">{{ st.cta }}</a>
-        {% if st.alt %}<a class="btn btn-sm btn-ghost" href="{{ st.alt_href }}">{{ st.alt }}</a>{% endif %}
-      </div>
+  {% if activity %}
+  <ul class="nt-feed">
+    {% for a in activity %}
+    <li>
+      {% if a.kind == 'test' %}
+      <span class="nt-feed-icon orange">{{ icon('tests') }}</span>
+      <div><a href="{{ url_for('pages.test_detail', test_id=a.ref) }}">New test &ldquo;{{ a.title }}&rdquo; was generated</a>
+      {% elif a.kind == 'import' %}
+      <span class="nt-feed-icon green">{{ icon('import') }}</span>
+      <div><span>{{ a.ref }} question{{ '' if a.ref == 1 else 's' }} imported from {{ {'file': 'a file', 'csv': 'a CSV file', 'trivia': 'Open Trivia DB'}.get(a.title, a.title) }}</span>
+      {% else %}
+      <span class="nt-feed-icon yellow">{{ icon('edit') }}</span>
+      <div><a href="{{ url_for('pages.item_detail', item_id=a.ref) }}">New question: {{ a.title|preview }}</a>
+      {% endif %}
+        <span class="small muted">{{ a.who or 'Someone' }} &middot; <time data-ago="{{ a.at }}">{{ a.at|dt('%b %d, %Y %H:%M') }}</time></span></div>
     </li>
     {% endfor %}
-  </ol>
-</section>
-
-<div class="grid grid-4">
-  <a class="card stat" href="{{ url_for('pages.items') }}"><div class="stat-icon">{{ icon('bank') }}</div><div class="stat-label">Approved items</div><div class="stat-value" data-count="{{ s.items_approved }}">{{ s.items_approved }}</div><div class="stat-note">of {{ s.items_total }} in the bank</div>
-    <div class="meter"><span style="--w:{{ (s.items_approved * 100 / (s.items_total or 1))|round }}%"></span></div></a>
-  {% if is_chair %}
-  <a class="card stat" href="{{ url_for('pages.review') }}"><div class="stat-icon amber">{{ icon('review') }}</div><div class="stat-label">Waiting for review</div><div class="stat-value" style="color:var(--amber)" data-count="{{ s.items_pending }}">{{ s.items_pending }}</div><div class="stat-note">Open the review queue &rarr;</div></a>
+  </ul>
   {% else %}
-  <a class="card stat" href="{{ url_for('pages.items') }}"><div class="stat-icon">{{ icon('edit') }}</div><div class="stat-label">My items</div><div class="stat-value" data-count="{{ s.my_items }}">{{ s.my_items }}</div><div class="stat-note">{{ s.my_pending }} waiting for review</div></a>
+  <div class="empty">{{ icon('empty') }}<p>No activity yet. <a href="{{ url_for('pages.item_new') }}">Add your first question</a>.</p></div>
   {% endif %}
-  <a class="card stat" href="{{ url_for('pages.tests') }}"><div class="stat-icon">{{ icon('tests') }}</div><div class="stat-label">{{ 'Generated tests' if is_chair else 'My generated tests' }}</div><div class="stat-value" data-count="{{ n_tests }}">{{ n_tests }}</div><div class="stat-note">{{ s.tos_total }} test blueprints</div></a>
-  <a class="card stat" href="{{ url_for('pages.usage') }}"><div class="stat-icon">{{ icon('usage') }}</div><div class="stat-label">Exposure rate</div><div class="stat-value">{{ s.exposure_rate }}%</div><div class="stat-note">{{ s.never_used }} approved items never used yet</div>
-    <div class="meter"><span style="--w:{{ s.exposure_rate }}%"></span></div></a>
-</div>
-
-<div class="grid grid-3" style="margin-top:16px">
-  <div class="card">
-    <div class="card-head"><h3>{{ icon('leaf') }} Approved items by difficulty</h3></div>
-    <canvas id="chart-difficulty" height="200" role="img" aria-label="Approved items: {% for k, v in by_difficulty.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}"></canvas>
-  </div>
-  <div class="card">
-    <div class="card-head"><h3>{{ icon('leaf') }} Items by type</h3></div>
-    <canvas id="chart-type" height="200" role="img" aria-label="Items by type"></canvas>
-  </div>
-  <div class="card">
-    <div class="card-head"><h3>{{ icon('leaf') }} Tests generated per month</h3></div>
-    <canvas id="chart-months" height="200" role="img" aria-label="Tests generated per month"></canvas>
-  </div>
-</div>
-
-<div class="grid grid-2" style="margin-top:16px">
-  <div class="card">
-    <div class="card-head"><h3>{{ icon('leaf') }} Recent tests</h3><a class="small" href="{{ url_for('pages.tests') }}">All tests</a></div>
-    {% if recent_tests %}
-    <div class="table-wrap"><table>
-      <thead><tr><th>Title</th><th class="num">Sets</th><th class="hide-sm">Created</th></tr></thead>
-      <tbody>{% for t in recent_tests %}<tr><td><a href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ t.title }}</a></td><td class="num">{{ t.num_sets }}</td><td class="hide-sm nowrap">{{ t.created_at|dt }}</td></tr>{% endfor %}</tbody>
-    </table></div>
-    {% else %}<div class="empty">{{ icon('empty') }}<p>No tests yet. <a href="{{ url_for('pages.generate') }}">Generate your first test</a>.</p></div>{% endif %}
-  </div>
-  <div class="card">
-    <div class="card-head"><h3>{{ icon('leaf') }} Most used items</h3><a class="small" href="{{ url_for('pages.usage') }}">Usage history</a></div>
-    {% if most_used %}
-    <div class="table-wrap"><table>
-      <thead><tr><th>Item</th><th class="num">Used</th></tr></thead>
-      <tbody>{% for i in most_used %}<tr><td><a href="{{ url_for('pages.item_detail', item_id=i.id) }}" class="stem-preview">#{{ i.id }} {{ i.stem|preview }}</a><span class="small muted">{{ i.topic_name }}</span></td><td class="num">{{ i.times_used }}&times;</td></tr>{% endfor %}</tbody>
-    </table></div>
-    {% else %}<div class="empty">{{ icon('empty') }}<p>No usage yet.</p></div>{% endif %}
-  </div>
-</div>
-
-{% if last_run %}
-<div class="card" style="margin-top:16px">
-  <div class="card-head"><h3>{{ icon('leaf') }} Last pipeline run</h3><a class="small" href="{{ url_for('pages.pipeline_page') }}">Open the pipeline</a></div>
-  <p class="small">Run #{{ last_run.id }} from <strong>{{ last_run.source }}</strong> {{ status_badge(last_run.status) }} &middot; {{ last_run.records_in }} rows in, {{ last_run.records_out }} stored, {{ last_run.rejected }} rejected &middot; {{ last_run.started_at|dt('%b %d, %Y %H:%M') }}</p>
-</div>
-{% endif %}
+</section>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function () {
+  // "2 hours ago" style times for the activity feed (the server stores UTC)
+  document.querySelectorAll('time[data-ago]').forEach(function (el) {
+    const then = new Date(el.dataset.ago.replace(' ', 'T') + 'Z');
+    const mins = Math.round((Date.now() - then) / 60000);
+    if (isNaN(mins) || mins < 0) return;
+    el.title = el.textContent;
+    el.textContent = mins < 1 ? 'just now' : mins < 60 ? mins + 'm ago' : mins < 1440 ? Math.round(mins / 60) + 'h ago'
+      : Math.round(mins / 1440) + 'd ago';
+  });
+
   if (!window.Chart) return;
   const css = getComputedStyle(document.documentElement);
   const v = function (n) { return css.getPropertyValue(n).trim(); };
   Chart.defaults.font.family = v('--font-body');
   Chart.defaults.color = v('--muted');
-  Chart.defaults.borderColor = v('--line');
-  const opts = { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
-  new Chart(document.getElementById('chart-difficulty'), { type: 'bar', options: opts, data: {
-    labels: ['Easy', 'Average', 'Difficult'],
-    datasets: [{ data: {{ [by_difficulty.easy, by_difficulty.average, by_difficulty.difficult]|tojson }}, backgroundColor: [v('--green'), v('--amber'), v('--red')], borderRadius: 4 }] } });
-  new Chart(document.getElementById('chart-type'), { type: 'bar', options: Object.assign({}, opts, { indexAxis: 'y', scales: { x: { beginAtZero: true } } }), data: {
-    labels: ['Multiple choice', 'True or false', 'Identification'],
-    datasets: [{ data: {{ [by_type.get('mcq', 0), by_type.get('tf', 0), by_type.get('identification', 0)]|tojson }}, backgroundColor: v('--accent'), borderRadius: 4 }] } });
-  new Chart(document.getElementById('chart-months'), { type: 'line', options: opts, data: {
-    labels: {{ months|map(attribute='month')|list|tojson }},
-    datasets: [{ data: {{ months|map(attribute='n')|list|tojson }}, borderColor: v('--accent'), backgroundColor: v('--accent'), tension:  0.3, pointRadius: 4 }] } });
+  const ctx = document.getElementById('chart-activity');
+  const fill = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
+  fill.addColorStop(0, 'rgba(34, 176, 122, .22)');
+  fill.addColorStop(1, 'rgba(34, 176, 122, 0)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ monthly.labels|tojson }},
+      datasets: [
+        { label: 'Questions added', data: {{ monthly.questions|tojson }}, borderColor: '#22b07a', backgroundColor: fill,
+          fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#22b07a', pointBorderColor: '#fff', pointBorderWidth: 2 },
+        { label: 'Tests created', data: {{ monthly.tests|tojson }}, borderColor: '#f2b33d', backgroundColor: '#f2b33d',
+          tension: .4, borderWidth: 3, pointRadius: 5, pointBorderColor: '#fff', pointBorderWidth: 2, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f3d2b', padding: 10, cornerRadius: 10 } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: v('--line') }, title: { display: true, text: 'Questions' } },
+        y1: { beginAtZero: true, position: 'right', ticks: { precision: 0 }, grid: { display: false }, title: { display: true, text: 'Tests' } }
+      }
+    }
+  });
   document.addEventListener('themechange', function () { window.location.reload(); });
 })();
 </script>

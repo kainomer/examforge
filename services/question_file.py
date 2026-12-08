@@ -22,11 +22,19 @@ lines under a question override the defaults chosen on the upload form.
 Excel (.xlsx) files use one row per question with the columns
 Question, A, B, C, D, Answer and optional Difficulty, Bloom, Points and Topic.
 
+Lecture notes with no Answer lines are also accepted. When no question in a
+document has an answer, every "Term: description" line (for example
+"Request Dispatch: Client sends an XML message over HTTP") becomes a question
+whose answer is the term, taken straight from the file. With four or more terms
+the questions are multiple choice and the other terms are the wrong choices;
+with fewer they are identification. No AI is used, so nothing is made up.
+
 Word, PowerPoint and Excel files are ZIP archives of XML, so they are read with
 the standard library (zipfile + ElementTree). PDF text is read with pypdf.
 The rows returned here go through the normal six-stage pipeline, which checks
 every question and reports rejected rows with their number.
 """
+import random
 import re
 import zipfile
 from io import BytesIO
@@ -70,12 +78,24 @@ def read_question_file(filename: str, data: bytes, topic: str, difficulty: str =
     if ext == ".xlsx":
         rows = _excel_rows(data, defaults)
     else:
-        rows = parse_questions(_document_text(data, ext), defaults)
+        text = _document_text(data, ext)
+        rows = parse_questions(text, defaults)
+        if not any(r["answer"] for r in rows):
+            rows = questions_from_notes(text, defaults) or rows  # lecture notes: make the questions
     if not rows:
         raise ValidationError("No questions were found. Number each question (1. 2. 3.), put choices "
-                              "on their own lines (a. b. c.) and add an \"Answer:\" line. "
-                              "Download the template to see an example.")
+                              "on their own lines (a. b. c.) and add an \"Answer:\" line, or upload notes "
+                              "with \"Term: description\" lines. Download the template to see an example.")
+    if not any(r["answer"] for r in rows):
+        raise ValidationError("No answers were found. Add an \"Answer:\" line under each question, or write "
+                              "your notes as \"Term: description\" lines (for example \"WSDL: describes what "
+                              "a web service offers\") so NexTest can make the questions and answers.")
     return rows
+
+
+def made_from_notes(rows: list) -> bool:
+    """True when the rows were made from lecture notes rather than written questions."""
+    return bool(rows) and all(r.get("_from_notes") for r in rows)
 
 
 # ---- documents ---------------------------------------------------------------
@@ -178,6 +198,66 @@ def _row(q: dict, defaults: dict, index: int) -> dict:
             "difficulty": (q.get("difficulty") or defaults["difficulty"]).lower(),
             "bloom": (q.get("bloom") or defaults["bloom"]).lower(), "points": q.get("points") or "1",
             "source": "file", "_row": index}
+
+
+# ---- questions made from lecture notes -----------------------------------------
+
+# "Term: description", "Term - description" or "Term – description", with an optional
+# bullet or number in front. The term is short; the description is a real sentence.
+_NOTE_RE = re.compile(r"^\s*(?:[-*\u2022\u25aa\u25cf\u2023>]+|\(?\d{1,3}[.)]|[A-Za-z][.)])?\s*"
+                      r"(?P<term>[^:\u2013\u2014]{2,60}?)\s*(?::|\s[-\u2013\u2014]\s|[\u2013\u2014])\s*"
+                      r"(?P<desc>\S.{11,})$")
+_NOT_TERMS = {"answer", "ans", "difficulty", "bloom", "points", "note", "notes", "example", "e.g", "eg",
+              "source", "reference", "references", "http", "https", "slide", "page", "part", "figure"}
+MAX_DESCRIPTION = 260
+
+
+def note_pairs(text: str) -> list:
+    """(term, description) pairs found in lecture notes, in file order, each term once."""
+    pairs, seen = [], set()
+    for raw in (text or "").splitlines():
+        m = _NOTE_RE.match(raw.strip())
+        if not m:
+            continue
+        term = " ".join(m.group("term").split()).strip(" .,;*\"'")
+        desc = " ".join(m.group("desc").split())
+        words = term.split()
+        if not 1 <= len(words) <= 7 or term.endswith("?") or term.lower().rstrip(".") in _NOT_TERMS:
+            continue
+        if not any(ch.isalpha() for ch in term) or term.lower() in seen:
+            continue
+        if len(desc) > MAX_DESCRIPTION:  # keep the first sentence or two
+            cut = max(desc.rfind(". ", 0, MAX_DESCRIPTION), desc.rfind("; ", 0, MAX_DESCRIPTION))
+            desc = desc[:cut + 1] if cut > 40 else desc[:MAX_DESCRIPTION].rsplit(" ", 1)[0] + "..."
+        # do not give the answer away inside the question
+        desc = re.sub(re.escape(term), "_____", desc, flags=re.I)
+        seen.add(term.lower())
+        pairs.append((term, desc))
+    return pairs
+
+
+def questions_from_notes(text: str, defaults: dict) -> list:
+    """Make one question per "Term: description" line. The answer is the term itself.
+    With four or more terms the question is multiple choice and three other terms
+    from the same file are the wrong choices (picked the same way every time)."""
+    pairs = note_pairs(text)
+    terms = [t for t, _ in pairs]
+    rows = []
+    for index, (term, desc) in enumerate(pairs, start=1):
+        rng = random.Random(term.lower())  # same file, same questions
+        if len(terms) >= 4:
+            wrong = rng.sample([t for t in terms if t != term], 3)
+            choices = wrong + [term]
+            rng.shuffle(choices)
+            item_type, stem = "mcq", f"Which term matches this description? \u201c{desc}\u201d"
+        else:
+            choices, item_type = [], "identification"
+            stem = f"What term matches this description? \u201c{desc}\u201d"
+        rows.append({"item_type": item_type, "topic": defaults["topic"], "stem": stem,
+                     "choices": "|".join(choices), "answer": term,
+                     "difficulty": defaults["difficulty"].lower(), "bloom": defaults["bloom"].lower(),
+                     "points": "1", "source": "file", "_row": index, "_from_notes": True})
+    return rows
 
 
 # ---- Excel -------------------------------------------------------------------
@@ -283,7 +363,7 @@ def _zip(files: dict) -> bytes:
 
 def word_template() -> bytes:
     """A small .docx with instructions and three sample questions."""
-    lines = [("ExamForge question file", True),
+    lines = [("NexTest question file", True),
              ("Number each question. Put choices on their own lines (a. b. c. d.). "
               "End each question with an Answer line. Delete these samples and type your own.", False), ("", False)]
     for n, (stem, choices, answer) in enumerate(SAMPLE, start=1):

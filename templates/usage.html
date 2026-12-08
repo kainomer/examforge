@@ -4,8 +4,8 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Item usage history</h1>
-    <p>Every time an item appears in a generated test it is logged here. The generator uses this to hold back recently used items.</p>
+    <h1>Question usage history</h1>
+    <p>Every time a question appears in a generated test it is listed here. NexTest uses this to hold back questions used recently.</p>
   </div>
   <div class="page-actions"><a class="btn" href="{{ url_for('pages.usage_csv') }}">{{ icon('download') }} Export CSV</a></div>
 </div>
@@ -18,10 +18,11 @@
     </form>
     {% if rows %}
     <div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th>Item</th><th class="hide-sm">Topic</th><th>Test</th><th class="hide-sm">Sets</th></tr></thead>
+      <thead><tr><th>Date</th><th>Item</th><th>Difficulty</th><th class="hide-sm">Topic</th><th>Test</th><th class="hide-sm">Sets</th></tr></thead>
       <tbody>{% for r in rows %}
         <tr><td class="nowrap small">{{ r.used_at|dt }}</td>
-        <td><a href="{{ url_for('pages.item_detail', item_id=r.item_id) }}">#{{ r.item_id }}</a> <span class="badge b-{{ r.difficulty }}">{{ r.difficulty }}</span></td>
+        <td><a href="{{ url_for('pages.item_detail', item_id=r.item_id) }}">#{{ r.item_id }}</a></td>
+        <td><span class="badge b-{{ r.difficulty }}">{{ r.difficulty|capitalize }}</span></td>
         <td class="hide-sm small">{{ r.topic_name }}</td>
         <td class="small">{% if r.test_id %}<a href="{{ url_for('pages.test_detail', test_id=r.test_id) }}">{{ r.test_title }}</a>{% else %}<span class="muted">Deleted test</span>{% endif %}</td>
         <td class="hide-sm small">{{ r.set_label }}</td></tr>

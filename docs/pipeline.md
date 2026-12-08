@@ -1,4 +1,4 @@
-# ExamForge processing pipeline
+# NexTest processing pipeline
 
 Every item import (question file upload, CSV or Open Trivia DB) goes through the same six stages.
 Each stage is its own class in `pipeline/` and inherits from `PipelineStage` (overriding `run()`).
@@ -34,7 +34,7 @@ flowchart LR
 | 5 | Store | `pipeline/store.py` `StoreStage` | Item objects | the same objects with database ids | a unique-key clash at insert time |
 | 6 | Serve | `pipeline/serve.py` `ServeStage` | stored items | `data/processed/last_import.csv`, `last_summary.json`; data read by `/api/pipeline/runs/latest` and the Pipeline page | never |
 
-Stage 5 in the course guide (Model) is for machine-learning projects only, so ExamForge does not have it.
+Stage 5 in the course guide (Model) is for machine-learning projects only, so NexTest does not have it.
 
 **What happens to a bad row?** Example from `data/raw/items_bad_rows.csv`: row 13 has `points = -3`.
 `ValidateStage` calls `check_row()`, which raises `InvalidItemError("Points -3 is outside 1 to 10.")`.

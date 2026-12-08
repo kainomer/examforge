@@ -48,7 +48,6 @@ def login():
         else:
             session.clear()
             session["user_id"] = user.id
-            flash(f"Welcome back, {user.full_name.split()[0]}.", "success")
             return redirect(safe_next(request.args.get("next", "")))
     return render_template("auth/login.html", error=error, username=username)
 
@@ -92,9 +91,7 @@ def dashboard():
     return render_template(
         "dashboard.html", summary=stats_service.summary(conn, g.user),
         by_difficulty=stats_service.by_difficulty(conn), by_type=stats_service.by_type(conn),
-        months=stats_service.tests_per_month(conn), most_used=stats_service.most_used(conn, 6),
-        recent_tests=test_service.list_tests(conn, g.user, limit=5),
-        last_run=latest_run(conn))
+        monthly=stats_service.monthly_activity(conn), activity=stats_service.recent_activity(conn, 6))
 
 
 # ---- item bank -----------------------------------------------------------
@@ -158,7 +155,7 @@ def item_edit(item_id):
 @pages_bp.route("/review")
 @chair_required
 def review():
-    return render_template("items/review.html")
+    return render_template("items/review.html", subjects=topic_service.subjects(get_db()))
 
 
 # ---- topics --------------------------------------------------------------
@@ -201,7 +198,9 @@ def tos_list():
 def _tos_form(tos=None, error=None, form=None):
     conn = get_db()
     return render_template("tos/form.html", tos=tos, error=error, form=form,
-                           topics=topic_service.list_topics(conn), difficulties=DIFFICULTIES)
+                           subject_groups=topic_service.subject_groups(conn),
+                           subjects=topic_service.subjects(conn), difficulties=DIFFICULTIES,
+                           preset_subject=request.args.get("subject", ""))
 
 
 def _tos_payload(form):
@@ -275,7 +274,10 @@ def tos_edit(tos_id):
 @login_required
 def generate():
     conn = get_db()
-    return render_template("tests/generate.html", tos_list=tos_service.list_tos(conn, g.user),
+    tos_list = tos_service.list_tos(conn, g.user)
+    subjects = sorted(set(topic_service.subjects(conn)) | {t["subject"] for t in tos_list if t["subject"]})
+    return render_template("tests/generate.html", tos_list=tos_list, subjects=subjects,
+                           subject_counts=topic_service.subject_counts(conn),
                            selected=request.args.get("tos_id", type=int),
                            default_exclude=current_app.config["DEFAULT_EXCLUDE_DAYS"])
 
@@ -370,32 +372,53 @@ def import_items():
         summary = run_pipeline(conn, stage, cfg["PROCESSED_DIR"], cfg["LOG_DIR"], user=g.user, source=source)
         if summary["status"] == "failed":
             failed = next(s for s in summary["stages"] if s["status"] == "failed")
-            flash(f"Import failed at the {failed['name']} stage: {failed['message']}", "error")
-        else:
-            flash(f"Imported {summary['records_out']} of {summary['records_in']} rows; "
-                  f"{summary['rejected']} rejected. " + ("New items wait in the review queue." if g.user.can_review()
-                                                         else "New items wait for the program chair's review."),
-                  "success")
-        return redirect(url_for("pages.pipeline_page", run=summary["run_id"]))
+            flash(f"The questions could not be added: {failed['message']}", "error")
+            return redirect(url_for("pages.import_items"))
+        return redirect(url_for("pages.import_done", run_id=summary["run_id"]))
     return render_template("import.html", topic_groups=topic_service.topic_groups(conn),
+                           subjects=topic_service.subjects(conn),
                            difficulties=DIFFICULTIES, blooms=BLOOM_LEVELS,
-                           accept=question_file.ACCEPT_ATTR)
+                           accept=question_file.ACCEPT_ATTR,
+                           preset_subject=request.args.get("subject", "").strip())
+
+
+@pages_bp.route("/import/done/<int:run_id>")
+@login_required
+def import_done(run_id):
+    """Plain result of one upload: how many questions were saved, which were skipped and why."""
+    from pipeline.run import run_detail
+    run = run_detail(get_db(), run_id)
+    if run is None:
+        abort(404)
+    return render_template("import_done.html", run=run)
 
 
 def _question_file_stage(conn):
-    """Read questions from an uploaded Word, PowerPoint, PDF, Excel or text file.
-    Flashes the reason and returns None when the file cannot be used."""
-    upload = request.files.get("file")
-    if upload is None or not upload.filename:
-        flash("Choose a file to upload.", "error")
-        return None
+    """Read questions from an uploaded Word, PowerPoint, PDF, Excel or text file, or from text
+    typed or pasted on the page. Flashes the reason and returns None when nothing can be used."""
     form = request.form
+    upload = request.files.get("file")
+    pasted = (form.get("pasted") or "").strip()
+    if upload is not None and upload.filename:
+        filename, data = upload.filename, upload.read()
+    elif pasted:
+        filename, data = "typed.txt", pasted.encode("utf-8")
+    else:
+        flash("Choose a file, or type or paste your questions.", "error")
+        return None
     if not form.get("topic_id"):
         flash("Choose the topic for these questions.", "error")
         return None
+    new_topic = None
     try:
-        topic = topic_service.get_topic(conn, int(form.get("topic_id")))
-        rows = question_file.read_question_file(upload.filename, upload.read(), topic["name"],
+        if form.get("topic_id") == "new":
+            # Another subject: the subject and lesson are created only when the file is readable.
+            new_topic = topic_service.check_new_topic(form.get("new_subject"), form.get("new_lesson"),
+                                                      form.get("new_unit"))
+            topic_name = new_topic["lesson_name"]
+        else:
+            topic_name = topic_service.get_topic(conn, int(form.get("topic_id")))["name"]
+        rows = question_file.read_question_file(filename, data, topic_name,
                                                 form.get("difficulty", "average"), form.get("bloom", "remember"))
     except ExamForgeError as exc:
         flash(exc.message, "error")
@@ -403,6 +426,11 @@ def _question_file_stage(conn):
     except ValueError:
         flash("Choose the topic for these questions.", "error")
         return None
+    if new_topic:
+        topic_service.save_new_topic(conn, new_topic)
+    if question_file.made_from_notes(rows):
+        flash(f"Your file had no written questions, so NexTest made {len(rows)} from its \"Term: description\" "
+              "lines. Each answer is the term from your file. Check them in the review queue before use.", "info")
     return ListAcquire(rows)
 
 
@@ -416,7 +444,7 @@ def question_template(kind):
     else:
         abort(404)
     return Response(data, mimetype=mime,
-                    headers={"Content-Disposition": f"attachment; filename=examforge-questions.{kind}"})
+                    headers={"Content-Disposition": f"attachment; filename=nextest-questions.{kind}"})
 
 
 @pages_bp.route("/pipeline")

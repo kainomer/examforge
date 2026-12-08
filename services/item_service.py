@@ -38,8 +38,11 @@ def get_item(conn, item_id: int) -> dict:
 
 
 def list_items(conn, topic_id=None, difficulty=None, status=None, item_type=None,
-               q=None, author_id=None, sort="newest", page=1, limit=20) -> dict:
+               q=None, author_id=None, sort="newest", page=1, limit=20, subject=None) -> dict:
     where, params = [], []
+    if subject:
+        where.append("t.subject = ?")
+        params.append(subject)
     if topic_id:
         mapping = topic_service.children_map(conn)
         ids = topic_service.collect_topic_ids(int(topic_id), mapping)
@@ -185,6 +188,27 @@ def review_item(conn, item_id: int, status: str, note: str, reviewer) -> dict:
         (status, note, reviewer.id, item_id))
     conn.commit()
     return get_item(conn, item_id)
+
+
+def approve_many(conn, item_ids, reviewer) -> int:
+    """Approve several waiting items at once (the review queue's "Approve selected").
+    Only items still waiting for review change; returns how many were approved."""
+    if not reviewer.can_review():
+        raise PermissionDeniedError("Only the program chair can review items.")
+    try:
+        ids = sorted({int(i) for i in item_ids or []})
+    except (TypeError, ValueError):
+        raise ValidationError("Item ids must be numbers.") from None
+    if not ids:
+        raise ValidationError("Select at least one item to approve.")
+    if len(ids) > 200:
+        raise ValidationError("Approve at most 200 items at a time.")
+    cur = conn.execute(
+        f"""UPDATE items SET status = 'approved', review_note = '', reviewed_by = ?,
+               updated_at = datetime('now')
+            WHERE status = 'pending' AND id IN ({','.join('?' * len(ids))})""", (reviewer.id, *ids))
+    conn.commit()
+    return cur.rowcount
 
 
 def item_usage(conn, item_id: int) -> list:

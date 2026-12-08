@@ -1,29 +1,64 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% from "_macros.html" import icon, flow_steps %}
 {% block title %}Generate a test{% endblock %}
 {% block content %}
+{{ flow_steps('generate') }}
 <div class="page-head">
   <div>
     <h1>Generate a randomized test</h1>
-    <p>Pick a table of specifications. ExamForge selects approved items at random, holds back items used recently, and builds each set with its own order and answer key.</p>
+    <p>Make a printable test from questions already in the bank. Pick the subject and its blueprint; NexTest picks approved questions at random and builds each set with its own order and answer key. To add questions or a new subject, use <a href="{{ url_for('pages.import_items') }}">Add questions</a> first.</p>
   </div>
 </div>
 {% if not tos_list %}
-<div class="card empty">{{ icon('empty') }}<p>You need a table of specifications first.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create a TOS</a></div>
+<div class="card empty">{{ icon('empty') }}<p>You need a test blueprint first.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create a blueprint</a></div>
 {% else %}
 <form id="gen-form" class="grid grid-detail" novalidate>
   <div class="card stack">
     <div id="gen-error" role="alert" hidden></div>
-    <div class="field">
-      <label for="tos_id">Table of specifications</label>
-      <select id="tos_id" name="tos_id" required>
-        <option value="">Choose a TOS</option>
-        {% for t in tos_list %}<option value="{{ t.id }}" data-title="{{ t.title }}" {% if selected == t.id %}selected{% endif %}>{{ t.title }} ({{ t.total_items }} items){{ ' · template' if t.is_template }}</option>{% endfor %}
-      </select>
+    <div class="form-grid">
+      <div class="field">
+        <label for="subject-filter">Subject</label>
+        <select id="subject-filter">
+          <option value="">All subjects</option>
+          {% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          <option value="__new">+ New subject&hellip;</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tos_id">Test blueprint (TOS)</label>
+        <select id="tos_id" name="tos_id" required>
+          <option value="">Choose a blueprint</option>
+          {% for t in tos_list %}<option value="{{ t.id }}" data-title="{{ t.title }}" data-subject="{{ t.subject }}" {% if selected == t.id %}selected{% endif %}>{{ t.title }} ({{ t.total_items }} items){{ ' · template' if t.is_template }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="subject-status" id="subject-status" hidden aria-live="polite">
+      <span class="ss-item" data-ss="approved"><span class="ss-dot"></span><span></span></span>
+      <span class="ss-item" data-ss="pending"><span class="ss-dot"></span><span></span></span>
+      <span class="ss-item" data-ss="tos"><span class="ss-dot"></span><span></span></span>
+      <a id="ss-add" href="{{ url_for('pages.import_items') }}">{{ icon('plus') }} Add questions</a>
+    </div>
+    <div class="new-subject-box" id="new-subject-box" hidden>
+      <p><b>A new subject needs questions and a blueprint before you can make a test.</b></p>
+      <div class="field"><label for="ns-name">Subject name</label>
+        <input id="ns-name" type="text" placeholder="e.g. General Biology" autocomplete="off"></div>
+      <ol class="small">
+        <li><b>Add its questions</b> (upload a file or type them).</li>
+        <li><b>Make its blueprint</b>: how many questions per lesson.</li>
+        <li>Come back here and pick the subject.</li>
+      </ol>
+      <div class="nsb-actions">
+        <a class="btn btn-primary" id="ns-questions" href="{{ url_for('pages.import_items') }}">{{ icon('import') }} 1. Add questions for this subject</a>
+        <a class="btn" id="ns-tos" href="{{ url_for('pages.tos_new') }}">{{ icon('tos') }} 2. Make its blueprint</a>
+      </div>
+    </div>
+    <div class="alert alert-info no-tos" id="no-tos" hidden>
+      <span>There is no blueprint for <b data-subject-name></b> yet. A blueprint tells NexTest how many questions to take from each lesson.</span>
+      <a class="btn btn-sm btn-primary" id="new-tos-link" href="{{ url_for('pages.tos_new') }}">{{ icon('plus') }} Create a blueprint for this subject</a>
     </div>
     <div class="field">
       <label for="title">Test title</label>
-      <input id="title" name="title" type="text" maxlength="160" placeholder="Uses the TOS title if left blank">
+      <input id="title" name="title" type="text" maxlength="160" placeholder="Uses the blueprint title if left blank">
     </div>
     <div class="form-grid">
       <div class="field">
@@ -55,10 +90,9 @@
     <label class="check"><input type="checkbox" name="allow_reuse" value="1"> If a cell runs short, reuse the least recently used items instead of stopping</label>
     <div class="form-actions"><button class="btn btn-primary" type="submit" id="gen-btn">{{ icon('generate') }} Generate test</button></div>
   </div>
-  <aside class="card">
+  <aside class="card avail-card">
     <h2>Availability</h2>
-    <p class="small muted">Checked live with <code>GET /api/tos/:id</code>.</p>
-    <div id="availability"><p class="small muted">Choose a TOS to see if the bank has enough items.</p></div>
+    <div id="availability"><div class="avail-empty"><div class="avail-ill">{{ icon('generate') }}</div><strong>No blueprint chosen yet</strong><span class="small">Pick a blueprint on the left and we will check if the bank has enough questions.</span><ol><li>Choose a blueprint</li><li>Check the numbers here</li><li>Press Generate test</li></ol></div></div>
   </aside>
 </form>
 {% endif %}
@@ -69,11 +103,12 @@
   const form = document.getElementById('gen-form');
   if (!form) return;
   const box = document.getElementById('availability');
+  const EMPTY_AVAIL = box.innerHTML;
   const errorBox = document.getElementById('gen-error');
 
   async function check() {
     const id = form.elements.tos_id.value;
-    if (!id) { box.innerHTML = '<p class="small muted">Choose a TOS to see if the bank has enough items.</p>'; return; }
+    if (!id) { box.innerHTML = EMPTY_AVAIL; return; }
     box.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:8px;width:60%"></div>';
     const days = parseInt(form.elements.exclude_days.value, 10) || 0;
     try {
@@ -95,12 +130,63 @@
     }
   }
 
+  // Subject filter: show only the blueprints of the chosen subject
+  const subjectSel = document.getElementById('subject-filter');
+  const tosSel = form.elements.tos_id;
+  const noTos = document.getElementById('no-tos');
+  const newTos = document.getElementById('new-tos-link');
+  const COUNTS = {{ subject_counts|tojson }};
+  const ssBox = document.getElementById('subject-status');
+  const nsBox = document.getElementById('new-subject-box');
+  const nsName = document.getElementById('ns-name');
+  const IMPORT_URL = '{{ url_for('pages.import_items') }}', TOS_URL = '{{ url_for('pages.tos_new') }}';
+  function withSubject(url, name) { return url + (name ? '?subject=' + encodeURIComponent(name) : ''); }
+  function setSS(key, text, state) {
+    const el = ssBox.querySelector('[data-ss="' + key + '"]');
+    el.className = 'ss-item ' + (state || ''); el.lastElementChild.textContent = text; el.hidden = !text;
+  }
+  nsName.addEventListener('input', function () {
+    const name = nsName.value.trim();
+    document.getElementById('ns-questions').href = withSubject(IMPORT_URL, name);
+    document.getElementById('ns-tos').href = withSubject(TOS_URL, name);
+  });
+  function filterTos() {
+    const isNew = subjectSel.value === '__new';
+    nsBox.hidden = !isNew;
+    tosSel.disabled = isNew;
+    if (isNew) { ssBox.hidden = true; noTos.hidden = true; tosSel.value = ''; check(); nsName.focus(); return; }
+    const subject = subjectSel.value;
+    let shown = 0;
+    Array.from(tosSel.options).forEach(function (opt) {
+      if (!opt.value) return;
+      const match = !subject || opt.dataset.subject === subject;
+      opt.hidden = !match; opt.disabled = !match;
+      if (match) shown++;
+    });
+    if (tosSel.selectedOptions[0] && tosSel.selectedOptions[0].disabled) { tosSel.value = ''; check(); }
+    noTos.hidden = !(subject && shown === 0);
+    ssBox.hidden = !subject;
+    if (subject) {
+      const c = COUNTS[subject] || {approved: 0, pending: 0};
+      setSS('approved', c.approved + ' approved question' + (c.approved === 1 ? '' : 's') + ' ready to use', c.approved ? 'ok' : 'warn');
+      setSS('pending', c.pending ? c.pending + ' waiting for review' : '', 'warn');
+      setSS('tos', shown + ' blueprint' + (shown === 1 ? '' : 's'), shown ? 'ok' : 'warn');
+      document.getElementById('ss-add').href = withSubject(IMPORT_URL, subject);
+    }
+    noTos.querySelector('[data-subject-name]').textContent = subject;
+    newTos.href = '{{ url_for('pages.tos_new') }}' + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+  }
+  subjectSel.addEventListener('change', filterTos);
+  const pre = tosSel.selectedOptions[0];
+  if (pre && pre.value && pre.dataset.subject) subjectSel.value = pre.dataset.subject;
+  filterTos();
+
   form.addEventListener('change', function (e) { if (e.target.name === 'tos_id' || e.target.name === 'exclude_days') check(); });
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     errorBox.hidden = true;
     if (!form.elements.tos_id.value) {
-      errorBox.className = 'alert alert-error'; errorBox.textContent = 'Choose a table of specifications.'; errorBox.hidden = false;
+      errorBox.className = 'alert alert-error'; errorBox.textContent = 'Choose a test blueprint.'; errorBox.hidden = false;
       form.elements.tos_id.focus();
       return;
     }

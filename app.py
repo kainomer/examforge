@@ -1,4 +1,4 @@
-"""ExamForge: Exam Item Bank and Randomized Test Generator (Flask application).
+"""NexTest: Exam Item Bank and Randomized Test Generator (Flask application).
 
 Run locally:
     flask --app app run --debug        (or: python app.py)

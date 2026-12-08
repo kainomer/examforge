@@ -83,7 +83,9 @@ class TestPages(AppTestCase):
         self.assertEqual(self.client.get("/usage.csv").mimetype, "text/csv")
 
     def test_public_pages(self):
-        self.assertEqual(self.client.get("/architecture").status_code, 200)
+        page = self.client.get("/architecture")
+        self.assertEqual(page.status_code, 200)
+        page.close()  # send_file keeps the file open until the response is closed
         self.assertEqual(self.client.get("/compare").status_code, 200)
         self.assertEqual(self.client.get("/screenshots/../config.py").status_code, 404)
         self.assertEqual(self.client.get("/missing-page").status_code, 404)

@@ -1,12 +1,14 @@
-# ExamForge: Exam Item Bank and Randomized Test Generator
+# NexTest: Exam Item Bank and Randomized Test Generator
 
 A Python Flask system where instructors build a reviewed bank of exam items and generate randomized test sets (Set A, B, C...) with answer keys from a table of specifications.
+
+> NexTest was first named ExamForge, so the repository, the Render address and the demo password still use the old name.
 
 **Live URL:** https://examforge-bv40.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
 **Case study:** CS-10, ELEC4 Python Case Study, Pangasinan State University, BSIT IV, 1st Semester SY 2026-2027
 **Test accounts:** `chair` / `ExamForge2026` (program chair) and `instructor` / `ExamForge2026` (instructor)
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-1f4f8f) ![Flask](https://img.shields.io/badge/Flask-3.1-1f4f8f) ![Tests](https://img.shields.io/badge/unittest-141%20passing-1d7348) ![SQLite](https://img.shields.io/badge/DB-SQLite-5b3fa0)
+![Python](https://img.shields.io/badge/Python-3.11%2B-1f4f8f) ![Flask](https://img.shields.io/badge/Flask-3.1-1f4f8f) ![Tests](https://img.shields.io/badge/unittest-149%20passing-1d7348) ![SQLite](https://img.shields.io/badge/DB-SQLite-5b3fa0)
 
 ---
 
@@ -32,18 +34,18 @@ A Python Flask system where instructors build a reviewed bank of exam items and 
 
 | Feature | Screenshot |
 |---------|------------|
-| Sign in and self-registration for instructors, with validation messages | ![Login](docs/screenshots/login.png) |
-| Role-based dashboard with charts (difficulty, item types, tests per month) | ![Dashboard](docs/screenshots/engineered-desktop.png) |
-| Item bank: search, filter by topic, difficulty, type and status, page through results, edit, delete (loads from the REST API) | ![Item bank](docs/screenshots/item-bank.png) |
-| Review queue for the program chair: approve, or reject with a required reason; pipeline quality flags shown | ![Review queue](docs/screenshots/review-queue.png) |
-| TOS builder with live 100% checks and a rounding preview; copy any TOS or template | ![TOS builder](docs/screenshots/tos-builder.png) |
+| Sign in and self-registration for instructors, with validation messages, on a page with a soft moving background; signing out asks for confirmation first | ![Login](docs/screenshots/login.png) |
+| Role-based dashboard: stat cards, a six-month chart of questions added and tests created, quick actions and recent activity | ![Dashboard](docs/screenshots/engineered-desktop.png) |
+| Question bank: search, filter by topic, difficulty, type and status, page through results, edit, delete (loads from the REST API) | ![Item bank](docs/screenshots/item-bank.png) |
+| Review queue for the program chair: filter by subject, sort newest or oldest, approve one or several at once, or reject with a required reason; pipeline quality flags shown | ![Review queue](docs/screenshots/review-queue.png) |
+| Test blueprints (TOS): the list marks each one as a program chair Template or the instructor's Own; the builder has live 100% checks and a rounding preview; copy any blueprint or template | ![TOS builder](docs/screenshots/tos-builder.png) |
 | TOS matrix: needed vs fresh items per topic and difficulty | ![TOS detail](docs/screenshots/tos-detail.png) |
-| Test generator: 1 to 5 sets, shuffled or different items, hold-back days, optional seed, live availability check | ![Generate](docs/screenshots/generate.png) |
-| Test view with a tab per set, answer key, print view and PDF downloads | ![Test](docs/screenshots/test-detail.png) |
+| Test generator: pick a subject (with its approved and pending counts) and a blueprint, 1 to 5 sets, shuffled or different items, hold-back days, optional seed, live availability check | ![Generate](docs/screenshots/generate.png) |
+| Test view with a tab per set, answer key, print view and PDF downloads (test paper and answer key table) | ![Test](docs/screenshots/test-detail.png) |
 | Printable A4 test paper (Test I True or False, Test II Multiple Choice, Test III Identification) | ![Print](docs/screenshots/print-set-a.png) |
-| Item usage history with CSV export and most-exposed items | ![Usage](docs/screenshots/usage-history.png) |
-| Add questions from a file: upload a Word (.docx), PowerPoint (.pptx), PDF, Excel (.xlsx) or text file of numbered questions (Word and Excel templates provided), type one at a time, or fetch sample questions from Open Trivia DB | ![Import](docs/screenshots/import.png) |
-| Guided interface: a "path to a printed exam" on the dashboard that marks done and next steps, a short "How does this page work?" note on every page, tip of the day, animated logo and forest theme with night mode | ![Dashboard](docs/screenshots/engineered-desktop.png) |
+| Question usage history with a separate difficulty column, CSV export and most-exposed questions | ![Usage](docs/screenshots/usage-history.png) |
+| Add questions from a file: upload a Word (.docx), PowerPoint (.pptx), PDF, Excel (.xlsx) or text file of numbered questions (Word and Excel templates provided), type or paste questions, paste lecture notes and let NexTest write the questions and answers from them (no AI service needed), or fetch sample questions from Open Trivia DB; a result page explains in plain words why any row was skipped | ![Import](docs/screenshots/import.png) |
+| Guided interface: 1-2-3 steps (Add questions, Make a blueprint, Generate test) at the top of the main pages, a short "How does this page work?" note on every page, a sidebar grouped into everyday pages, program chair pages and More, animated logo and a mint green theme with night mode | ![Dashboard](docs/screenshots/engineered-desktop.png) |
 | Pipeline page: diagram and last run per stage with rejected rows | ![Pipeline](docs/screenshots/pipeline.png) |
 | Coverage report: thin topic and difficulty cells flagged | ![Coverage](docs/screenshots/coverage-report.png) |
 | Topic tree (units and lessons), user management, dark mode, phone layout | ![Dark](docs/screenshots/dashboard-dark.png) |
@@ -119,7 +121,7 @@ examforge/
   scripts/item_bank.py   about 400 sample items; code answers computed by running the code
   data/raw/              items_sample.csv (30 rows), items_bad_rows.csv (24 rows, 12 bad on purpose)
   templates/  static/    pages, CSS, JavaScript
-  tests/                 141 unit tests
+  tests/                 149 unit tests
   ai-slop/               unreviewed AI version (never deployed) and compare.py
   docs/                  architecture.html, pipeline.md, test-results.txt, screenshots/
 ```
@@ -224,7 +226,7 @@ The site's own pages use these endpoints: the item bank and review queue (`GET /
 
 ## 9. External APIs
 
-| API | Link | What ExamForge uses it for | Key needed |
+| API | Link | What NexTest uses it for | Key needed |
 |-----|------|----------------------------|------------|
 | Open Trivia DB | https://opentdb.com/api_config.php | Acquire stage: imports sample computer science questions (category 18) into the "Computer Science Trivia" topic; they go to the review queue | No |
 
@@ -244,14 +246,14 @@ pip install -r requirements.txt
 pip list                                   # confirm the installed modules (section 4)
 copy .env.example .env                     # macOS/Linux: cp .env.example .env
 python -m scripts.seed                     # load the sample data (asks before deleting; add --yes to skip)
-python -m unittest discover -s tests -v    # all 141 tests must pass
+python -m unittest discover -s tests -v    # all 149 tests must pass
 python -m pipeline.run                     # run the processing pipeline once
 flask --app app run --debug --port 8000    # or: python app.py
 ```
 
 Open http://127.0.0.1:8000 and sign in with `chair` / `ExamForge2026`. (Port 8000 is used because Windows often reserves port 5000; any free port works.)
 
-`python -m http.server` (from a folder with `index.html`) only serves static files. ExamForge needs Flask because every page runs Python logic, reads the database and serves the REST API. You can still open `docs/architecture.html` on its own with `cd docs && python -m http.server` and http://localhost:8000/architecture.html.
+`python -m http.server` (from a folder with `index.html`) only serves static files. NexTest needs Flask because every page runs Python logic, reads the database and serves the REST API. You can still open `docs/architecture.html` on its own with `cd docs && python -m http.server` and http://localhost:8000/architecture.html.
 
 ## 11. Environment variables
 
@@ -317,9 +319,9 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-141 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
+149 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
 
-![Test results: Ran 141 tests, OK](docs/screenshots/test-results.png)
+![Test results: Ran 149 tests, OK](docs/screenshots/test-results.png)
 
 What each test file covers:
 
@@ -391,14 +393,14 @@ The comparison also caught a bug in our own first version: rounding each TOS cel
 | Accessibility | Low contrast, no labels, clickable divs | Labelled fields, focus outlines, `aria-live` updates, AA contrast in light and dark mode |
 | Responsiveness | Fixed 1200 px width | Mobile-first layout, collapsible menu, scrolling tables |
 | Performance | Loads every item on every request | Paged API, indexed queries, cached external API |
-| Tests | None | 141 unit tests |
+| Tests | None | 149 unit tests |
 | Documentation | None | This README, architecture page, pipeline diagram |
 
 ## 16. AI usage disclosure
 
 | Tool | Used for |
 |------|----------|
-| Claude (Anthropic) | Helped draft the code structure, sample item bank, tests and documentation. Also helped with the redesign (forest theme, animated logo, dashboard guide, page help notes, AA contrast check), the Import page, and removing the unreliable Gemini feature. Every part was reviewed, run and tested by the group; members can explain each file (see `docs/DEFENSE.md`). |
+| Claude (Anthropic) | Helped draft the code structure, sample item bank, tests and documentation. Also helped with the redesign (mint green theme and sidebar, animated logo, sign-in page, dashboard, page help notes, AA contrast check), the Add questions page and making questions from lecture notes, the answer key PDF, bulk approval, and removing the unreliable Gemini feature. Every part was reviewed, run and tested by the group; members can explain each file (see `docs/DEFENSE.md`). |
 | One-prompt AI output | Produced the unreviewed `ai-slop/` versions on purpose for section 15. |
 | Claude Code (Anthropic) | Set up the GitHub repository, feature branches and pull requests, and the Render deployment. Pull requests were reviewed and merged by group members. |
 
@@ -408,7 +410,7 @@ The comparison also caught a bug in our own first version: rounding each TOS cel
 |------|-----------------|-----------------------------|-------------------|
 | Egie Boy Paragas Dela Cruz | [`@egie264394-dev`](https://github.com/egie264394-dev) | Member 1: Backend and data | Models and custom exceptions, SQLite schema, topic tree recursion, item, TOS and user services, REST API, security (CSRF, roles), seed data |
 | Lorren De Guzman Rabe | [`@lorrenrabe`](https://github.com/lorrenrabe) | Member 2: Pipeline, generator, external APIs, tests | Six-stage import pipeline, randomized test generator and PDF export, Open Trivia DB client, the unit tests |
-| Patricia Capinpin | [`@kainomer`](https://github.com/kainomer) | Member 3: Frontend, docs, deployment | Pages and forest-themed UI, animated logo, architecture page, AI slop comparison, screenshots, README, GitHub repository and Render deployment |
+| Patricia Capinpin | [`@kainomer`](https://github.com/kainomer) | Member 3: Frontend, docs, deployment | Pages and mint green UI, animated logo, architecture page, AI slop comparison, screenshots, README, GitHub repository and Render deployment |
 
 Every member reviews and merges pull requests from their own account, and everyone can explain every part of the system (`docs/DEFENSE.md`).
 

@@ -6,7 +6,7 @@ whole family in one place and turn it into a friendly JSON or flash message.
 
 
 class ExamForgeError(Exception):
-    """Base class for all ExamForge errors."""
+    """Base class for all NexTest errors (the class keeps its original name)."""
 
     status_code = 400
 

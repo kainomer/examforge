@@ -1,4 +1,4 @@
-/* ExamForge front-end helpers: theme, mobile nav, toasts, confirm dialog,
+/* NexTest front-end helpers: theme, mobile nav, toasts, confirm dialog,
    and a small fetch wrapper for the REST API (sends the CSRF token). */
 (function () {
   "use strict";
@@ -135,6 +135,15 @@
     });
   }
 
+  // ---- sidebar: keep the current page visible when the menu has to scroll ----
+  (function () {
+    const nav = document.querySelector(".sidebar .nav");
+    const active = nav && nav.querySelector("a[aria-current=\"page\"]");
+    if (!active) return;
+    const navBox = nav.getBoundingClientRect(), box = active.getBoundingClientRect();
+    if (box.bottom > navBox.bottom - 20) nav.scrollTop += box.top - navBox.top - nav.clientHeight / 2;
+  })();
+
   // ---- generic delete buttons: <button data-delete="/api/x/1" data-redirect="/x"> ----
   document.addEventListener("click", async function (event) {
     const button = event.target.closest("[data-delete]");
@@ -217,7 +226,7 @@
 
   document.querySelectorAll("details[data-guide]").forEach(function (el) {
     const key = "ef-guide:" + el.dataset.guide;
-    if (safeGet(key) === "closed") el.open = false;
+    if (safeGet(key) === "open") el.open = true;
     el.addEventListener("toggle", function () { safeSet(key, el.open ? "open" : "closed"); });
   });
 
@@ -237,13 +246,13 @@
     });
   }
 
-  // demo accounts on the sign-in page: one click fills the form
-  document.addEventListener("click", function (event) {
-    const b = event.target.closest("[data-demo-user]");
-    if (!b) return;
-    const u = document.getElementById("username"), p = document.getElementById("password");
-    if (u) u.value = b.dataset.demoUser;
-    if (p) { p.value = b.dataset.demoPass; p.focus(); }
+  // ---- sign out: ask first ----
+  document.addEventListener("submit", async function (event) {
+    const form = event.target.closest("form[data-confirm-signout]");
+    if (!form || form.dataset.confirmed) return;
+    event.preventDefault();
+    const ok = await confirmDialog("Sign out?", "You will need to enter your username and password again to come back.", "Sign out");
+    if (ok) { form.dataset.confirmed = "1"; form.submit(); }
   });
 
   window.EF = { api: api, toast: toast, confirm: confirmDialog, busy: busy, escape: escapeHtml };

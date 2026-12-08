@@ -4,7 +4,27 @@
 <div class="page-head">
   <div>
     <h1>Review queue</h1>
-    <p>Approve items so they can be used in tests, or reject them with a reason the author will see. Uses <code>PUT /api/items/:id/review</code>.</p>
+    <p>Approve questions so they can be used in tests, or reject them with a reason the author will see. Tick several questions to approve them at once.</p>
+  </div>
+</div>
+<div class="card review-bar">
+  <div class="field">
+    <label for="f-subject">Subject</label>
+    <select id="f-subject">
+      <option value="">All subjects</option>
+      {% for s in subjects %}<option value="{{ s }}" {% if request.args.get('subject') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sort">Show</label>
+    <select id="f-sort">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+    </select>
+  </div>
+  <div class="review-bulk">
+    <label class="check"><input type="checkbox" id="select-all"> Select all shown</label>
+    <button class="btn btn-success" id="approve-selected" type="button" disabled>Approve selected</button>
   </div>
 </div>
 <div id="queue" class="stack" aria-live="polite">
@@ -18,10 +38,25 @@
   const queue = document.getElementById('queue');
   const summary = document.getElementById('summary');
   const more = document.getElementById('more');
+  const subjectSel = document.getElementById('f-subject');
+  const sortSel = document.getElementById('f-sort');
+  const selectAll = document.getElementById('select-all');
+  const approveSel = document.getElementById('approve-selected');
   const typeLabel = { mcq: 'Multiple choice', tf: 'True or false', identification: 'Identification' };
   const letters = 'ABCDEF';
   let page = 1, total = 0;
-  function setSummary() { summary.textContent = total + ' item' + (total === 1 ? '' : 's') + ' waiting for review'; }
+  function setSummary() {
+    summary.textContent = total + ' question' + (total === 1 ? '' : 's') + ' waiting for review' +
+      (subjectSel.value ? ' in ' + subjectSel.value : '');
+  }
+  function picked() { return Array.from(queue.querySelectorAll('[data-pick]:checked')); }
+  function updateBulk() {
+    const n = picked().length, boxes = queue.querySelectorAll('[data-pick]').length;
+    approveSel.disabled = n === 0;
+    approveSel.textContent = n ? 'Approve selected (' + n + ')' : 'Approve selected';
+    selectAll.checked = boxes > 0 && n === boxes;
+    selectAll.indeterminate = n > 0 && n < boxes;
+  }
 
   function card(it) {
     const parts = it.stem.split('\n\n');
@@ -36,12 +71,13 @@
     }
     const flag = it.review_note ? '<div class="flag" style="margin-top:10px">Quality check: ' + EF.escape(it.review_note) + '</div>' : '';
     return '<article class="card" data-row data-id="' + it.id + '">' +
-      '<div class="card-head"><div><strong>#' + it.id + '</strong> <span class="badge b-' + it.difficulty + '">' + it.difficulty + '</span> ' +
+      '<div class="card-head"><div class="review-title"><input type="checkbox" data-pick aria-label="Select question #' + it.id + '">' +
+      '<strong>#' + it.id + '</strong> <span class="badge b-' + it.difficulty + '">' + it.difficulty + '</span> ' +
       '<span class="badge plain b-type">' + typeLabel[it.item_type] + '</span></div>' +
-      '<span class="small muted">' + EF.escape(it.topic_name) + ' &middot; by ' + EF.escape(it.author_name || 'Imported') + ' &middot; ' + EF.escape(it.source) + '</span></div>' +
+      '<span class="small muted">' + EF.escape(it.topic_name) + ' &middot; by ' + EF.escape(it.author_name || 'Imported') + '</span></div>' +
       '<div class="stem">' + EF.escape(parts[0]) + '</div>' + code + answer + flag +
       '<div class="field" style="margin-top:12px"><label for="note-' + it.id + '">Note to the author (required when rejecting)</label>' +
-      '<input id="note-' + it.id + '" type="text" maxlength="300" placeholder="Example: two choices can be argued as correct"></div>' +
+      '<input id="note-' + it.id + '" type="text" data-note maxlength="300" placeholder="Example: two choices can be argued as correct"></div>' +
       '<div class="error-text" data-error hidden></div>' +
       '<div class="form-actions"><a class="btn btn-sm btn-ghost" href="/items/' + it.id + '/edit">Edit first</a>' +
       '<button class="btn btn-sm btn-danger" data-review="rejected">Reject</button>' +
@@ -51,9 +87,12 @@
   async function load(reset) {
     if (reset) { page = 1; queue.innerHTML = ''; }
     try {
-      const data = await EF.api('GET', '/api/items?status=pending&sort=oldest&limit=10&page=' + page);
+      const qs = '/api/items?status=pending&limit=10&page=' + page + '&sort=' + sortSel.value +
+        (subjectSel.value ? '&subject=' + encodeURIComponent(subjectSel.value) : '');
+      const data = await EF.api('GET', qs);
       if (!data.items.length && page === 1) {
-        queue.innerHTML = '<div class="card empty"><h3>All caught up</h3><p>There are no items waiting for review.</p></div>';
+        queue.innerHTML = '<div class="card empty"><h3>All caught up</h3><p>There are no questions waiting for review' +
+          (subjectSel.value ? ' in this subject' : '') + '.</p></div>';
       }
       queue.insertAdjacentHTML('beforeend', data.items.map(card).join(''));
       total = data.total;
@@ -62,37 +101,64 @@
     } catch (err) {
       queue.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>';
     }
+    updateBulk();
   }
+
+  function removeCards(articles) {
+    articles.forEach(function (a) { a.remove(); });
+    total = Math.max(0, total - articles.length);
+    setSummary();
+    updateBulk();
+    if (!queue.querySelectorAll('article').length) load(true);
+  }
+
+  queue.addEventListener('change', function (e) { if (e.target.matches('[data-pick]')) updateBulk(); });
+  selectAll.addEventListener('change', function () {
+    queue.querySelectorAll('[data-pick]').forEach(function (b) { b.checked = selectAll.checked; });
+    updateBulk();
+  });
+  approveSel.addEventListener('click', async function () {
+    const articles = picked().map(function (b) { return b.closest('article'); });
+    if (!articles.length) return;
+    EF.busy(approveSel, true, 'Approving...');
+    try {
+      const res = await EF.api('PUT', '/api/items/review', { ids: articles.map(function (a) { return Number(a.dataset.id); }) });
+      EF.toast(res.approved + ' question' + (res.approved === 1 ? '' : 's') + ' approved.');
+      EF.busy(approveSel, false);
+      removeCards(articles);
+    } catch (err) {
+      EF.busy(approveSel, false);
+      EF.toast(err.error, 'error');
+    }
+  });
 
   queue.addEventListener('click', async function (event) {
     const button = event.target.closest('[data-review]');
     if (!button) return;
     const article = button.closest('article');
     const id = article.dataset.id;
-    const note = article.querySelector('input').value.trim();
+    const note = article.querySelector('[data-note]').value.trim();
     const error = article.querySelector('[data-error]');
     error.hidden = true;
     if (button.dataset.review === 'rejected' && note.length < 5) {
       error.textContent = 'Write a reason of at least 5 characters before rejecting.';
       error.hidden = false;
-      article.querySelector('input').focus();
+      article.querySelector('[data-note]').focus();
       return;
     }
     EF.busy(button, true, 'Saving...');
     try {
       await EF.api('PUT', '/api/items/' + id + '/review', { status: button.dataset.review, note: note });
-      article.remove();
-      total = Math.max(0, total - 1);
-      setSummary();
-      EF.toast('Item #' + id + (button.dataset.review === 'approved' ? ' approved.' : ' rejected.'));
-      const left = queue.querySelectorAll('article').length;
-      if (!left) load(true);
+      EF.toast('Question #' + id + (button.dataset.review === 'approved' ? ' approved.' : ' rejected.'));
+      removeCards([article]);
     } catch (err) {
       error.textContent = err.error;
       error.hidden = false;
       EF.busy(button, false);
     }
   });
+  subjectSel.addEventListener('change', function () { load(true); });
+  sortSel.addEventListener('change', function () { load(true); });
   more.addEventListener('click', function () { page++; load(false); });
   load(true);
 })();

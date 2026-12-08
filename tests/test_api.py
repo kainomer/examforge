@@ -105,6 +105,20 @@ class TestItemsAPI(AppTestCase):
         self.assertEqual(res.get_json()["item"]["status"], "approved")
         self.assertEqual(self.client.get(f"/api/items/{item_id}/usage").get_json(), {"usage": []})
 
+    def test_chair_approves_several_items_at_once(self):
+        self.login()
+        ids = [self.api("POST", "/api/items", self.body(stem=f"Bulk question number {n} about lists?")).get_json()["item"]["id"]
+               for n in range(3)]
+        self.assertEqual(self.api("PUT", "/api/items/review", {"ids": ids}).status_code, 403)
+        self.login("chair.one")
+        res = self.api("PUT", "/api/items/review", {"ids": ids[:2] + [ids[0], 999999]})
+        self.assertEqual(res.get_json(), {"approved": 2})
+        statuses = [self.client.get(f"/api/items/{i}").get_json()["item"]["status"] for i in ids]
+        self.assertEqual(statuses, ["approved", "approved", "pending"])
+        self.assertEqual(self.api("PUT", "/api/items/review", {"ids": []}).status_code, 400)
+        waiting = self.client.get("/api/items?status=pending&subject=No+such+subject").get_json()
+        self.assertEqual(waiting["total"], 0)
+
 
 class TestTosAndTestsAPI(AppTestCase):
     def tos_body(self, **kw):
