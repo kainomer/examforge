@@ -1,0 +1,57 @@
+{
+  "rows": [
+    {
+      "check": "Builds the requested number of items",
+      "slop": true,
+      "engineered": true
+    },
+    {
+      "check": "Follows the TOS counts per topic and difficulty",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Answer key letter matches the shuffled choices",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Rejects topic weights that do not add up to 100%",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Gives a clear error (not a crash) when the bank is too small",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Same seed rebuilds the same test",
+      "slop": true,
+      "engineered": true
+    },
+    {
+      "check": "No repeated item inside a set",
+      "slop": true,
+      "engineered": true
+    },
+    {
+      "check": "Skips recently used items",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Uses approved items only",
+      "slop": false,
+      "engineered": true
+    },
+    {
+      "check": "Sets A and B are in a different order",
+      "slop": true,
+      "engineered": true
+    }
+  ],
+  "total": 10,
+  "slop_passed": 4,
+  "engineered_passed": 10
+}

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+
+# Local data (rebuilt by python -m scripts.seed)
+data/*.db
+data/*.db-journal
+data/cache/
+data/processed/*
+!data/processed/.gitkeep
+logs/
+slop.db
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings (preview config, permissions)
+.claude/

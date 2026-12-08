@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Review queue</h1>
+    <p>Approve items so they can be used in tests, or reject them with a reason the author will see. Uses <code>PUT /api/items/:id/review</code>.</p>
+  </div>
+</div>
+<div id="queue" class="stack" aria-live="polite">
+  <div class="card"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:40%;margin-top:10px"></div></div>
+</div>
+<div class="pager"><span id="summary" class="small muted"></span><button class="btn btn-sm" id="more" type="button" hidden>Load more</button></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const queue = document.getElementById('queue');
+  const summary = document.getElementById('summary');
+  const more = document.getElementById('more');
+  const typeLabel = { mcq: 'Multiple choice', tf: 'True or false', identification: 'Identification' };
+  const letters = 'ABCDEF';
+  let page = 1, total = 0;
+  function setSummary() { summary.textContent = total + ' item' + (total === 1 ? '' : 's') + ' waiting for review'; }
+
+  function card(it) {
+    const parts = it.stem.split('\n\n');
+    const code = parts.length > 1 ? '<div class="stem-code">' + EF.escape(parts.slice(1).join('\n\n')) + '</div>' : '';
+    let answer = '';
+    if (it.item_type === 'mcq') {
+      answer = '<ul class="choices">' + it.choices.map(function (c, i) {
+        return '<li class="' + (c === it.answer ? 'correct' : '') + '"><span class="letter">' + letters[i] + '.</span><span>' + EF.escape(c) + '</span></li>';
+      }).join('') + '</ul>';
+    } else {
+      answer = '<p style="margin-top:10px"><strong>Answer:</strong> ' + EF.escape(it.answer.split('|').join(' or ')) + '</p>';
+    }
+    const flag = it.review_note ? '<div class="flag" style="margin-top:10px">Quality check: ' + EF.escape(it.review_note) + '</div>' : '';
+    return '<article class="card" data-row data-id="' + it.id + '">' +
+      '<div class="card-head"><div><strong>#' + it.id + '</strong> <span class="badge b-' + it.difficulty + '">' + it.difficulty + '</span> ' +
+      '<span class="badge plain b-type">' + typeLabel[it.item_type] + '</span></div>' +
+      '<span class="small muted">' + EF.escape(it.topic_name) + ' &middot; by ' + EF.escape(it.author_name || 'Imported') + ' &middot; ' + EF.escape(it.source) + '</span></div>' +
+      '<div class="stem">' + EF.escape(parts[0]) + '</div>' + code + answer + flag +
+      '<div class="field" style="margin-top:12px"><label for="note-' + it.id + '">Note to the author (required when rejecting)</label>' +
+      '<input id="note-' + it.id + '" type="text" maxlength="300" placeholder="Example: two choices can be argued as correct"></div>' +
+      '<div class="error-text" data-error hidden></div>' +
+      '<div class="form-actions"><a class="btn btn-sm btn-ghost" href="/items/' + it.id + '/edit">Edit first</a>' +
+      '<button class="btn btn-sm btn-danger" data-review="rejected">Reject</button>' +
+      '<button class="btn btn-sm btn-success" data-review="approved">Approve</button></div></article>';
+  }
+
+  async function load(reset) {
+    if (reset) { page = 1; queue.innerHTML = ''; }
+    try {
+      const data = await EF.api('GET', '/api/items?status=pending&sort=oldest&limit=10&page=' + page);
+      if (!data.items.length && page === 1) {
+        queue.innerHTML = '<div class="card empty"><h3>All caught up</h3><p>There are no items waiting for review.</p></div>';
+      }
+      queue.insertAdjacentHTML('beforeend', data.items.map(card).join(''));
+      total = data.total;
+      setSummary();
+      more.hidden = data.page >= data.pages;
+    } catch (err) {
+      queue.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>';
+    }
+  }
+
+  queue.addEventListener('click', async function (event) {
+    const button = event.target.closest('[data-review]');
+    if (!button) return;
+    const article = button.closest('article');
+    const id = article.dataset.id;
+    const note = article.querySelector('input').value.trim();
+    const error = article.querySelector('[data-error]');
+    error.hidden = true;
+    if (button.dataset.review === 'rejected' && note.length < 5) {
+      error.textContent = 'Write a reason of at least 5 characters before rejecting.';
+      error.hidden = false;
+      article.querySelector('input').focus();
+      return;
+    }
+    EF.busy(button, true, 'Saving...');
+    try {
+      await EF.api('PUT', '/api/items/' + id + '/review', { status: button.dataset.review, note: note });
+      article.remove();
+      total = Math.max(0, total - 1);
+      setSummary();
+      EF.toast('Item #' + id + (button.dataset.review === 'approved' ? ' approved.' : ' rejected.'));
+      const left = queue.querySelectorAll('article').length;
+      if (!left) load(true);
+    } catch (err) {
+      error.textContent = err.error;
+      error.hidden = false;
+      EF.busy(button, false);
+    }
+  });
+  more.addEventListener('click', function () { page++; load(false); });
+  load(true);
+})();
+</script>
+{% endblock %}

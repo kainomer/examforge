@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Generated tests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Generated tests</h1>
+    <p>{{ 'Every test generated in the department.' if current_user.can_review() else 'Tests you have generated.' }} Open one to print a set or its answer key.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.generate') }}">{{ icon('generate') }} Generate test</a></div>
+</div>
+{% if tests %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Title</th><th class="num">Items</th><th class="num">Sets</th><th class="hide-sm">Mode</th><th class="hide-sm">By</th><th class="hide-sm">Created</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for t in tests %}
+  <tr data-row>
+    <td><a href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ t.title }}</a><br><span class="small muted">{{ t.tos_title or 'TOS deleted' }} &middot; seed {{ t.seed }}</span></td>
+    <td class="num">{{ t.item_count }}</td>
+    <td class="num">{{ 'ABCDE'[:t.num_sets]|join(', ') }}</td>
+    <td class="hide-sm small">{{ 'Shuffled' if t.mode == 'shuffle' else 'Different items' }}</td>
+    <td class="hide-sm small">{{ t.created_by_name or '' }}</td>
+    <td class="hide-sm nowrap small">{{ t.created_at|dt }}</td>
+    <td class="right nowrap">
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.test_detail', test_id=t.id) }}">Open</a>
+      <button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/tests/{{ t.id }}" data-title="Delete this test?" data-message="The sets and answer keys are removed. The item usage history is kept.">Delete</button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="card empty">{{ icon('empty') }}<p>No tests yet.</p><a class="btn btn-primary" href="{{ url_for('pages.generate') }}">Generate your first test</a></div>
+{% endif %}
+{% endblock %}

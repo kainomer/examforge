@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamForge System Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #efe6cf; --surface: #fbf6e8; --surface-2: #f4ecd7; --ink: #3b3226; --muted: #665844; --line: #e4d8bb;
+  --accent: #4a6c2b; --accent-soft: #e5edd2; --accent-ink: #fffbef; --wood: #7a4e27; --forest: #33502f;
+  --live: #3b6e27; --live-soft: #e3efd3; --inactive: #665844; --inactive-soft: #ece3cc;
+  --sim: #87520f; --sim-soft: #f9ecd2; --plan: #6e4f99; --plan-soft: #eee6f6;
+  --l-users: #7a4e27; --l-host: #2c6463; --l-front: #87520f; --l-back: #a3392a; --l-data: #6e4f99; --l-ext: #3b6e27;
+  --dots: rgba(120, 140, 80, .10);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141c16; --surface: #1d2820; --surface-2: #233026; --ink: #efe7d2; --muted: #b2a88f; --line: #2f3e32;
+  --accent: #a8cf7c; --accent-soft: #2a3b25; --accent-ink: #15200f; --wood: #d9b48a; --forest: #17241a;
+  --live: #a8cf7c; --live-soft: #22351f; --inactive: #b2a88f; --inactive-soft: #2a352c;
+  --sim: #f0c06e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
+  --l-users: #d9b48a; --l-host: #7fd1c7; --l-front: #f0c06e; --l-back: #f0a08c; --l-data: #c6aef0; --l-ext: #a8cf7c;
+  --dots: rgba(180, 210, 140, .05);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141c16; --surface: #1d2820; --surface-2: #233026; --ink: #efe7d2; --muted: #b2a88f; --line: #2f3e32;
+  --accent: #a8cf7c; --accent-soft: #2a3b25; --accent-ink: #15200f; --wood: #d9b48a; --forest: #17241a;
+  --live: #a8cf7c; --live-soft: #22351f; --inactive: #b2a88f; --inactive-soft: #2a352c;
+  --sim: #f0c06e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
+  --l-users: #d9b48a; --l-host: #7fd1c7; --l-front: #f0c06e; --l-back: #f0a08c; --l-data: #c6aef0; --l-ext: #a8cf7c;
+  --dots: rgba(180, 210, 140, .05);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg) radial-gradient(var(--dots) 1.4px, transparent 1.6px) 0 0 / 22px 22px; color: var(--ink); font: 15.5px/1.6 "Nunito", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.2; margin: 0 0 .4em; }
+h1 { font-size: 2.1rem; } h2 { font-size: 1.35rem; margin-top: 8px; } h3 { font-size: 1.02rem; }
+code { font-family: "IBM Plex Mono", monospace; font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
+a { color: var(--accent); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 28px 22px 60px; }
+header.top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 18px; }
+.mark { flex-shrink: 0; width: 64px; height: 64px; display: block; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .18)); }
+.title { display: flex; gap: 14px; align-items: flex-start; }
+.summary { max-width: 78ch; color: var(--muted); }
+.tools { display: flex; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 8px 16px; font: 700 .86rem "Nunito", sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 2px 0 var(--line); }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+a { font-weight: 700; } :focus-visible { outline: 3px solid var(--sim); outline-offset: 2px; border-radius: 6px; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.st { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.live { background: var(--live-soft); color: var(--live); }
+.inactive { background: var(--inactive-soft); color: var(--inactive); }
+.sim { background: var(--sim-soft); color: var(--sim); }
+.plan { background: var(--plan-soft); color: var(--plan); }
+section.block { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-top: 18px; box-shadow: 0 2px 0 rgba(120, 95, 50, .10), 0 8px 24px rgba(90, 70, 30, .08); animation: rise .5s ease both; }
+.layer { border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 14px; padding: 14px; background: var(--surface-2); }
+.layer-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 10px; }
+.layer-head h3 { margin: 0; color: var(--c); }
+.layer-head span { font-size: .8rem; color: var(--muted); }
+.nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.node-top { display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; }
+.node strong { font-size: .92rem; }
+.node p { margin: 6px 0 0; font-size: .82rem; color: var(--muted); }
+.conn { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: .8rem; padding: 6px 0; }
+.conn::before, .conn::after { content: ""; height: 1px; width: 40px; background: var(--line); }
+.conn b { font-family: "IBM Plex Mono", monospace; font-weight: 500; background: var(--surface); border: 1px solid var(--line); padding: 2px 10px; border-radius: 99px; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; counter-reset: step; }
+.flow .node { position: relative; }
+.flow .node::after { content: "\2192"; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%); color: var(--muted); }
+.flow .node:last-child::after { display: none; }
+.pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pipeline .node { border-top: 3px solid var(--l-back); }
+.pipeline .num { font: 600 .74rem "IBM Plex Mono", monospace; color: var(--muted); }
+ol.steps { margin: 0; padding-left: 22px; }
+ol.steps li { margin-bottom: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: var(--c); vertical-align: middle; margin-right: 6px; }
+pre.mermaid { background: var(--surface); text-align: center; margin: 0; }
+footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
+@media (max-width: 860px) {
+  .flow, .pipeline { grid-template-columns: 1fr 1fr; }
+  .flow .node::after { display: none; }
+  .grid2 { grid-template-columns: 1fr; }
+  h1 { font-size: 1.6rem; }
+}
+@media (max-width: 480px) { .flow, .pipeline { grid-template-columns: 1fr; } .wrap { padding: 18px 12px 40px; } }
+@media print { .tools { display: none; } section.block { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="title"><img class="mark" src="/static/img/logo.svg" onerror="this.onerror=null;this.src='../static/img/logo.svg'" alt="" width="64" height="64"><div><h1>ExamForge System Architecture</h1><div style="color:var(--muted);font-size:.9rem">CS-10 Exam Item Bank and Randomized Test Generator &middot; ELEC4 Python Case Study &middot; Pangasinan State University BSIT IV</div></div></div>
+    <p class="summary" style="margin-top:12px">ExamForge is a Python Flask web system where instructors write exam items by topic and difficulty, the program chair reviews them, and anyone can turn a table of specifications into randomized test sets (Set A, B, C...) with their own answer keys. Items used in recent tests are held back automatically and every use is logged. Item imports (CSV upload, Open Trivia DB, and optional AI questions written by Gemini from an uploaded lesson file) pass through a six-stage processing pipeline. Live system: <a id="live-url" href="/">open the deployed site</a>.</p>
+    <div class="legend" aria-label="Status legend">
+      <span class="st live">Live: built and running</span>
+      <span class="st inactive">Inactive: set up but not switched on</span>
+      <span class="st sim">Simulated</span>
+      <span class="st plan">Planned</span>
+    </div>
+  </div>
+  <div class="tools"><button class="btn" id="theme" type="button">Night / day mode</button><a class="btn btn-primary" href="/dashboard">&larr; Back to app</a></div>
+</header>
+
+<section class="block" aria-labelledby="layers">
+  <h2 id="layers">Layered architecture</h2>
+  <p style="color:var(--muted);margin-top:0">From the people who use the system down to the services it calls. The label between two layers shows how they connect.</p>
+
+  <div class="layer" style="--c: var(--l-users)">
+    <div class="layer-head"><h3>1. Users</h3><span>Two roles, 21 sample accounts each</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>Instructor</strong><span class="st live">Live</span></div><p>Writes and imports items, builds a TOS, generates and prints tests, views usage history.</p></div>
+      <div class="node"><div class="node-top"><strong>Program Chair</strong><span class="st live">Live</span></div><p>Everything an instructor can do, plus the review queue, department TOS templates, coverage report and user accounts.</p></div>
+      <div class="node"><div class="node-top"><strong>API client</strong><span class="st live">Live</span></div><p>Postman or Thunder Client calling <code>/api/*</code> with a session cookie and the <code>X-CSRF-Token</code> header.</p></div>
+    </div>
+  </div>
+  <div class="conn"><b>HTTPS &middot; browser</b></div>
+
+  <div class="layer" style="--c: var(--l-host)">
+    <div class="layer-head"><h3>2. Hosting and delivery</h3><span>Free tier</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>Railway service</strong><span class="st live">Live</span></div><p>Builds with <code>pip install -r requirements.txt</code>, runs <code>gunicorn app:app</code>. SQLite on a persistent volume. Sleeps after 5 to 10 minutes idle.</p></div>
+      <div class="node"><div class="node-top"><strong>GitHub repository</strong><span class="st live">Live</span></div><p>Source, README, pull requests. Railway redeploys on every merge to <code>main</code>.</p></div>
+      <div class="node"><div class="node-top"><strong>CDNs</strong><span class="st live">Live</span></div><p>Google Fonts, Chart.js and Mermaid from jsDelivr.</p></div>
+    </div>
+  </div>
+  <div class="conn"><b>HTML pages &middot; fetch() JSON</b></div>
+
+  <div class="layer" style="--c: var(--l-front)">
+    <div class="layer-head"><h3>3. Frontend</h3><span>Jinja2 templates, one CSS file, vanilla JavaScript</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>Item bank and review queue</strong><span class="st live">Live</span></div><p>Filter, page, edit and delete items; approve or reject with a note. Data from the REST API.</p></div>
+      <div class="node"><div class="node-top"><strong>TOS builder and generator</strong><span class="st live">Live</span></div><p>Live weight totals and rounding preview; availability check before generating.</p></div>
+      <div class="node"><div class="node-top"><strong>Test view, print and PDF</strong><span class="st live">Live</span></div><p>Tabs per set, printable A4 paper, answer key, PDF download (fpdf2).</p></div>
+      <div class="node"><div class="node-top"><strong>Dashboard and reports</strong><span class="st live">Live</span></div><p>Chart.js charts, coverage report, usage history with CSV export.</p></div>
+      <div class="node"><div class="node-top"><strong>Pipeline, Architecture, Compare</strong><span class="st live">Live</span></div><p>Last run per stage with Mermaid diagram, this page, AI slop comparison.</p></div>
+    </div>
+  </div>
+  <div class="conn"><b>Flask routes &middot; JSON under /api</b></div>
+
+  <div class="layer" style="--c: var(--l-back)">
+    <div class="layer-head"><h3>4. Backend (Python 3.11+, Flask 3)</h3><span>factory.py, routes/, services/, pipeline/, models/</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>routes/pages.py, routes/api.py</strong><span class="st live">Live</span></div><p>HTML pages and 37 REST endpoints; one error format <code>{"error": "..."}</code>.</p></div>
+      <div class="node"><div class="node-top"><strong>security.py</strong><span class="st live">Live</span></div><p>Session sign-in, role checks (<code>chair_required</code>), CSRF tokens, safe redirects.</p></div>
+      <div class="node"><div class="node-top"><strong>services/generator.py</strong><span class="st live">Live</span></div><p>Seeded random selection per TOS cell, recent-item hold-back, Sets A to E, answer keys, usage log.</p></div>
+      <div class="node"><div class="node-top"><strong>models/</strong><span class="st live">Live</span></div><p>User &rarr; Instructor, ProgramChair; Item &rarr; MultipleChoice, TrueFalse, Identification; TableOfSpecifications; custom exceptions.</p></div>
+      <div class="node"><div class="node-top"><strong>pipeline/</strong><span class="st live">Live</span></div><p>PipelineStage subclasses: Acquire, Validate, Clean, Process, Store, Serve; run log per stage.</p></div>
+      <div class="node"><div class="node-top"><strong>scripts/seed.py</strong><span class="st sim">Simulated</span></div><p>Made-up sample users, about 400 items, 22 TOS and 22 tests so the panel can test at once. Auto-runs when the database is empty.</p></div>
+    </div>
+  </div>
+  <div class="conn"><b>sqlite3 &middot; SQL with ? placeholders</b></div>
+
+  <div class="layer" style="--c: var(--l-data)">
+    <div class="layer-head"><h3>5. Data (SQLite file data/examforge.db)</h3><span>Reset on free-tier redeploys, then re-seeded automatically</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>users, topics</strong><span class="st live">Live</span></div><p>Hashed passwords (scrypt); topics form a tree (unit &rarr; lesson) through <code>parent_id</code>.</p></div>
+      <div class="node"><div class="node-top"><strong>items</strong><span class="st live">Live</span></div><p>Type, stem, choices JSON, answer, difficulty, Bloom level, status, unique <code>stem_key</code>, times used.</p></div>
+      <div class="node"><div class="node-top"><strong>tos, tests, test_sets</strong><span class="st live">Live</span></div><p>Weights and split as JSON; each set stores its item order and answer key.</p></div>
+      <div class="node"><div class="node-top"><strong>item_usage</strong><span class="st live">Live</span></div><p>One row per item per generated test; drives hold-back and exposure reports.</p></div>
+      <div class="node"><div class="node-top"><strong>pipeline_runs, pipeline_errors</strong><span class="st live">Live</span></div><p>Per-stage counts and timing; every rejected row with its reason.</p></div>
+      <div class="node"><div class="node-top"><strong>PostgreSQL</strong><span class="st plan">Planned</span></div><p>Free hosted database so data survives redeploys.</p></div>
+    </div>
+  </div>
+  <div class="conn"><b>HTTPS &middot; requests with timeout</b></div>
+
+  <div class="layer" style="--c: var(--l-ext)">
+    <div class="layer-head"><h3>6. External APIs and payment</h3><span>Called from the backend only</span></div>
+    <div class="nodes">
+      <div class="node"><div class="node-top"><strong>Open Trivia DB</strong><span class="st live">Live</span></div><p>No key. Sample item import through the pipeline; 6 s timeout, friendly error, 24 h file cache.</p></div>
+      <div class="node"><div class="node-top"><strong>Gemini API (free tier)</strong><span class="st inactive">Inactive</span></div><p>Writes exam items from an uploaded lesson (PDF, .docx, .pptx, text or image) and quick drafts by topic. Switched on by <code>GEMINI_API_KEY</code>; every draft goes to the review queue.</p></div>
+      <div class="node"><div class="node-top"><strong>Email notices (Brevo)</strong><span class="st plan">Planned</span></div><p>Tell authors when an item is approved or rejected.</p></div>
+      <div class="node"><div class="node-top"><strong>Payments</strong><span class="st inactive">Not needed</span></div><p>CS-10 collects no money, so no payment provider is used.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="deploy">
+  <h2 id="deploy">Build and deployment pipeline</h2>
+  <div class="flow">
+    <div class="node"><div class="node-top"><strong>Local development</strong><span class="st live">Live</span></div><p><code>.venv</code>, <code>pip install -r requirements.txt</code>, <code>python -m scripts.seed</code>, <code>flask --app app run --debug</code></p></div>
+    <div class="node"><div class="node-top"><strong>Unit tests</strong><span class="st live">Live</span></div><p><code>python -m unittest discover -s tests -v</code> must pass before pushing.</p></div>
+    <div class="node"><div class="node-top"><strong>GitHub</strong><span class="st live">Live</span></div><p>Feature branch &rarr; pull request &rarr; review by a teammate &rarr; merge to <code>main</code>.</p></div>
+    <div class="node"><div class="node-top"><strong>Railway build</strong><span class="st live">Live</span></div><p><code>railway.json</code>: build from <code>requirements.txt</code>, start <code>gunicorn app:app</code>, health check <code>/api/health</code>, variables set in Railway.</p></div>
+    <div class="node"><div class="node-top"><strong>Live URL</strong><span class="st live">Live</span></div><p>On first start the empty database is seeded automatically. Open it a few minutes before presenting.</p></div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="proc">
+  <h2 id="proc">Processing pipeline</h2>
+  <p style="color:var(--muted);margin-top:0">Each stage is its own class in <code>pipeline/</code>, run in order by <code>pipeline/run.py</code> (<code>python -m pipeline.run</code>), with records in, records out, rejected rows and time saved for every run.</p>
+  <div class="pipeline">
+    <div class="node"><div class="num">STAGE 1</div><strong>Acquire</strong><p>CSV upload or file, Open Trivia DB API, AI drafts.</p></div>
+    <div class="node"><div class="num">STAGE 2</div><strong>Validate</strong><p>Required fields, types, ranges. Raises <code>InvalidItemError</code>.</p></div>
+    <div class="node"><div class="num">STAGE 3</div><strong>Clean</strong><p>Trim, standardize synonyms, remove duplicates with sets.</p></div>
+    <div class="node"><div class="num">STAGE 4</div><strong>Process</strong><p>Map topics, build typed Item objects, quality flags.</p></div>
+    <div class="node"><div class="num">STAGE 5</div><strong>Store</strong><p>Insert into SQLite in one transaction.</p></div>
+    <div class="node"><div class="num">STAGE 6</div><strong>Serve</strong><p>Processed CSV, summary JSON, REST API and charts.</p></div>
+  </div>
+  <pre class="mermaid" style="margin-top:14px">
+flowchart LR
+  A["Acquire"] --> B{"Validate"}
+  B -->|valid| C["Clean"]
+  B -->|invalid| X[("pipeline_errors")]
+  C -->|duplicate| X
+  C --> D["Process"]
+  D -->|unknown topic| X
+  D --> E[("Store: items")]
+  E --> F["Serve: API and charts"]
+  F --> G["Review queue"]
+  G --> H["Test generator"]
+  </pre>
+</section>
+
+<section class="block" aria-labelledby="flows">
+  <h2 id="flows">Key runtime flows</h2>
+  <div class="grid2">
+    <div>
+      <h3>A. Generating a randomized test</h3>
+      <ol class="steps">
+        <li>The instructor opens <em>Generate test</em> and picks a TOS; the page calls <code>GET /api/tos/:id?exclude_days=30</code> to show if each cell has enough fresh items.</li>
+        <li>On submit, the page sends <code>POST /api/tests</code> with the TOS, number of sets, mode, days to hold back and an optional seed.</li>
+        <li><code>TableOfSpecifications.compute_cells()</code> turns weights into whole item counts that keep topic and difficulty totals exact.</li>
+        <li>For each cell, <code>collect_topic_ids()</code> walks the topic tree recursively and the generator loads approved items, skipping those used recently (a set lookup).</li>
+        <li>A seeded <code>random.Random</code> picks the items; if a cell is short it raises <code>InsufficientItemsError</code> (HTTP 409) unless reuse is allowed.</li>
+        <li><code>build_set()</code> groups items into Test I (True or False), II (Multiple choice), III (Identification), shuffles each part and each item's choices, and recomputes the answer letter.</li>
+        <li>The test, its sets and answer keys are saved; one <code>item_usage</code> row per item is written and <code>times_used</code> goes up.</li>
+        <li>The browser opens <code>/tests/:id</code>, where each set can be printed or downloaded as PDF with its own key.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>B. Importing items through the pipeline</h3>
+      <ol class="steps">
+        <li>The user uploads a CSV on <em>Import items</em> (or asks for 10 Open Trivia DB questions).</li>
+        <li><code>CsvAcquire</code> reads the rows (or <code>TriviaAcquire</code> calls the API with a timeout and cache).</li>
+        <li><code>ValidateStage</code> rejects rows with a missing stem, bad difficulty, answer not in choices or out-of-range points.</li>
+        <li><code>CleanStage</code> standardizes values and drops duplicates already in the bank or repeated in the file.</li>
+        <li><code>ProcessStage</code> maps topic names, builds the right Item subclass, runs its <code>validate()</code> and adds quality flags.</li>
+        <li><code>StoreStage</code> inserts the items as <em>pending</em>; <code>ServeStage</code> writes the summary used by the API.</li>
+        <li>The run and each rejected row are saved; the user lands on the Pipeline page showing every stage's status, counts and time.</li>
+      </ol>
+      <h3 style="margin-top:14px">C. Reviewing an item</h3>
+      <ol class="steps">
+        <li>The chair opens the review queue, which loads <code>GET /api/items?status=pending</code>.</li>
+        <li>Approve or Reject sends <code>PUT /api/items/:id/review</code>; rejecting needs a reason of at least 5 characters.</li>
+        <li>Only approved items can be picked by the generator.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="legend2">
+  <h2 id="legend2">Legend and what is not built yet</h2>
+  <div class="grid2">
+    <table>
+      <thead><tr><th>Color</th><th>Layer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="swatch" style="--c:var(--l-users)"></span></td><td>Users</td></tr>
+        <tr><td><span class="swatch" style="--c:var(--l-host)"></span></td><td>Hosting and delivery</td></tr>
+        <tr><td><span class="swatch" style="--c:var(--l-front)"></span></td><td>Frontend</td></tr>
+        <tr><td><span class="swatch" style="--c:var(--l-back)"></span></td><td>Backend and pipeline stages</td></tr>
+        <tr><td><span class="swatch" style="--c:var(--l-data)"></span></td><td>Data</td></tr>
+        <tr><td><span class="swatch" style="--c:var(--l-ext)"></span></td><td>External APIs</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <p><strong>Not built yet:</strong></p>
+      <ul>
+        <li>Email notices to authors after review (Planned).</li>
+        <li>Item analysis from student scores: difficulty index and discrimination index after a test is checked (Planned).</li>
+        <li>PostgreSQL for many concurrent users; SQLite on one Railway volume is enough for a department (Planned).</li>
+        <li>Gemini lesson generation and drafting are coded and tested with mocks but stay Inactive until a key is added.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer>ExamForge &middot; ELEC4 Python Case Study, SY 2026-2027 &middot; Also in the repository at <code>docs/architecture.html</code>.</footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem('ef-theme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ef-theme', next); } catch (e) {}
+    location.reload();
+  });
+  if (location.protocol.indexOf('http') === 0) {
+    var a = document.getElementById('live-url');
+    a.href = location.origin + '/';
+    a.textContent = location.origin;
+  }
+})();
+</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+const r = document.documentElement.getAttribute("data-theme");
+const dark = r === "dark" || (!r && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "base", fontFamily: "Nunito, sans-serif",
+  themeVariables: dark
+    ? { primaryColor: "#233026", primaryTextColor: "#efe7d2", primaryBorderColor: "#a8cf7c", lineColor: "#b2a88f", secondaryColor: "#2a3b25", tertiaryColor: "#1d2820", background: "#1d2820" }
+    : { primaryColor: "#e5edd2", primaryTextColor: "#3b3226", primaryBorderColor: "#4a6c2b", lineColor: "#7a4e27", secondaryColor: "#f9ecd2", tertiaryColor: "#fbf6e8", background: "#fbf6e8" } });
+</script>
+</body>
+</html>

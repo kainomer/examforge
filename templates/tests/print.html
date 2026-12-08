@@ -1,0 +1,54 @@
+{% from "_macros.html" import stem_block %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>{{ test.title }} Set {{ set.label }}{{ ' Answer key' if with_key }}</title>
+  <style>
+    body { font: 11.5pt/1.45 Georgia, "Times New Roman", serif; color: #000; margin: 0; background: #e9e6df; }
+    .sheet { background: #fff; max-width: 210mm; margin: 16px auto; padding: 16mm 18mm; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+    h1 { font-size: 15pt; text-align: center; margin: 0 0 2px; }
+    .sub { text-align: center; font-size: 10pt; margin-bottom: 12px; }
+    .info { display: grid; grid-template-columns: 2fr 1fr; gap: 6px 20px; font-size: 10.5pt; margin-bottom: 10px; }
+    h2 { font-size: 11.5pt; margin: 14px 0 2px; }
+    .instr { font-style: italic; font-size: 10pt; margin: 0 0 6px; }
+    .q { margin: 7px 0; break-inside: avoid; display: grid; grid-template-columns: 52px 1fr; }
+    .blank { white-space: nowrap; }
+    .stem { white-space: pre-wrap; }
+    .stem-code { white-space: pre-wrap; font: 9.5pt/1.4 "Courier New", monospace; border-left: 2px solid #999; padding: 2px 0 2px 8px; margin: 4px 0; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 18px; margin-top: 3px; }
+    table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+    th, td { border: 1px solid #555; padding: 4px 8px; text-align: center; }
+    .toolbar { max-width: 210mm; margin: 12px auto 0; display: flex; gap: 8px; font-family: system-ui, sans-serif; }
+    .toolbar button, .toolbar a { padding: 8px 14px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; font-size: 14px; color: #000; text-decoration: none; }
+    @media print { body { background: #fff; } .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; } .toolbar { display: none; } @page { size: A4; margin: 15mm; } }
+    @media (max-width: 640px) { .sheet { padding: 16px; } .choices { grid-template-columns: 1fr; } .q { grid-template-columns: 40px 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar"><button onclick="window.print()">Print</button><a href="{{ url_for('pages.test_detail', test_id=test.id) }}">Back to the test</a></div>
+  <div class="sheet">
+    <h1>{{ test.title }}{{ ' Answer Key' if with_key }}</h1>
+    <div class="sub">Set {{ set.label }} &middot; {{ set['items']|length }} items &middot; {{ set['items']|sum(attribute='points') }} points</div>
+    {% if with_key %}
+      <table><thead><tr><th>No.</th><th>Answer</th><th>Points</th><th>Item ID</th></tr></thead><tbody>
+      {% for k in set.answer_key %}<tr><td>{{ k.no }}</td><td>{{ k.answer }}</td><td>{{ k.points }}</td><td>#{{ k.item_id }}</td></tr>{% endfor %}
+      </tbody></table>
+    {% else %}
+      <div class="info"><div>Name: ____________________________________</div><div>Score: ______ / {{ set['items']|sum(attribute='points') }}</div><div>Course and section: ____________________</div><div>Date: ______________</div></div>
+      {% set letters = 'ABCDEF' %}
+      {% set instructions = {'tf': 'Write TRUE if the statement is correct and FALSE if it is not.', 'mcq': 'Write the letter of the best answer on the blank before each number.', 'identification': 'Write the word or phrase that answers each question.'} %}
+      {% for part in set.parts %}
+        <h2>Test {{ part.roman }}. {{ part.title }}</h2>
+        <p class="instr">{{ instructions[part.item_type] }}</p>
+        {% for e in part['items'] %}
+          <div class="q"><span class="blank">____ {{ e.no }}.</span><div>{{ stem_block(e.stem) }}
+            {% if e.item_type == 'mcq' %}<div class="choices">{% for c in e.choices %}<div>{{ letters[loop.index0] }}. {{ c }}</div>{% endfor %}</div>{% endif %}
+          </div></div>
+        {% endfor %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Coverage report{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Coverage report</h1>
+    <p>Approved items per lesson and difficulty. Cells under 5 items are flagged so the department knows where to write more questions.</p>
+  </div>
+  <div class="page-actions"><button class="btn" onclick="window.print()">Print report</button></div>
+</div>
+<div class="grid grid-4">
+  <div class="card stat"><div class="stat-label">Easy (approved)</div><div class="stat-value" style="color:var(--green)">{{ by_difficulty.easy }}</div></div>
+  <div class="card stat"><div class="stat-label">Average (approved)</div><div class="stat-value" style="color:var(--amber)">{{ by_difficulty.average }}</div></div>
+  <div class="card stat"><div class="stat-label">Difficult (approved)</div><div class="stat-value" style="color:var(--red)">{{ by_difficulty.difficult }}</div></div>
+  <div class="card stat"><div class="stat-label">Thin cells</div><div class="stat-value">{{ coverage|map(attribute='thin')|map('length')|sum }}</div><div class="stat-note">topic and difficulty cells with fewer than 5 items</div></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lesson</th><th class="hide-sm">Unit</th><th class="num">Easy</th><th class="num">Average</th><th class="num">Difficult</th><th class="num">Total</th></tr></thead>
+    <tbody>{% for c in coverage %}<tr>
+      <td>{{ c.name }}</td><td class="hide-sm small muted">{{ c.unit or '' }}</td>
+      {% for lvl in ['easy', 'average', 'difficult'] %}<td class="num {{ 'cell-bad' if lvl in c.thin else '' }}">{{ c[lvl] or 0 }}</td>{% endfor %}
+      <td class="num"><strong>{{ c.total }}</strong></td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="grid grid-2" style="margin-top:16px">
+  <div class="card"><h2>Sample data in each table</h2>
+    <dl class="meta-list">{% for t, n in counts.items() %}<dt>{{ t }}</dt><dd>{{ n }}</dd>{% endfor %}<dt>users by role</dt><dd>{% for r, n in roles.items() %}{{ r }}: {{ n }}{{ ', ' if not loop.last }}{% endfor %}</dd></dl>
+  </div>
+  <div class="card"><h2>Most used items</h2>
+    <ol style="padding-left:18px;margin:0">{% for i in most_used %}<li><a href="{{ url_for('pages.item_detail', item_id=i.id) }}">#{{ i.id }}</a> {{ i.times_used }}&times; <span class="small muted">{{ i.topic_name }}</span></li>{% endfor %}</ol>
+  </div>
+</div>
+{% endblock %}

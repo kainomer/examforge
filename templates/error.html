@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }}{% endblock %}
+{% macro body() %}
+<div class="card empty" style="max-width:560px;margin:40px auto">
+  <div style="font-family:var(--font-head);font-size:3rem;font-weight:700;color:var(--accent)">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('pages.index') }}">Go to the dashboard</a>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public %}<main id="main" class="content">{{ body() }}</main>{% endblock %}

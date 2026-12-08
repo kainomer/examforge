@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}AI slop vs engineered{% endblock %}
+{% macro body() %}
+<div class="page-head">
+  <div>
+    <h1>AI slop vs engineered system</h1>
+    <p>The "before" version was generated from one short prompt and accepted without review (kept in <code>ai-slop/</code>, never deployed). The "after" version is the reviewed, tested system you are using now.</p>
+  </div>
+</div>
+
+<h2>Main screen: desktop</h2>
+<div class="compare-grid">
+  <figure class="shot" style="margin:0"><img src="{{ url_for('pages.screenshot', name='slop-desktop.png') }}" alt="AI slop version of the dashboard on desktop: purple gradient, fake numbers, buttons that do nothing" loading="lazy"><figcaption><span class="badge b-rejected">Before</span> One-prompt AI output</figcaption></figure>
+  <figure class="shot" style="margin:0"><img src="{{ url_for('pages.screenshot', name='engineered-desktop.png') }}" alt="Engineered ExamForge dashboard on desktop with real data and charts" loading="lazy"><figcaption><span class="badge b-approved">After</span> Engineered and reviewed</figcaption></figure>
+</div>
+<h2 style="margin-top:20px">Main screen: phone</h2>
+<div class="compare-grid" style="max-width:720px">
+  <figure class="shot" style="margin:0"><img src="{{ url_for('pages.screenshot', name='slop-mobile.png') }}" alt="AI slop version on a phone: layout overflows the screen" loading="lazy"><figcaption><span class="badge b-rejected">Before</span> Fixed 1200 px layout shrinks to unreadable text on a 390 px phone</figcaption></figure>
+  <figure class="shot" style="margin:0"><img src="{{ url_for('pages.screenshot', name='engineered-mobile.png') }}" alt="Engineered ExamForge on a phone with a collapsible menu" loading="lazy"><figcaption><span class="badge b-approved">After</span> Responsive layout</figcaption></figure>
+</div>
+
+<h2 style="margin-top:24px">Feature: test generation</h2>
+<p class="muted">The slop generator (<code>ai-slop/slop_generator.py</code>) and the engineered one (<code>services/generator.py</code>) were run against the same unit tests in <code>tests/test_slop_comparison.py</code>.</p>
+{% if results %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Test</th><th>AI slop</th><th>Engineered</th></tr></thead>
+  <tbody>{% for r in results.rows %}<tr><td>{{ r.check }}</td><td>{% if r.slop %}<span class="badge b-approved">Pass</span>{% else %}<span class="badge b-rejected">Fail</span>{% endif %}</td><td>{% if r.engineered %}<span class="badge b-approved">Pass</span>{% else %}<span class="badge b-rejected">Fail</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th>Total passed</th><th>{{ results.slop_passed }} / {{ results.total }}</th><th>{{ results.engineered_passed }} / {{ results.total }}</th></tr></tfoot>
+</table></div>
+{% else %}
+<div class="alert alert-info">Run <code>python ai-slop/compare.py</code> (see README) to fill in the comparison results.</div>
+{% endif %}
+
+<h2 style="margin-top:24px">Comparison table</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Area</th><th>AI slop (before)</th><th>Engineered (after)</th></tr></thead>
+  <tbody>
+    <tr><td>Code structure</td><td>One 120-line file mixing routes, SQL and HTML strings</td><td>Packages for models, services, pipeline and routes; one class per stage</td></tr>
+    <tr><td>Readability</td><td>Single-letter names, no docstrings, copy-pasted blocks</td><td>Descriptive names, docstrings, small functions</td></tr>
+    <tr><td>Validation</td><td>None: a TOS of 70% + 50% is accepted; blank questions saved</td><td>Weights and split must total 100%; every item class validates itself; server-side checks on every POST and PUT</td></tr>
+    <tr><td>Error handling</td><td>Crashes with a 500 page when the bank runs short</td><td>Custom exceptions (InsufficientItemsError and others) turned into clear messages and JSON errors</td></tr>
+    <tr><td>Security</td><td>SQL built with f-strings (injection), hard-coded secret key, plain-text passwords</td><td>? placeholders, secrets in .env, scrypt password hashes, CSRF tokens, role checks</td></tr>
+    <tr><td>Accessibility</td><td>Low-contrast grey on purple, no labels, divs as buttons</td><td>Labelled fields, focus outlines, aria-live updates, WCAG AA contrast in light and dark mode</td></tr>
+    <tr><td>Responsiveness</td><td>Fixed 1200 px width; overflows on phones</td><td>Mobile-first grid, collapsible menu, tables that scroll</td></tr>
+    <tr><td>Performance</td><td>Loads every item on every request; N+1 queries</td><td>Paged API, indexed queries, cached external API responses</td></tr>
+    <tr><td>Tests</td><td>None</td><td>Unit tests for every stage, class, exception, endpoint and mocked API</td></tr>
+    <tr><td>Documentation</td><td>None</td><td>README with 17 sections, architecture page, pipeline diagram</td></tr>
+  </tbody>
+</table></div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public %}<main id="main" class="content">{{ body() }}<p><a href="{{ url_for('pages.login') }}">Back to sign in</a></p></main>{% endblock %}

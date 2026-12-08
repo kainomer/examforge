@@ -1,0 +1,32 @@
+# Render Blueprint: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: examforge
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_SEED
+        value: "1"
+      - key: DATABASE_PATH
+        value: data/examforge.db
+      - key: DEFAULT_EXCLUDE_DAYS
+        value: "30"
+      - key: OPENTDB_BASE_URL
+        value: https://opentdb.com/api.php
+      - key: OPENTDB_CACHE_HOURS
+        value: "24"
+      - key: HTTP_TIMEOUT
+        value: "6"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false

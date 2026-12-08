@@ -1,0 +1,250 @@
+/* ExamForge front-end helpers: theme, mobile nav, toasts, confirm dialog,
+   and a small fetch wrapper for the REST API (sends the CSRF token). */
+(function () {
+  "use strict";
+
+  // ---- theme (light / dark), remembered per browser ----
+  const root = document.documentElement;
+  function storedTheme() {
+    try { return localStorage.getItem("ef-theme"); } catch (e) { return null; }
+  }
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    document.querySelectorAll("[data-theme-label]").forEach(function (el) {
+      el.textContent = theme === "dark" ? "Day mode" : "Night mode";
+    });
+  }
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(storedTheme() || (prefersDark ? "dark" : "light"));
+  document.addEventListener("click", function (event) {
+    const toggle = event.target.closest("[data-theme-toggle]");
+    if (!toggle) return;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("ef-theme", next); } catch (e) { /* storage blocked: ignore */ }
+    document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+  });
+
+  // ---- mobile navigation ----
+  document.addEventListener("click", function (event) {
+    if (event.target.closest("[data-nav-toggle]")) {
+      document.body.classList.toggle("nav-open");
+      return;
+    }
+    if (document.body.classList.contains("nav-open") && !event.target.closest(".sidebar")) {
+      document.body.classList.remove("nav-open");
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") document.body.classList.remove("nav-open");
+  });
+
+  // ---- toasts ----
+  function toast(message, type) {
+    let box = document.querySelector(".toasts");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "toasts";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    const el = document.createElement("div");
+    el.className = "toast" + (type === "error" ? " error" : "");
+    const text = document.createElement("span");
+    text.textContent = message;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss");
+    close.textContent = "×";
+    close.addEventListener("click", function () { el.remove(); });
+    el.append(text, close);
+    box.appendChild(el);
+    setTimeout(function () { el.remove(); }, type === "error" ? 8000 : 4500);
+  }
+
+  // ---- confirm dialog (accessible <dialog>) ----
+  function confirmDialog(title, message, confirmLabel) {
+    return new Promise(function (resolve) {
+      const dialog = document.getElementById("confirm-dialog");
+      if (!dialog || typeof dialog.showModal !== "function") {
+        resolve(window.confirm(message));
+        return;
+      }
+      dialog.querySelector("[data-title]").textContent = title;
+      dialog.querySelector("[data-message]").textContent = message;
+      const ok = dialog.querySelector("[data-ok]");
+      ok.textContent = confirmLabel || "Delete";
+      function done(value) {
+        dialog.close();
+        ok.removeEventListener("click", onOk);
+        dialog.removeEventListener("close", onClose);
+        resolve(value);
+      }
+      function onOk() { done(true); }
+      function onClose() { resolve(false); }
+      ok.addEventListener("click", onOk);
+      dialog.addEventListener("close", onClose, { once: true });
+      dialog.showModal();
+    });
+  }
+
+  // ---- API helper ----
+  const csrf = document.querySelector('meta[name="csrf-token"]');
+  async function api(method, url, data) {
+    const options = { method: method, headers: { "Accept": "application/json" }, credentials: "same-origin" };
+    if (csrf) options.headers["X-CSRF-Token"] = csrf.content;
+    if (data instanceof FormData) {
+      options.body = data;
+    } else if (data !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(data);
+    }
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch (e) {
+      throw { error: "Cannot reach the server. Check your connection and try again." };
+    }
+    if (response.status === 204) return null;
+    let body = null;
+    try { body = await response.json(); } catch (e) { body = null; }
+    if (!response.ok) {
+      throw Object.assign({ status: response.status }, body || { error: "Request failed (" + response.status + ")." });
+    }
+    return body;
+  }
+
+  function busy(button, on, label) {
+    if (!button) return;
+    if (on) {
+      button.dataset.label = button.innerHTML;
+      button.setAttribute("aria-busy", "true");
+      button.disabled = true;
+      button.innerHTML = '<span class="spinner" aria-hidden="true"></span> ' + (label || "Working...");
+    } else {
+      button.removeAttribute("aria-busy");
+      button.disabled = false;
+      if (button.dataset.label) button.innerHTML = button.dataset.label;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  // ---- generic delete buttons: <button data-delete="/api/x/1" data-redirect="/x"> ----
+  document.addEventListener("click", async function (event) {
+    const button = event.target.closest("[data-delete]");
+    if (!button) return;
+    event.preventDefault();
+    const ok = await confirmDialog(button.dataset.title || "Delete this record?",
+      button.dataset.message || "This cannot be undone.", "Delete");
+    if (!ok) return;
+    busy(button, true, "Deleting...");
+    try {
+      await api("DELETE", button.dataset.delete);
+      if (button.dataset.redirect) {
+        window.location.href = button.dataset.redirect;
+      } else {
+        const row = button.closest("[data-row]");
+        if (row) row.remove();
+        toast("Deleted.");
+        document.dispatchEvent(new CustomEvent("ef:deleted", { detail: button.dataset.delete }));
+      }
+    } catch (err) {
+      toast(err.error || "Delete failed.", "error");
+      busy(button, false);
+    }
+  });
+
+  // ---- tabs ----
+  document.addEventListener("click", function (event) {
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    const list = tab.closest('[role="tablist"]');
+    list.querySelectorAll('[role="tab"]').forEach(function (t) {
+      const selected = t === tab;
+      t.setAttribute("aria-selected", String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !selected;
+    });
+  });
+
+
+  // ---- cozy extras: greeting and clock, tip of the day, page guides, count-up ----
+  function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function safeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
+
+  const greet = document.querySelector("[data-greeting]");
+  if (greet) {
+    const h = new Date().getHours();
+    greet.textContent = h < 12 ? "Good morning" : (h < 18 ? "Good afternoon" : "Good evening");
+  }
+  const today = document.querySelector("[data-today]");
+  const clock = document.querySelector("[data-clock]");
+  function tick() {
+    const now = new Date();
+    if (today) today.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    if (clock) clock.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+  if (today || clock) { tick(); setInterval(tick, 15000); }
+
+  const TIPS = [
+    "Approved questions are the only ones used in tests, so check the review queue often.",
+    "Make a test blueprint (TOS) first. The generator uses it to pick the right mix of questions.",
+    "Questions used recently are held back, so each new test feels fresh.",
+    "Need many questions fast? Upload your lesson in Import / AI generate and let the AI write them.",
+    "Generate 2 to 5 sets at once. Each set gets its own answer key.",
+    "Use the search box in the item bank to find any question by its words.",
+    "Night mode is easier on the eyes in the evening. Find it at the bottom of this menu.",
+    "Lost? Every page has a short guide at the top. Click it to open or close it.",
+  ];
+  const tipText = document.querySelector("[data-tip-text]");
+  if (tipText) {
+    let tipIndex = new Date().getDate() % TIPS.length;
+    tipText.textContent = TIPS[tipIndex];
+    const next = document.querySelector("[data-tip-next]");
+    if (next) next.addEventListener("click", function () {
+      tipIndex = (tipIndex + 1) % TIPS.length;
+      tipText.classList.add("fade");
+      setTimeout(function () { tipText.textContent = TIPS[tipIndex]; tipText.classList.remove("fade"); }, 250);
+    });
+  }
+
+  document.querySelectorAll("details[data-guide]").forEach(function (el) {
+    const key = "ef-guide:" + el.dataset.guide;
+    if (safeGet(key) === "closed") el.open = false;
+    el.addEventListener("toggle", function () { safeSet(key, el.open ? "open" : "closed"); });
+  });
+
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      const target = parseInt(el.dataset.count, 10);
+      if (!(target > 0)) return;
+      const start = performance.now(), dur = 900;
+      function step(t) {
+        const p = Math.min(1, (t - start) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      el.textContent = "0";
+      requestAnimationFrame(step);
+    });
+  }
+
+  // demo accounts on the sign-in page: one click fills the form
+  document.addEventListener("click", function (event) {
+    const b = event.target.closest("[data-demo-user]");
+    if (!b) return;
+    const u = document.getElementById("username"), p = document.getElementById("password");
+    if (u) u.value = b.dataset.demoUser;
+    if (p) { p.value = b.dataset.demoPass; p.focus(); }
+  });
+
+  window.EF = { api: api, toast: toast, confirm: confirmDialog, busy: busy, escape: escapeHtml };
+})();

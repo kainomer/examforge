@@ -1,0 +1,6 @@
+# Keep line endings the same on every member's computer (LF in the repository).
+* text=auto
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

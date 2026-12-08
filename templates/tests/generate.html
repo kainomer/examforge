@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Generate a test{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Generate a randomized test</h1>
+    <p>Pick a table of specifications. ExamForge selects approved items at random, holds back items used recently, and builds each set with its own order and answer key.</p>
+  </div>
+</div>
+{% if not tos_list %}
+<div class="card empty">{{ icon('empty') }}<p>You need a table of specifications first.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create a TOS</a></div>
+{% else %}
+<form id="gen-form" class="grid grid-detail" novalidate>
+  <div class="card stack">
+    <div id="gen-error" role="alert" hidden></div>
+    <div class="field">
+      <label for="tos_id">Table of specifications</label>
+      <select id="tos_id" name="tos_id" required>
+        <option value="">Choose a TOS</option>
+        {% for t in tos_list %}<option value="{{ t.id }}" data-title="{{ t.title }}" {% if selected == t.id %}selected{% endif %}>{{ t.title }} ({{ t.total_items }} items){{ ' · template' if t.is_template }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="title">Test title</label>
+      <input id="title" name="title" type="text" maxlength="160" placeholder="Uses the TOS title if left blank">
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <span class="label" id="sets-label">Number of sets</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="sets-label">
+          {% for n in [1, 2, 3, 4, 5] %}<label><input type="radio" name="num_sets" value="{{ n }}" {% if n == 3 %}checked{% endif %}><span>{{ 'ABCDE'[:n][-1] if n > 1 else 'A' }}</span></label>{% endfor %}
+        </div>
+        <div class="hint">Set A only, up to Sets A to E.</div>
+      </div>
+      <div class="field">
+        <span class="label" id="mode-label">Set mode</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="mode-label">
+          <label><input type="radio" name="mode" value="shuffle" checked><span>Same items, shuffled</span></label>
+          <label><input type="radio" name="mode" value="unique"><span>Different items</span></label>
+        </div>
+        <div class="hint">Shuffled sets reorder items and choices. Different-item sets need a bigger bank.</div>
+      </div>
+      <div class="field">
+        <label for="exclude_days">Hold back items used in the last</label>
+        <input id="exclude_days" name="exclude_days" type="number" min="0" max="365" value="{{ default_exclude }}">
+        <div class="hint">Days (0 to 365). 0 means any approved item can be picked.</div>
+      </div>
+      <div class="field">
+        <label for="seed">Random seed (optional)</label>
+        <input id="seed" name="seed" type="number" min="1" placeholder="Leave blank for a new random test">
+        <div class="hint">Use the same seed to rebuild the same selection.</div>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" name="allow_reuse" value="1"> If a cell runs short, reuse the least recently used items instead of stopping</label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit" id="gen-btn">{{ icon('generate') }} Generate test</button></div>
+  </div>
+  <aside class="card">
+    <h2>Availability</h2>
+    <p class="small muted">Checked live with <code>GET /api/tos/:id</code>.</p>
+    <div id="availability"><p class="small muted">Choose a TOS to see if the bank has enough items.</p></div>
+  </aside>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('gen-form');
+  if (!form) return;
+  const box = document.getElementById('availability');
+  const errorBox = document.getElementById('gen-error');
+
+  async function check() {
+    const id = form.elements.tos_id.value;
+    if (!id) { box.innerHTML = '<p class="small muted">Choose a TOS to see if the bank has enough items.</p>'; return; }
+    box.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:8px;width:60%"></div>';
+    const days = parseInt(form.elements.exclude_days.value, 10) || 0;
+    try {
+      const data = await EF.api('GET', '/api/tos/' + id + '?exclude_days=' + days);
+      const short = data.cells.filter(function (c) { return !c.ok; });
+      const hard = data.cells.filter(function (c) { return !c.ok_with_reuse; });
+      let html = '<p class="small"><strong>' + data.tos.total_items + ' items</strong> across ' + data.cells.length + ' topic and difficulty cells.</p>';
+      if (!short.length) html += '<div class="alert alert-success">Enough fresh items for every cell.</div>';
+      else if (!hard.length) html += '<div class="alert alert-warn">' + short.length + ' cell(s) need recently used items. Tick "reuse" or lower the days.</div>';
+      else html += '<div class="alert alert-error">' + hard.length + ' cell(s) do not have enough approved items.</div>';
+      html += '<div class="table-wrap"><table><thead><tr><th>Topic</th><th>Level</th><th class="num">Need</th><th class="num">Fresh</th></tr></thead><tbody>' +
+        data.cells.map(function (c) {
+          const cls = c.ok ? 'cell-ok' : (c.ok_with_reuse ? 'cell-warn' : 'cell-bad');
+          return '<tr><td class="small">' + EF.escape(c.topic_name) + '</td><td class="small">' + c.difficulty + '</td><td class="num">' + c.count + '</td><td class="num ' + cls + '">' + c.fresh + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      box.innerHTML = html;
+    } catch (err) {
+      box.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>';
+    }
+  }
+
+  form.addEventListener('change', function (e) { if (e.target.name === 'tos_id' || e.target.name === 'exclude_days') check(); });
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    errorBox.hidden = true;
+    if (!form.elements.tos_id.value) {
+      errorBox.className = 'alert alert-error'; errorBox.textContent = 'Choose a table of specifications.'; errorBox.hidden = false;
+      form.elements.tos_id.focus();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.allow_reuse = form.elements.allow_reuse.checked;
+    const btn = document.getElementById('gen-btn');
+    EF.busy(btn, true, 'Generating...');
+    try {
+      const result = await EF.api('POST', '/api/tests', data);
+      window.location.href = result.url;
+    } catch (err) {
+      let html = EF.escape(err.error || 'Could not generate the test.');
+      errorBox.className = 'alert alert-error';
+      errorBox.innerHTML = html;
+      errorBox.hidden = false;
+      errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      EF.busy(btn, false);
+    }
+  });
+  check();
+})();
+</script>
+{% endblock %}

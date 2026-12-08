@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, stem_block %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+{% set letters = 'ABCDEF' %}
+<div class="breadcrumb"><a href="{{ url_for('pages.tests') }}">Generated tests</a> / Test #{{ test.id }}</div>
+<div class="page-head">
+  <div>
+    <h1>{{ test.title }}</h1>
+    <p>{{ test.item_count }} items &middot; {{ test.total_points }} points &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }} ({{ 'same items, shuffled' if test.mode == 'shuffle' else 'different items per set' }}) &middot; seed {{ test.seed }} &middot; {{ test.created_at|dt('%b %d, %Y %H:%M') }}</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-danger" data-delete="/api/tests/{{ test.id }}" data-redirect="{{ url_for('pages.tests') }}" data-title="Delete this test?" data-message="The sets and answer keys are removed. The item usage history is kept.">{{ icon('trash') }} Delete</button>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Test sets">
+  {% for s in test.sets %}
+  <button class="tab" role="tab" id="tab-{{ s.label }}" aria-controls="panel-{{ s.label }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">Set {{ s.label }}</button>
+  {% endfor %}
+</div>
+
+{% for s in test.sets %}
+<section role="tabpanel" id="panel-{{ s.label }}" aria-labelledby="tab-{{ s.label }}" {% if not loop.first %}hidden{% endif %}>
+  <div class="page-actions" style="margin-bottom:12px">
+    <a class="btn btn-sm" href="{{ url_for('pages.test_print', test_id=test.id, label=s.label) }}" target="_blank" rel="noopener">{{ icon('print') }} Print Set {{ s.label }}</a>
+    <a class="btn btn-sm" href="{{ url_for('pages.test_print', test_id=test.id, label=s.label, key=1) }}" target="_blank" rel="noopener">{{ icon('print') }} Print answer key</a>
+    <a class="btn btn-sm" href="{{ url_for('pages.test_pdf', test_id=test.id, label=s.label) }}">{{ icon('download') }} PDF</a>
+    <a class="btn btn-sm" href="{{ url_for('pages.test_pdf', test_id=test.id, label=s.label, key=1) }}">{{ icon('download') }} Answer key PDF</a>
+  </div>
+  <div class="grid grid-detail">
+    <div class="paper">
+      {% for part in s.parts %}
+      <h3>Test {{ part.roman }}. {{ part.title }}</h3>
+      <ol>
+      {% for e in part['items'] %}
+        <li class="q"><span class="q-no">{{ e.no }}.</span>{{ stem_block(e.stem) }}
+          {% if e.item_type == 'mcq' %}<div class="q-choices">{% for c in e.choices %}<div><strong>{{ letters[loop.index0] }}.</strong> {{ c }}</div>{% endfor %}</div>{% endif %}
+          <div class="small muted" style="margin-top:4px">Item <a href="{{ url_for('pages.item_detail', item_id=e.item_id) }}">#{{ e.item_id }}</a> &middot; {{ e.difficulty }} &middot; {{ e.points }} pt{{ 's' if e.points != 1 }}</div>
+        </li>
+      {% endfor %}
+      </ol>
+      {% endfor %}
+    </div>
+    <aside class="card" style="align-self:start">
+      <h2>Answer key, Set {{ s.label }}</h2>
+      <div class="key-grid">{% for k in s.answer_key %}<div><strong>{{ k.no }}.</strong> {{ k.answer }}</div>{% endfor %}</div>
+    </aside>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

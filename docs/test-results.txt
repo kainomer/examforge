@@ -1,0 +1,174 @@
+test_csrf_token_required_for_changes (test_api.TestAuthAPI.test_csrf_token_required_for_changes) ... ok
+test_health_is_public (test_api.TestAuthAPI.test_health_is_public) ... ok
+test_login_success_and_failure (test_api.TestAuthAPI.test_login_success_and_failure) ... ok
+test_logout (test_api.TestAuthAPI.test_logout) ... ok
+test_requires_sign_in (test_api.TestAuthAPI.test_requires_sign_in) ... ok
+test_refuses_default_secret_on_a_host (test_api.TestHostSecretGuard.test_refuses_default_secret_on_a_host) ... ok
+test_crud_flow (test_api.TestItemsAPI.test_crud_flow) ... ok
+test_duplicate_is_409 (test_api.TestItemsAPI.test_duplicate_is_409) ... ok
+test_list_filters_and_bad_filter (test_api.TestItemsAPI.test_list_filters_and_bad_filter) ... ok
+test_other_instructor_cannot_edit_403 (test_api.TestItemsAPI.test_other_instructor_cannot_edit_403) ... ok
+test_review_is_chair_only (test_api.TestItemsAPI.test_review_is_chair_only) ... ok
+test_validation_errors_are_400_with_one_format (test_api.TestItemsAPI.test_validation_errors_are_400_with_one_format) ... ok
+test_ai_inactive_without_key (test_api.TestPipelineAndOtherAPI.test_ai_inactive_without_key) ... ok
+test_csv_upload_runs_pipeline (test_api.TestPipelineAndOtherAPI.test_csv_upload_runs_pipeline) ... ok
+test_topics_and_stats (test_api.TestPipelineAndOtherAPI.test_topics_and_stats) ... ok
+test_trivia_import_success_and_failure (test_api.TestPipelineAndOtherAPI.test_trivia_import_success_and_failure) ... ok
+test_trivia_preview_failure_is_friendly (test_api.TestPipelineAndOtherAPI.test_trivia_preview_failure_is_friendly) ... ok
+test_upload_must_be_csv (test_api.TestPipelineAndOtherAPI.test_upload_must_be_csv) ... ok
+test_users_endpoints_are_chair_only (test_api.TestPipelineAndOtherAPI.test_users_endpoints_are_chair_only) ... ok
+test_generate_and_read_test (test_api.TestTosAndTestsAPI.test_generate_and_read_test) ... ok
+test_generate_requires_tos (test_api.TestTosAndTestsAPI.test_generate_requires_tos) ... ok
+test_generate_short_bank_is_409 (test_api.TestTosAndTestsAPI.test_generate_short_bank_is_409) ... ok
+test_tos_create_preview_update_delete (test_api.TestTosAndTestsAPI.test_tos_create_preview_update_delete) ... ok
+test_tos_weights_must_total_100 (test_api.TestTosAndTestsAPI.test_tos_weights_must_total_100) ... ok
+test_draft_calls_api_with_key_header (test_external.TestGeminiDrafter.test_draft_calls_api_with_key_header) ... ok
+test_draft_failure (test_external.TestGeminiDrafter.test_draft_failure) ... ok
+test_inactive_without_key (test_external.TestGeminiDrafter.test_inactive_without_key) ... ok
+test_parse_reply (test_external.TestGeminiDrafter.test_parse_reply) ... ok
+test_amount_boundaries (test_external.TestTriviaClient.test_amount_boundaries) ... ok
+test_api_response_code_errors (test_external.TestTriviaClient.test_api_response_code_errors) ... ok
+test_http_error_and_rate_limit (test_external.TestTriviaClient.test_http_error_and_rate_limit) ... ok
+test_maps_questions_and_unescapes_html (test_external.TestTriviaClient.test_maps_questions_and_unescapes_html) ... ok
+test_second_call_uses_cache (test_external.TestTriviaClient.test_second_call_uses_cache) ... ok
+test_timeout_gives_friendly_error (test_external.TestTriviaClient.test_timeout_gives_friendly_error) ... ok
+test_busy_and_slow_gemini_give_clear_messages (test_lesson_ai.TestGenerateFromLesson.test_busy_and_slow_gemini_give_clear_messages) ... Gemini m answered 503 (try 1)
+Gemini m answered 503 (try 2)
+Gemini gemini-2.5-flash-lite answered 503 (try 1)
+Gemini gemini-2.5-flash-lite answered 503 (try 2)
+ok
+test_busy_gemini_is_retried_then_backup_model_used (test_lesson_ai.TestGenerateFromLesson.test_busy_gemini_is_retried_then_backup_model_used) ... Gemini gemini-2.5-flash answered 503 (try 1)
+Gemini gemini-2.5-flash answered 503 (try 2)
+ok
+test_inactive_without_key (test_lesson_ai.TestGenerateFromLesson.test_inactive_without_key) ... ok
+test_parse_forces_the_requested_options (test_lesson_ai.TestGenerateFromLesson.test_parse_forces_the_requested_options) ... ok
+test_pdf_lesson_is_attached (test_lesson_ai.TestGenerateFromLesson.test_pdf_lesson_is_attached) ... ok
+test_rate_limit_message (test_lesson_ai.TestGenerateFromLesson.test_rate_limit_message) ... ok
+test_refused_request_shows_googles_reason (test_lesson_ai.TestGenerateFromLesson.test_refused_request_shows_googles_reason) ... Gemini refused the lesson request: 400 API key not valid.
+ok
+test_text_lesson_goes_in_the_prompt (test_lesson_ai.TestGenerateFromLesson.test_text_lesson_goes_in_the_prompt) ... ok
+test_validates_options_before_calling_gemini (test_lesson_ai.TestGenerateFromLesson.test_validates_options_before_calling_gemini) ... ok
+test_after_generating_each_role_is_shown_where_the_questions_went (test_lesson_ai.TestLessonImportPage.test_after_generating_each_role_is_shown_where_the_questions_went) ... ok
+test_after_generating_the_chair_is_sent_to_the_review_queue (test_lesson_ai.TestLessonImportPage.test_after_generating_the_chair_is_sent_to_the_review_queue) ... ok
+test_bad_file_shows_reason (test_lesson_ai.TestLessonImportPage.test_bad_file_shows_reason) ... ok
+test_chair_can_file_items_under_a_new_subject (test_lesson_ai.TestLessonImportPage.test_chair_can_file_items_under_a_new_subject) ... ok
+test_instructor_can_add_a_new_topic_and_items_stay_pending (test_lesson_ai.TestLessonImportPage.test_instructor_can_add_a_new_topic_and_items_stay_pending) ... ok
+test_new_topic_needs_names (test_lesson_ai.TestLessonImportPage.test_new_topic_needs_names) ... ok
+test_new_topic_under_existing_unit_and_no_topic_left_when_ai_fails (test_lesson_ai.TestLessonImportPage.test_new_topic_under_existing_unit_and_no_topic_left_when_ai_fails) ... ok
+test_page_explains_setup_when_ai_is_off (test_lesson_ai.TestLessonImportPage.test_page_explains_setup_when_ai_is_off) ... ok
+test_upload_creates_pending_items_through_the_pipeline (test_lesson_ai.TestLessonImportPage.test_upload_creates_pending_items_through_the_pipeline) ... ok
+test_pdf_and_images_are_sent_as_files (test_lesson_ai.TestLessonReader.test_pdf_and_images_are_sent_as_files) ... ok
+test_plain_text (test_lesson_ai.TestLessonReader.test_plain_text) ... ok
+test_reads_powerpoint_slides_in_order (test_lesson_ai.TestLessonReader.test_reads_powerpoint_slides_in_order) ... ok
+test_reads_word_paragraphs (test_lesson_ai.TestLessonReader.test_reads_word_paragraphs) ... ok
+test_rejects_bad_files (test_lesson_ai.TestLessonReader.test_rejects_bad_files) ... ok
+test_base_check_answer_must_be_overridden (test_models.TestItemModels.test_base_check_answer_must_be_overridden) ... ok
+test_factory_builds_each_subclass (test_models.TestItemModels.test_factory_builds_each_subclass) ... ok
+test_identification_accepts_alternatives (test_models.TestItemModels.test_identification_accepts_alternatives) ... ok
+test_mcq_answer_must_be_a_choice (test_models.TestItemModels.test_mcq_answer_must_be_a_choice) ... ok
+test_mcq_check_answer_by_letter_or_text (test_models.TestItemModels.test_mcq_check_answer_by_letter_or_text) ... ok
+test_mcq_choice_count_boundaries (test_models.TestItemModels.test_mcq_choice_count_boundaries) ... ok
+test_mcq_repeated_choices_rejected (test_models.TestItemModels.test_mcq_repeated_choices_rejected) ... ok
+test_mcq_shuffle_keeps_answer_label_correct (test_models.TestItemModels.test_mcq_shuffle_keeps_answer_label_correct) ... ok
+test_mcq_valid (test_models.TestItemModels.test_mcq_valid) ... ok
+test_normalize_and_tidy_stem (test_models.TestItemModels.test_normalize_and_tidy_stem) ... ok
+test_shared_validation_in_base_class (test_models.TestItemModels.test_shared_validation_in_base_class) ... ok
+test_true_false_normalizes_answer (test_models.TestItemModels.test_true_false_normalizes_answer) ... ok
+test_cells_add_up_to_total (test_models.TestTableOfSpecifications.test_cells_add_up_to_total) ... ok
+test_duplicate_topic_rejected (test_models.TestTableOfSpecifications.test_duplicate_topic_rejected) ... ok
+test_largest_remainder (test_models.TestTableOfSpecifications.test_largest_remainder) ... ok
+test_odd_weights_still_exact (test_models.TestTableOfSpecifications.test_odd_weights_still_exact) ... ok
+test_split_must_total_100 (test_models.TestTableOfSpecifications.test_split_must_total_100) ... ok
+test_topic_and_level_totals_follow_weights (test_models.TestTableOfSpecifications.test_topic_and_level_totals_follow_weights) ... ok
+test_total_item_boundaries (test_models.TestTableOfSpecifications.test_total_item_boundaries) ... ok
+test_weights_must_total_100 (test_models.TestTableOfSpecifications.test_weights_must_total_100) ... ok
+test_exception_hierarchy_and_status_codes (test_models.TestTestSetAndExceptions.test_exception_hierarchy_and_status_codes) ... ok
+test_test_set_answer_key_and_points (test_models.TestTestSetAndExceptions.test_test_set_answer_key_and_points) ... ok
+test_email_setter_validates (test_models.TestUserModel.test_email_setter_validates) ... ok
+test_password_is_hashed_and_checked (test_models.TestUserModel.test_password_is_hashed_and_checked) ... ok
+test_password_rules (test_models.TestUserModel.test_password_rules) ... ok
+test_polymorphic_permissions (test_models.TestUserModel.test_polymorphic_permissions) ... ok
+test_private_hash_is_name_mangled (test_models.TestUserModel.test_private_hash_is_name_mangled) ... ok
+test_user_from_row_builds_subclass (test_models.TestUserModel.test_user_from_row_builds_subclass) ... ok
+test_validate_fields_reports_each_error (test_models.TestUserModel.test_validate_fields_reports_each_error) ... ok
+test_chair_pages_forbidden_for_instructor (test_pages.TestPages.test_chair_pages_forbidden_for_instructor) ... ok
+test_form_without_csrf_token_is_rejected (test_pages.TestPages.test_form_without_csrf_token_is_rejected) ... ok
+test_item_form_validation_and_save (test_pages.TestPages.test_item_form_validation_and_save) ... ok
+test_login_page_and_redirect (test_pages.TestPages.test_login_page_and_redirect) ... ok
+test_protected_pages_redirect_when_signed_out (test_pages.TestPages.test_protected_pages_redirect_when_signed_out) ... ok
+test_public_pages (test_pages.TestPages.test_public_pages) ... C:\examforge\tests\test_pages.py:86: ResourceWarning: unclosed file <_io.BufferedReader name='C:\\examforge\\docs\\architecture.html'>
+  self.assertEqual(self.client.get("/architecture").status_code, 200)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_register_new_user_then_sign_in (test_pages.TestPages.test_register_new_user_then_sign_in) ... ok
+test_register_validation_messages (test_pages.TestPages.test_register_validation_messages) ... ok
+test_test_pages_print_and_pdf (test_pages.TestPages.test_test_pages_print_and_pdf) ... ok
+test_tos_form_shows_weight_error (test_pages.TestPages.test_tos_form_shows_weight_error) ... ok
+test_wrong_password_shows_message (test_pages.TestPages.test_wrong_password_shows_message) ... ok
+test_header_only_gives_zero_rows (test_pipeline.TestAcquire.test_header_only_gives_zero_rows) ... ok
+test_list_acquire_numbers_rows (test_pipeline.TestAcquire.test_list_acquire_numbers_rows) ... ok
+test_missing_columns_raise (test_pipeline.TestAcquire.test_missing_columns_raise) ... ok
+test_missing_file_raises (test_pipeline.TestAcquire.test_missing_file_raises) ... ok
+test_reads_csv_rows_with_row_numbers (test_pipeline.TestAcquire.test_reads_csv_rows_with_row_numbers) ... ok
+test_trivia_failure_becomes_pipeline_error (test_pipeline.TestAcquire.test_trivia_failure_becomes_pipeline_error) ... ok
+test_code_at_start_is_not_capitalized (test_pipeline.TestClean.test_code_at_start_is_not_capitalized) ... ok
+test_duplicates_removed_with_sets (test_pipeline.TestClean.test_duplicates_removed_with_sets) ... ok
+test_empty_input_returns_empty (test_pipeline.TestClean.test_empty_input_returns_empty) ... ok
+test_standardizes_values (test_pipeline.TestClean.test_standardizes_values) ... ok
+test_base_stage_must_override_run (test_pipeline.TestPipelineRun.test_base_stage_must_override_run) ... ok
+test_failed_stage_skips_the_rest (test_pipeline.TestPipelineRun.test_failed_stage_skips_the_rest) ... ok
+test_full_run_logs_counts_and_rejections (test_pipeline.TestPipelineRun.test_full_run_logs_counts_and_rejections) ... ok
+test_pipeline_class_runs_stages_in_order (test_pipeline.TestPipelineRun.test_pipeline_class_runs_stages_in_order) ... ok
+test_auto_approve_and_quality_flags (test_pipeline.TestProcess.test_auto_approve_and_quality_flags) ... ok
+test_builds_typed_items (test_pipeline.TestProcess.test_builds_typed_items) ... ok
+test_flags_empty_for_clean_item (test_pipeline.TestProcess.test_flags_empty_for_clean_item) ... ok
+test_unknown_topic_rejected (test_pipeline.TestProcess.test_unknown_topic_rejected) ... ok
+test_serve_with_no_records (test_pipeline.TestStoreAndServe.test_serve_with_no_records) ... ok
+test_serve_writes_summary (test_pipeline.TestStoreAndServe.test_serve_writes_summary) ... ok
+test_store_inserts_items (test_pipeline.TestStoreAndServe.test_store_inserts_items) ... ok
+test_store_rejects_duplicate_key (test_pipeline.TestStoreAndServe.test_store_rejects_duplicate_key) ... ok
+test_store_without_connection_fails (test_pipeline.TestStoreAndServe.test_store_without_connection_fails) ... ok
+test_invalid_rows_are_rejected_with_reason (test_pipeline.TestValidate.test_invalid_rows_are_rejected_with_reason) ... ok
+test_points_and_stem_boundaries (test_pipeline.TestValidate.test_points_and_stem_boundaries) ... ok
+test_synonyms_are_accepted (test_pipeline.TestValidate.test_synonyms_are_accepted) ... ok
+test_valid_row_passes (test_pipeline.TestValidate.test_valid_row_passes) ... ok
+test_at_least_20_rows_in_every_main_table (test_seed_and_slop.TestSeedData.test_at_least_20_rows_in_every_main_table) ... ok
+test_at_least_20_users_per_role (test_seed_and_slop.TestSeedData.test_at_least_20_users_per_role) ... ok
+test_demo_accounts_exist (test_seed_and_slop.TestSeedData.test_demo_accounts_exist) ... ok
+test_passwords_are_hashed (test_seed_and_slop.TestSeedData.test_passwords_are_hashed) ... ok
+test_seed_items_have_correct_answers (test_seed_and_slop.TestSeedData.test_seed_items_have_correct_answers) ... ok
+test_engineered_version_passes_every_check (test_seed_and_slop.TestSlopComparison.test_engineered_version_passes_every_check) ... ok
+test_slop_version_fails_the_important_checks (test_seed_and_slop.TestSlopComparison.test_slop_version_fails_the_important_checks) ... ok
+test_allow_reuse_fills_short_cells (test_services.TestGenerator.test_allow_reuse_fills_short_cells) ... ok
+test_input_boundaries (test_services.TestGenerator.test_input_boundaries) ... ok
+test_insufficient_items_raise_clear_error (test_services.TestGenerator.test_insufficient_items_raise_clear_error) ... ok
+test_parts_are_grouped_tf_mcq_identification (test_services.TestGenerator.test_parts_are_grouped_tf_mcq_identification) ... ok
+test_same_seed_same_test (test_services.TestGenerator.test_same_seed_same_test) ... ok
+test_select_for_cells_pure_function (test_services.TestGenerator.test_select_for_cells_pure_function) ... ok
+test_shuffle_mode_same_items_new_order (test_services.TestGenerator.test_shuffle_mode_same_items_new_order) ... ok
+test_test_service_reads_and_deletes (test_services.TestGenerator.test_test_service_reads_and_deletes) ... ok
+test_unique_mode_sets_share_no_items (test_services.TestGenerator.test_unique_mode_sets_share_no_items) ... ok
+test_usage_is_logged_and_recent_items_held_back (test_services.TestGenerator.test_usage_is_logged_and_recent_items_held_back) ... ok
+test_chair_items_are_approved (test_services.TestItemService.test_chair_items_are_approved) ... ok
+test_delete_and_not_found (test_services.TestItemService.test_delete_and_not_found) ... ok
+test_duplicate_question_rejected (test_services.TestItemService.test_duplicate_question_rejected) ... ok
+test_instructor_items_wait_for_review (test_services.TestItemService.test_instructor_items_wait_for_review) ... ok
+test_invalid_payload (test_services.TestItemService.test_invalid_payload) ... ok
+test_list_filters_and_paging (test_services.TestItemService.test_list_filters_and_paging) ... ok
+test_only_author_or_chair_can_edit (test_services.TestItemService.test_only_author_or_chair_can_edit) ... ok
+test_review_rules (test_services.TestItemService.test_review_rules) ... ok
+test_availability_reports_short_cells (test_services.TestTOSServiceAndUsers.test_availability_reports_short_cells) ... ok
+test_exports (test_services.TestTOSServiceAndUsers.test_exports) ... ok
+test_instructor_cannot_publish_template (test_services.TestTOSServiceAndUsers.test_instructor_cannot_publish_template) ... ok
+test_make_items_helper_counts (test_services.TestTOSServiceAndUsers.test_make_items_helper_counts) ... ok
+test_user_registration_and_login (test_services.TestTOSServiceAndUsers.test_user_registration_and_login) ... ok
+test_create_topic_validation (test_services.TestTopicRecursion.test_create_topic_validation) ... ok
+test_cycle_does_not_recurse_forever (test_services.TestTopicRecursion.test_cycle_does_not_recurse_forever) ... ok
+test_depth_and_tree (test_services.TestTopicRecursion.test_depth_and_tree) ... ok
+test_leaf_returns_itself (test_services.TestTopicRecursion.test_leaf_returns_itself) ... ok
+test_unit_collects_all_descendants (test_services.TestTopicRecursion.test_unit_collects_all_descendants) ... ok
+
+----------------------------------------------------------------------
+Ran 159 tests in 162.082s
+
+OK

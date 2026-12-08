@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_badge %}
+{% block title %}Pipeline{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Processing pipeline</h1>
+    <p>Every item import passes through the same ordered stages. Each stage is its own class in <code>pipeline/</code> and is logged with records in and out. Run it from the command line with <code>python -m pipeline.run</code>.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.import_items') }}">{{ icon('import') }} Run an import</a></div>
+</div>
+
+{% if run and request.args.get('run') and run.records_out %}
+<div class="alert alert-success next-step" role="status" data-next-step>
+  <div>
+    <strong>{{ run.records_out }} new question{{ 's' if run.records_out != 1 }} saved.</strong>
+    {% if current_user.can_review() %}
+    They are waiting in the review queue. Approve them so they can be used in tests.
+    {% else %}
+    They are waiting for the program chair to approve them. You can still read and edit them while they are pending.
+    {% endif %}
+  </div>
+  {% if current_user.can_review() %}
+  <a class="btn btn-primary" href="{{ url_for('pages.review') }}">{{ icon('review') }} Review them now</a>
+  {% else %}
+  <a class="btn btn-primary" href="{{ url_for('pages.items', status='pending', mine='1') }}">{{ icon('bank') }} See my new questions</a>
+  {% endif %}
+</div>
+{% elif run and request.args.get('run') and run.records_in %}
+<div class="alert alert-warn" role="status" data-next-step>
+  <strong>No new questions were saved.</strong> Every row was rejected, so there is nothing to review.
+  The reasons are listed under <a href="#rejected-rows">Rejected rows</a> below (for example, the questions are already in the bank).
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><h2>Pipeline diagram</h2><span class="small muted">Short-label version of docs/pipeline.md (scroll sideways)</span></div>
+  <pre class="mermaid" id="pipeline-diagram">
+flowchart LR
+  A["1 Acquire<br/>CSV, Open Trivia DB, AI"] --> B{"2 Validate"}
+  B -->|valid| C["3 Clean<br/>dedupe with sets"]
+  B -->|invalid| X[("pipeline_errors")]
+  C -->|duplicate| X
+  C --> D["4 Process<br/>typed Item classes"]
+  D -->|unknown topic| X
+  D --> E[("5 Store<br/>SQLite")]
+  E --> F["6 Serve<br/>API and charts"]
+  F --> G["Review queue"]
+  G --> H["Test generator"]
+  </pre>
+  <p class="small muted">Stage 5 in the course guide (Model) applies to machine-learning projects only, so it is not part of this system.</p>
+</div>
+
+<div class="card">
+  {% if run %}
+  <div class="card-head">
+    <h2>Run #{{ run.id }}: {{ run.source }}</h2>
+    <span>{{ status_badge(run.status) }} <span class="small muted">{{ run.started_at|dt('%b %d, %Y %H:%M') }} UTC &middot; {{ run.duration_ms }} ms{% if run.triggered_by_name %} &middot; by {{ run.triggered_by_name }}{% endif %}</span></span>
+  </div>
+  <div class="stages">
+    {% for s in run.stages %}
+    <div class="stage {{ s.status }}">
+      <div class="stage-num">Stage {{ loop.index }}</div>
+      <div class="stage-name">{{ s.name }}</div>
+      <div>{{ status_badge(s.status) }}</div>
+      <div class="stage-io">{{ s.records_in }} in &rarr; {{ s.records_out }} out</div>
+      <div class="small {{ 'cell-bad' if s.rejected else 'muted' }}">{{ s.rejected }} rejected &middot; {{ s.duration_ms }} ms</div>
+      {% if s.message %}<div class="small cell-bad" style="margin-top:4px">{{ s.message }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p style="margin-top:14px"><strong>{{ run.records_out }}</strong> of {{ run.records_in }} rows stored &middot; <strong>{{ run.rejected }}</strong> rejected</p>
+  {% if run.errors %}
+  <h3 id="rejected-rows" style="margin-top:16px">Rejected rows</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="num">Row</th><th>Stage</th><th>Reason</th><th class="hide-sm">Question</th></tr></thead>
+    <tbody>{% for e in run.errors %}<tr><td class="num">{{ e.row_number }}</td><td>{{ e.stage }}</td><td class="cell-bad">{{ e.reason }}</td><td class="hide-sm small stem-preview">{{ e.raw.stem or '(blank)' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% else %}
+  <div class="empty">{{ icon('empty') }}<p>The pipeline has not run yet.</p></div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Recent runs</h2><span class="small muted"><code>GET /api/pipeline/runs</code></span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="num">Run</th><th>Source</th><th>Status</th><th class="num">In</th><th class="num">Stored</th><th class="num">Rejected</th><th class="hide-sm">When</th></tr></thead>
+    <tbody>{% for r in runs %}<tr><td class="num"><a href="{{ url_for('pages.pipeline_page', run=r.id) }}">#{{ r.id }}</a></td><td>{{ r.source }}</td><td>{{ status_badge(r.status) }}</td><td class="num">{{ r.records_in }}</td><td class="num">{{ r.records_out }}</td><td class="num">{{ r.rejected }}</td><td class="hide-sm small nowrap">{{ r.started_at|dt('%b %d, %Y %H:%M') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.getAttribute("data-theme") === "dark";
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", securityLevel: "strict", flowchart: { htmlLabels: true, useMaxWidth: false } });
+document.addEventListener("themechange", () => window.location.reload());
+</script>
+{% endblock %}

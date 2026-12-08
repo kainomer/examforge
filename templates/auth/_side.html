@@ -1,0 +1,29 @@
+{% from "_macros.html" import brand_sign %}
+<section class="auth-side">
+  <svg class="hero-scene" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle class="sun" cx="660" cy="60" r="30"/>
+    <g class="stars">{% for x, y in [(80,40),(220,80),(380,30),(520,70),(720,120)] %}<circle cx="{{ x }}" cy="{{ y }}" r="1.6" style="--d:{{ loop.index * 0.5 }}s"/>{% endfor %}</g>
+    <g class="cloud c1"><ellipse cx="160" cy="60" rx="50" ry="14"/><ellipse cx="186" cy="48" rx="26" ry="16"/></g>
+    <g class="cloud c3"><ellipse cx="520" cy="90" rx="34" ry="10"/><ellipse cx="536" cy="83" rx="16" ry="9"/></g>
+    <path class="hill far" d="M0 170 Q150 120 320 160 T650 150 T800 145 V260 H0Z"/>
+    <path class="hill mid" d="M0 205 Q200 160 420 195 T800 182 V260 H0Z"/>
+    {% for x, sc, d in [(50,1.1,0),(115, 0.8, 0.6),(610,1.2, 0.3),(690, 0.9,1.1),(750,1.1, 0.4)] %}
+    <g transform="translate({{ x }} {{ 222 - 8 * sc }}) scale({{ sc }})"><g class="pine" style="--d:{{ d }}s"><path d="M0 -92 L-22 -40 H-10 L-30 -2 H30 L10 -40 H22Z"/><rect x="-4" y="-2" width="8" height="14" class="trunk"/></g></g>
+    {% endfor %}
+    <path class="hill near" d="M0 238 Q260 210 560 230 T800 224 V260 H0Z"/>
+    <g class="flowers">{% for x in [70,180,300,420,540,660] %}<circle cx="{{ x }}" cy="{{ 242 + (loop.index % 3) * 5 }}" r="4" style="--d:{{ loop.index * 0.3 }}s"/>{% endfor %}</g>
+    <g class="fireflies">{% for x, y in [(160,200),(330,185),(500,210),(640,195)] %}<circle cx="{{ x }}" cy="{{ y }}" r="2.4" style="--d:{{ loop.index * 0.7 }}s"/>{% endfor %}</g>
+  </svg>
+  <div>
+    {{ brand_sign('auth', sub='Exam Item Bank and Randomized Test Generator', href=url_for('pages.login')) }}
+    <h1>Build fair, randomized exams from one reviewed item bank.</h1>
+    <p>Write and review items by topic and difficulty, set a table of specifications, and print Set A, B and C with their own answer keys. Items used recently are held back automatically.</p>
+  </div>
+  <div class="auth-sheet" aria-hidden="true">
+    TOS: Midterm Examination<br>
+    Unit 3 Data Structures ..... 50%<br>
+    Unit 4 Functions ........... 50%<br>
+    Easy 30 · Average 50 · Difficult 20<br>
+    &#8594; 50 items &#215; Sets A, B, C
+  </div>
+</section>

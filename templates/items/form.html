@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit item' if item else 'New item' }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('pages.items') }}">Item bank</a> / {{ 'Edit item #' ~ item.id if item else 'New item' }}</div>
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit item #' ~ item.id if item else 'Write a new item' }}</h1>
+    <p>{% if current_user.can_review() %}Items you save are approved right away.{% else %}New and edited items go to the program chair's review queue before they can appear in a test.{% endif %}</p>
+  </div>
+</div>
+
+{% if not item %}
+<div class="alert alert-info ai-hint">
+  {% from "_macros.html" import icon %}{{ icon('sparkle') }}
+  <span><b>Don't want to type every question?</b> Upload your lesson and let the AI write them, then just review.</span>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('pages.import_items') }}#lesson-form">Generate from a lesson</a>
+</div>
+{% endif %}
+{% if errors.form %}<div class="alert alert-error" role="alert">{{ errors.form }}</div>{% endif %}
+
+<form method="post" class="card" novalidate id="item-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field">
+      <label for="item_type">Item type</label>
+      <select id="item_type" name="item_type" required>
+        {% for t, label in [('mcq', 'Multiple choice'), ('tf', 'True or false'), ('identification', 'Identification')] %}
+        <option value="{{ t }}" {% if (form.item_type or 'mcq') == t %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="topic_id">Topic</label>
+      <select id="topic_id" name="topic_id" required>
+        <option value="">Choose a topic</option>
+        {% for t in topics %}<option value="{{ t.id }}" {% if form.topic_id|string == t.id|string %}selected{% endif %}>{{ t.parent_name ~ ' / ' if t.parent_name }}{{ t.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field full">
+      <label for="stem">Question</label>
+      <textarea id="stem" name="stem" class="code" required minlength="10" maxlength="600" aria-describedby="stem-hint">{{ form.stem or '' }}</textarea>
+      <div class="hint" id="stem-hint">10 to 600 characters. To add a code sample, leave one blank line after the question and paste the code below it. <span id="stem-count"></span></div>
+    </div>
+    <div class="field full" id="choices-field">
+      <label for="choices">Choices (one per line)</label>
+      <textarea id="choices" name="choices" aria-describedby="choices-hint">{{ form.choices or '' }}</textarea>
+      <div class="hint" id="choices-hint">3 to 6 different choices. The answer below must match one of them.</div>
+    </div>
+    <div class="field">
+      <label for="answer">Correct answer</label>
+      <input id="answer" name="answer" type="text" value="{{ form.answer or '' }}" required aria-describedby="answer-hint">
+      <div class="hint" id="answer-hint">For identification, separate other accepted answers with | (for example: <code>base case|stopping case</code>).</div>
+    </div>
+    <div class="field">
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty" name="difficulty" required>
+        {% for d in difficulties %}<option value="{{ d }}" {% if (form.difficulty or 'average') == d %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="bloom">Bloom level</label>
+      <select id="bloom" name="bloom">
+        {% for b in blooms %}<option value="{{ b }}" {% if (form.bloom or 'remember') == b %}selected{% endif %}>{{ b|capitalize }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="points">Points</label>
+      <input id="points" name="points" type="number" min="1" max="10" value="{{ form.points or 1 }}" required>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn" href="{{ url_for('pages.item_detail', item_id=item.id) if item else url_for('pages.items') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if item else 'Save item' }}</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const type = document.getElementById('item_type');
+  const choices = document.getElementById('choices-field');
+  const answer = document.getElementById('answer');
+  const stem = document.getElementById('stem');
+  const count = document.getElementById('stem-count');
+  function sync() {
+    choices.hidden = type.value !== 'mcq';
+    answer.placeholder = type.value === 'tf' ? 'True or False' : '';
+  }
+  function counter() { count.textContent = '(' + stem.value.trim().length + ' / 600)'; }
+  type.addEventListener('change', sync);
+  stem.addEventListener('input', counter);
+  sync(); counter();
+})();
+</script>
+{% endblock %}

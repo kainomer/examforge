@@ -1,0 +1,25 @@
+item_type,topic,stem,choices,answer,difficulty,bloom,points
+mcq,Lists,Which method adds every element of another list to the end of a list?,extend()|append()|insert()|add(),extend(),average,remember,1
+mcq,Lists,Which index refers to the first element of a list?,0|1|-1|first,0,EASY,remember,1
+mcq,Lists,which index refers to the first element of a LIST?,0|1|-1|first,0,easy,remember,1
+tf,Tuples,A tuple can be used as a dictionary key if all its items are immutable.,,yes please,average,understand,1
+identification,Tuples,,,tuple,easy,remember,1
+mcq,Sets,Which set method adds a single element?,add()|append()|insert(),push(),easy,remember,1
+mcq,Sets,Which operator gives the items that are in both sets?,&| |,&,average,apply,1
+identification,Strings and String Methods,Which method makes every letter of a string lowercase?,,lower|lower(),easy,remember,1
+mcq,Strings and String Methods,Short?,a|b|c,a,easy,remember,1
+tf,Loops,The body of `for i in range(0):` runs zero times.,,True,medium,understand,1
+mcq,Recursion,What error does Python raise when recursion goes too deep?,RecursionError|StackError|DepthError|LoopError,RecursionError,hard,remember,1
+identification,Recursion,What is the term for a function that calls itself?,,recursive function|recursion,easy,remember,-3
+identification,Functions,Which keyword sends a value back from a function?,,return,easy,remember,20
+mcq,Quantum Computing,What is a qubit?,A quantum bit|A cubic bit|A queue bit,A quantum bit,easy,remember,1
+tf,Dictionaries,Dictionary keys must be unique.,,True,easy,remember,1
+tf,Dictionaries,Dictionary keys must be unique.,,True,easy,remember,1
+mcq,Modules and Packages,Which module gives access to environment variables through getenv()?,os|sys|math|env,os,average,remember,1
+identification,Exceptions,Which exception is raised when a dictionary key is missing?,,KeyError,easy,remember,1
+mcq,Exceptions,Which keyword catches an exception?,except|catch|rescue|handle,except,easy,expert,1
+tf,Classes and Objects,"Every method in a class must take self as its first parameter, including static methods.",,False,difficult,analyze,2
+mcq,Classes and Objects,   What   does   the   __init__   method   do?   ,Sets up a new object|Deletes an object|Imports a class|Prints an object,Sets up a new object,easy,understand,1
+identification,REST APIs and Flask,Which HTTP status code means 'Unauthorized' (not signed in)?,,401,average,remember,1
+mcq,REST APIs and Flask,Which status code means Internal Server Error?,500|404|201|302,500,easy,remember,1.5
+mcq,Git and GitHub,Which command creates a new empty Git repository in the current folder?,git init|git start|git new|git create,git init,easy,remember,

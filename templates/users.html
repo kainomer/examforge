@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Users</h1>
+    <p>{{ counts.get('chair', 0) }} program chairs and {{ counts.get('instructor', 0) }} instructors. Only program chairs can create chair accounts.</p>
+  </div>
+</div>
+<div class="grid grid-detail">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Role</th><th class="hide-sm">Department</th><th class="num hide-sm">Items</th><th class="num hide-sm">Tests</th><th class="right">Actions</th></tr></thead>
+    <tbody>{% for u in users %}
+      <tr data-row><td><strong>{{ u.full_name }}</strong><br><span class="small muted">{{ u.username }} &middot; {{ u.email }}</span></td>
+      <td><span class="badge b-{{ u.role }}">{{ 'Program chair' if u.role == 'chair' else 'Instructor' }}</span></td>
+      <td class="hide-sm small">{{ u.department }}</td><td class="num hide-sm">{{ u.item_count }}</td><td class="num hide-sm">{{ u.test_count }}</td>
+      <td class="right">{% if u.id != current_user.id %}<button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/users/{{ u.id }}" data-title="Delete {{ u.full_name }}?" data-message="Their items and tests stay in the bank without an author.">Delete</button>{% else %}<span class="small muted">You</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <aside>
+    <form class="card stack" method="post" novalidate style="position:sticky;top:20px">
+      <h2>Create an account</h2>
+      {% if errors.form %}<div class="alert alert-error" role="alert">{{ errors.form }}</div>{% elif errors %}<div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>{% endif %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field {% if errors.full_name %}invalid{% endif %}"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" value="{{ form.full_name or '' }}">{{ field_error(errors, 'full_name') }}</div>
+      <div class="field {% if errors.username %}invalid{% endif %}"><label for="username">Username</label><input id="username" name="username" type="text" value="{{ form.username or '' }}">{{ field_error(errors, 'username') }}</div>
+      <div class="field {% if errors.email %}invalid{% endif %}"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email or '' }}">{{ field_error(errors, 'email') }}</div>
+      <div class="field"><label for="role">Role</label><select id="role" name="role"><option value="instructor">Instructor</option><option value="chair" {% if form.role == 'chair' %}selected{% endif %}>Program chair</option></select></div>
+      <div class="field"><label for="department">Department</label><select id="department" name="department">{% for d in ['Information Technology', 'Computer Science', 'Information Systems'] %}<option>{{ d }}</option>{% endfor %}</select></div>
+      <div class="field {% if errors.password %}invalid{% endif %}"><label for="password">Temporary password</label><input id="password" name="password" type="password" autocomplete="new-password"><div class="hint">At least 8 characters with letters and numbers.</div>{{ field_error(errors, 'password') }}</div>
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

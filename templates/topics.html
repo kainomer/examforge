@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Topics{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Topics</h1>
+    <p>Units hold lessons. A table of specifications can point at a whole unit; the generator then collects every lesson under it (recursive topic tree).</p>
+  </div>
+</div>
+<div class="grid grid-detail">
+  <div class="stack">
+    {% for unit in tree %}
+    <section class="card">
+      <div class="card-head">
+        <h2>{{ unit.name }}</h2>
+        <span class="small muted">{{ unit.subtree_approved }} approved of {{ unit.subtree_items }} items</span>
+      </div>
+      {% if unit.children %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Lesson</th><th class="num">Approved</th><th class="num">All items</th><th class="right">Browse</th></tr></thead>
+        <tbody>{% for c in unit.children %}
+          <tr><td>{{ c.name }}</td><td class="num">{{ c.approved_count }}</td><td class="num">{{ c.item_count }}</td>
+          <td class="right"><a class="btn btn-sm btn-ghost" href="{{ url_for('pages.items') }}?topic_id={{ c.id }}">Items</a></td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% else %}
+      <p class="muted small">{{ unit.description }} &middot; <a href="{{ url_for('pages.items') }}?topic_id={{ unit.id }}">Browse items</a></p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  {% if current_user.can_review() %}
+  <aside>
+    <form class="card stack" method="post" novalidate style="position:sticky;top:20px">
+      <h2>Add a topic</h2>
+      {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" required minlength="3"></div>
+      <div class="field"><label for="parent_id">Unit</label>
+        <select id="parent_id" name="parent_id"><option value="">None (this is a new unit)</option>
+          {% for u in units %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" type="text" list="topic-subjects" placeholder="e.g. ELEC4 Python Programming or General Biology" autocomplete="off"><datalist id="topic-subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist></div>
+      <div class="field"><label for="description">Description</label><input id="description" name="description" type="text"></div>
+      <button class="btn btn-primary" type="submit">Add topic</button>
+    </form>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

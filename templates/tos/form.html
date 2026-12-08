@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ 'Edit TOS' if tos else 'New TOS' }}{% endblock %}
+{% block content %}
+{% set f = form or {} %}
+{% set rows = f.topic_weights if f.topic_weights else [{'topic_id': '', 'weight': ''}] %}
+{% set split = f.difficulty_split if f.difficulty_split else {'easy': 30, 'average': 50, 'difficult': 20} %}
+<div class="breadcrumb"><a href="{{ url_for('pages.tos_list') }}">Tables of specifications</a> / {{ 'Edit' if tos else 'New' }}</div>
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit ' ~ tos.title if tos else 'New table of specifications' }}</h1>
+    <p>Topic weights and the difficulty split must each add up to 100%. Item counts are rounded with the largest remainder method so they always total exactly.</p>
+  </div>
+</div>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" novalidate id="tos-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="grid grid-detail">
+    <div class="stack">
+      <div class="card">
+        <div class="form-grid">
+          <div class="field full"><label for="title">Title</label><input id="title" name="title" type="text" required minlength="3" value="{{ f.title or '' }}" placeholder="Midterm Examination: Units 3 and 4"></div>
+          <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" type="text" value="{{ f.subject or 'ELEC4 Python Programming' }}"></div>
+          <div class="field"><label for="total_items">Total items</label><input id="total_items" name="total_items" type="number" min="5" max="150" required value="{{ f.total_items or 40 }}"><div class="hint">5 to 150 items.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Topics and weights</h2><span id="weight-sum" class="small" aria-live="polite"></span></div>
+        <p class="small muted">Choose a unit to include all of its lessons, or choose single lessons.</p>
+        <div id="rows">
+          {% for r in rows %}
+          <div class="tos-row" data-row>
+            <select name="topic_id" aria-label="Topic">
+              <option value="">Choose a topic</option>
+              {% for t in topics %}<option value="{{ t.id }}" {% if r.topic_id|string == t.id|string %}selected{% endif %}>{{ ' ' if t.parent_id }}{{ t.name }}</option>{% endfor %}
+            </select>
+            <input name="weight" type="number" min="1" max="100" value="{{ r.weight }}" aria-label="Weight in percent" placeholder="%">
+            <button type="button" class="icon-btn" data-remove aria-label="Remove topic">{{ icon('trash') }}</button>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn btn-sm" id="add-row">{{ icon('plus') }} Add topic</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Difficulty split</h2><span id="split-sum" class="small" aria-live="polite"></span></div>
+        <div class="grid grid-3">
+          {% for d in difficulties %}
+          <div class="field"><label for="split_{{ d }}">{{ d|capitalize }} (%)</label><input id="split_{{ d }}" name="split_{{ d }}" type="number" min="0" max="100" value="{{ split[d] }}"></div>
+          {% endfor %}
+        </div>
+        {% if current_user.can_manage_templates() %}
+        <label class="check" style="margin-top:12px"><input type="checkbox" name="is_template" value="1" {% if f.is_template %}checked{% endif %}> Share as a department template (visible to every instructor)</label>
+        {% endif %}
+      </div>
+    </div>
+    <aside>
+      <div class="card" style="position:sticky;top:20px">
+        <h2>Preview</h2>
+        <p class="small muted">Items per difficulty after rounding.</p>
+        <div id="preview" class="small"></div>
+        <div class="form-actions">
+          <a class="btn" href="{{ url_for('pages.tos_detail', tos_id=tos.id) if tos else url_for('pages.tos_list') }}">Cancel</a>
+          <button class="btn btn-primary" type="submit">Save TOS</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('tos-form');
+  const rows = document.getElementById('rows');
+  const levels = ['easy', 'average', 'difficult'];
+
+  document.getElementById('add-row').addEventListener('click', function () {
+    const first = rows.querySelector('[data-row]');
+    const copy = first.cloneNode(true);
+    copy.querySelector('select').value = '';
+    copy.querySelector('input').value = '';
+    rows.appendChild(copy);
+    copy.querySelector('select').focus();
+    update();
+  });
+  rows.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    if (rows.querySelectorAll('[data-row]').length > 1) btn.closest('[data-row]').remove();
+    update();
+  });
+
+  function largestRemainder(total, split) {
+    const shares = {}, rems = {};
+    let left = total;
+    levels.forEach(function (l) { shares[l] = Math.floor(total * split[l] / 100); rems[l] = (total * split[l]) % 100; left -= shares[l]; });
+    levels.slice().sort(function (a, b) { return rems[b] - rems[a]; }).forEach(function (l) {
+      if (left > 0 && rems[l] > 0) { shares[l]++; left--; }
+    });
+    return shares;
+  }
+
+  function update() {
+    const weights = Array.from(rows.querySelectorAll('input[name="weight"]')).map(function (i) { return parseInt(i.value, 10) || 0; });
+    const wsum = weights.reduce(function (a, b) { return a + b; }, 0);
+    const split = {};
+    levels.forEach(function (l) { split[l] = parseInt(form.elements['split_' + l].value, 10) || 0; });
+    const ssum = split.easy + split.average + split.difficult;
+    const ws = document.getElementById('weight-sum');
+    ws.textContent = 'Total ' + wsum + '%' + (wsum === 100 ? ' ✓' : ' (must be 100%)');
+    ws.className = 'small ' + (wsum === 100 ? 'sum-ok' : 'sum-bad');
+    const ss = document.getElementById('split-sum');
+    ss.textContent = 'Total ' + ssum + '%' + (ssum === 100 ? ' ✓' : ' (must be 100%)');
+    ss.className = 'small ' + (ssum === 100 ? 'sum-ok' : 'sum-bad');
+    const total = parseInt(form.elements.total_items.value, 10) || 0;
+    const preview = document.getElementById('preview');
+    if (wsum !== 100 || ssum !== 100 || total < 5) {
+      preview.innerHTML = '<p class="muted">Fix the totals to see the item counts.</p>';
+      return;
+    }
+    const c = largestRemainder(total, split);
+    preview.innerHTML = '<dl class="meta-list"><dt>Easy</dt><dd>' + c.easy + ' items</dd><dt>Average</dt><dd>' + c.average +
+      ' items</dd><dt>Difficult</dt><dd>' + c.difficult + ' items</dd><dt><strong>Total</strong></dt><dd><strong>' + total + ' items</strong></dd></dl>' +
+      '<div class="split-bar" aria-hidden="true"><span style="width:' + split.easy + '%"></span><span style="width:' + split.average + '%"></span><span style="width:' + split.difficult + '%"></span></div>';
+  }
+  form.addEventListener('input', update);
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+"""Printable exports: test paper and answer key as PDF, usage history as CSV."""
+import csv
+import io
+
+from fpdf import FPDF
+
+from models.item import LETTERS
+
+REPLACEMENTS = {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-",
+                "\u2014": "-", "\u2026": "...", "\u00a0": " ", "\u2022": "*"}
+
+
+def pdf_safe(text) -> str:
+    """Core PDF fonts only support Latin-1, so swap or drop other characters."""
+    text = str(text)
+    for bad, good in REPLACEMENTS.items():
+        text = text.replace(bad, good)
+    return text.encode("latin-1", "replace").decode("latin-1")
+
+
+class TestPaperPDF(FPDF):
+    def __init__(self, header_text: str, footer_text: str):
+        super().__init__(format="A4")
+        self.header_text = pdf_safe(header_text)
+        self.footer_text = pdf_safe(footer_text)
+        self.set_auto_page_break(auto=True, margin=18)
+        self.set_margins(18, 16, 18)
+
+    def header(self):
+        self.set_font("Helvetica", "B", 9)
+        self.set_text_color(110, 110, 110)
+        self.cell(0, 6, self.header_text, align="R")
+        self.ln(8)
+        self.set_text_color(0, 0, 0)
+
+    def footer(self):
+        self.set_y(-14)
+        self.set_font("Helvetica", "", 8)
+        self.set_text_color(110, 110, 110)
+        self.cell(0, 6, f"{self.footer_text}   Page {self.page_no()} of {{nb}}", align="C")
+
+
+def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
+    title = pdf_safe(test["title"])
+    label = test_set["label"]
+    pdf = TestPaperPDF(f"ExamForge  |  {title}  |  Set {label}",
+                       f"Set {label}" + ("  ANSWER KEY" if with_key else ""))
+    pdf.alias_nb_pages()
+    pdf.add_page()
+    width = pdf.w - pdf.l_margin - pdf.r_margin
+
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.multi_cell(width, 8, title + (" - Answer Key" if with_key else ""), align="C")
+    pdf.set_font("Helvetica", "", 10)
+    total = sum(e["points"] for e in test_set["items"])
+    pdf.cell(0, 6, f"Set {label}   |   {len(test_set['items'])} items   |   {total} points",
+             align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
+    if with_key:
+        pdf.set_font("Helvetica", "B", 10)
+        col = width / 4
+        for header in ("No.", "Answer", "Points", "Item ID"):
+            pdf.cell(col, 7, header, border=1, align="C")
+        pdf.ln()
+        pdf.set_font("Helvetica", "", 10)
+        for row in test_set["answer_key"]:
+            pdf.cell(col, 6, str(row["no"]), border=1, align="C")
+            pdf.cell(col, 6, pdf_safe(row["answer"])[:40], border=1, align="C")
+            pdf.cell(col, 6, str(row["points"]), border=1, align="C")
+            pdf.cell(col, 6, f"#{row['item_id']}", border=1, align="C")
+            pdf.ln()
+        return bytes(pdf.output())
+
+    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(width * 0.62, 7, "Name: ______________________________________")
+    pdf.cell(width * 0.38, 7, "Score: ______ / " + str(total), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(width * 0.62, 7, "Section: ___________________")
+    pdf.cell(width * 0.38, 7, "Date: ______________", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+
+    instructions = {
+        "tf": "Write TRUE if the statement is correct and FALSE if it is not.",
+        "mcq": "Write the letter of the best answer on the blank before each number.",
+        "identification": "Write the word or phrase that answers each question.",
+    }
+    for part in test_set["parts"]:
+        pdf.ln(2)
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.cell(0, 7, pdf_safe(f"Test {part['roman']}. {part['title']}"),
+                 new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font("Helvetica", "I", 9)
+        pdf.multi_cell(width, 5, instructions.get(part["item_type"], ""))
+        pdf.ln(1)
+        for entry in part["items"]:
+            pdf.set_font("Helvetica", "", 10)
+            prefix = f"_____ {entry['no']}. "
+            pdf.multi_cell(width, 5.4, pdf_safe(prefix + entry["stem"]))
+            if entry["item_type"] == "mcq":
+                for index, choice in enumerate(entry["choices"]):
+                    pdf.set_x(pdf.l_margin + 12)
+                    pdf.multi_cell(width - 12, 5.2, pdf_safe(f"{LETTERS[index]}. {choice}"))
+            pdf.ln(1.5)
+    return bytes(pdf.output())
+
+
+def usage_csv(rows: list) -> str:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["used_at", "item_id", "topic", "difficulty", "test_id", "test_title",
+                     "sets", "used_by", "question"])
+    for r in rows:
+        writer.writerow([r["used_at"], r["item_id"], r["topic_name"], r["difficulty"],
+                         r["test_id"], r["test_title"], r["set_label"], r["used_by_name"],
+                         r["stem"]])
+    return buffer.getvalue()

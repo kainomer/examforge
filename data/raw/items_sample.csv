@@ -1,0 +1,31 @@
+item_type,topic,stem,choices,answer,difficulty,bloom,points
+mcq,Computer Science Trivia,What does CPU stand for?,Central Processing Unit|Central Program Utility|Computer Personal Unit|Core Processing Utility,Central Processing Unit,easy,remember,1
+tf,Computer Science Trivia,One byte is made up of 8 bits.,,True,easy,remember,1
+identification,Computer Science Trivia,What number system uses only the digits 0 and 1?,,binary|base 2,easy,remember,1
+mcq,Computer Science Trivia,Which company created the Python language?,None; Guido van Rossum created it as a personal project|Microsoft|Google|Oracle,None; Guido van Rossum created it as a personal project,average,remember,1
+mcq,Computer Science Trivia,What does HTTP stand for?,HyperText Transfer Protocol|High Transfer Text Program|Hyper Terminal Transport Protocol|Home Tool Transfer Protocol,HyperText Transfer Protocol,easy,remember,1
+tf,Computer Science Trivia,RAM keeps its contents when the computer is turned off.,,False,easy,understand,1
+identification,Computer Science Trivia,What is the decimal value of the binary number 1010?,,10,average,apply,1
+mcq,Computer Science Trivia,"Which data structure works on a last in, first out basis?",Stack|Queue|Tree|Graph,Stack,average,understand,1
+mcq,Computer Science Trivia,What is the time complexity of binary search on a sorted list?,O(log n)|O(n)|O(n log n)|O(1),O(log n),difficult,analyze,2
+tf,Computer Science Trivia,A queue removes items in the same order they were added.,,True,average,understand,1
+mcq,Variables and Data Types,Which value is a float literal?,4.0|4|'4'|four,4.0,easy,remember,1
+identification,Variables and Data Types,What keyword represents the absence of a value in Python?,,None,easy,remember,1
+mcq,Loops,"How many times does `for i in range(2, 11, 3):` run its body?",3|4|9|3.0,3,average,apply,1
+tf,Loops,A while loop checks its condition before each pass.,,True,easy,understand,1
+mcq,Lists,Which method removes and returns the last element of a list?,pop()|remove()|delete()|discard(),pop(),easy,remember,1
+identification,Lists,Which built-in function returns a new sorted list from any iterable?,,sorted|sorted(),average,remember,1
+mcq,Dictionaries,"Which method returns key-value pairs you can loop over with `for k, v in ...`?",items()|keys()|values()|pairs(),items(),average,apply,1
+tf,Sets,Sets keep the order in which you inserted the items.,,False,average,understand,1
+mcq,Functions,What is the term for a small anonymous function written with the lambda keyword?,Lambda function|Generator|Decorator|Module,Lambda function,average,remember,1
+identification,Functions,Which parameter syntax lets a function accept any number of positional arguments?,,*args,difficult,understand,2
+mcq,Exceptions,Which exception is raised by int('12a')?,ValueError|TypeError|SyntaxError|KeyError,ValueError,easy,apply,1
+tf,File Input and Output,The with statement closes the file even when an exception happens inside the block.,,True,average,understand,1
+mcq,Classes and Objects,"What does `isinstance(5, int)` return?",True|False|int|5,True,easy,apply,1
+identification,Inheritance,"In `class Car(Vehicle):`, what do you call Car?",,child class|subclass|derived class,easy,remember,1
+mcq,Polymorphism,Which built-in lets any object define its own string form for print()?,__str__|__len__|__init__|__eq__,__str__,average,understand,1
+tf,Access Modifiers,Python stops all outside access to an attribute named with one underscore.,,False,average,understand,1
+mcq,Git and GitHub,Which command shows the files you changed but have not committed?,git status|git log|git show|git init,git status,easy,remember,1
+identification,Unit Testing,Which unittest method runs once before each test to prepare shared data?,,setUp|setUp(),easy,remember,1
+mcq,REST APIs and Flask,Which HTTP method should only read data and never change it?,GET|POST|PUT|DELETE,GET,easy,understand,1
+tf,REST APIs and Flask,Status code 204 means the request succeeded and there is no body to return.,,True,difficult,remember,2

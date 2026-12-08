@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Create account{% endblock %}
+{% block public %}
+<div class="auth">
+  {% include "auth/_side.html" %}
+  <main id="main" class="auth-main">
+    <div class="auth-card">
+      <h2 style="font-size:1.6rem">Create an instructor account</h2>
+      <p class="muted">Program chair accounts are created by an existing chair.</p>
+      {% if errors.form %}<div class="alert alert-error" role="alert">{{ errors.form }}</div>{% endif %}
+      {% if errors and not errors.form %}<div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>{% endif %}
+      <form method="post" novalidate class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field {% if errors.full_name %}invalid{% endif %}">
+          <label for="full_name">Full name</label>
+          <input id="full_name" name="full_name" type="text" autocomplete="name" value="{{ form.full_name or '' }}" required {% if errors.full_name %}aria-invalid="true" aria-describedby="full_name-error"{% endif %}>
+          {{ field_error(errors, 'full_name') }}
+        </div>
+        <div class="field {% if errors.username %}invalid{% endif %}">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" value="{{ form.username or '' }}" required {% if errors.username %}aria-invalid="true" aria-describedby="username-error"{% endif %}>
+          <div class="hint">4 to 30 characters: letters, numbers, dot or underscore.</div>
+          {{ field_error(errors, 'username') }}
+        </div>
+        <div class="field {% if errors.email %}invalid{% endif %}">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" value="{{ form.email or '' }}" required {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+          {{ field_error(errors, 'email') }}
+        </div>
+        <div class="field">
+          <label for="department">Department</label>
+          <select id="department" name="department">
+            {% for d in ['Information Technology', 'Computer Science', 'Information Systems'] %}<option {% if form.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field {% if errors.password %}invalid{% endif %}">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+          <div class="hint">At least 8 characters with letters and numbers.</div>
+          {{ field_error(errors, 'password') }}
+        </div>
+        <div class="field {% if errors.confirm %}invalid{% endif %}">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" required {% if errors.confirm %}aria-invalid="true" aria-describedby="confirm-error"{% endif %}>
+          {{ field_error(errors, 'confirm') }}
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+      <p class="small" style="margin-top:14px">Already have an account? <a href="{{ url_for('pages.login') }}">Sign in</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}

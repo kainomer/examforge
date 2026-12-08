@@ -1,0 +1,137 @@
+{% from "_macros.html" import icon, logo, brand_sign %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}ExamForge{% endblock %} · ExamForge</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script>try{var t=localStorage.getItem('ef-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ambient" aria-hidden="true">{% for i in range(9) %}<span class="leaf-fall l{{ i }}"></span>{% endfor %}</div>
+{% if current_user %}
+{% set ep = request.endpoint or '' %}
+{# One plain-language "how this page works" note per page. Shown at the top of
+   the page until the user closes it (remembered per page in the browser). #}
+{% set guides = {
+  'pages.items': ['Your question bank', 'Search or filter to find a question, then click it to view, edit or delete. Add one with <b>New item</b>, or many at once with <b>Import items</b>.'],
+  'pages.item_new': ['Writing a question', 'Type the question, choose its lesson, difficulty and type, then add the choices and mark the right answer. Items from instructors wait for the program chair to approve them.'],
+  'pages.item_edit': ['Editing a question', 'Change what you need and press <b>Save</b>. Editing an approved item sends it back for review if you are an instructor.'],
+  'pages.item_detail': ['One question up close', 'Here you see the answer, how often it was used and its review status. Use the buttons on the right to edit or delete it.'],
+  'pages.review': ['Review queue', 'Read each waiting item, then <b>Approve</b> it, or <b>Reject</b> it with a short reason the author will see. Yellow notes are warnings found during import.'],
+  'pages.topics': ['Units and lessons', 'Every question belongs to a lesson. The test blueprint (TOS) uses these to decide how many questions come from each part of the course.'],
+  'pages.import_items': ['Let the AI write questions for you', 'Upload a lesson file (PDF, Word, PowerPoint, text or picture), choose how many questions, the difficulty and the types, then press <b>Generate questions</b>. The new questions wait in the review queue. You can also import a CSV file below.'],
+  'pages.tos_list': ['Test blueprints (TOS)', 'A Table of Specifications says which topics go into a test, how many percent each, and the easy / average / difficult split. Make one first, then generate a test from it.'],
+  'pages.tos_new': ['Making a blueprint', 'Add topics and give each a percent. The bar turns green when everything adds up to 100%. The preview shows the exact number of questions per topic.'],
+  'pages.tos_edit': ['Editing a blueprint', 'Adjust topics and percents until both totals reach 100%, then save.'],
+  'pages.tos_detail': ['Is there enough to build this test?', 'Green cells have enough fresh questions. Yellow or red cells need more approved items before you generate.'],
+  'pages.generate': ['Generate a test', 'Pick a blueprint, choose how many sets (A, B, C...) and press <b>Generate</b>. The box on the side tells you right away if there are enough questions.'],
+  'pages.tests': ['Your generated tests', 'Open a test to see every set, its answer key, the print view and PDF downloads.'],
+  'pages.test_detail': ['Your test is ready', 'Switch sets with the tabs. Use <b>Print</b> for paper or <b>PDF</b> to download. The answer key is under each set.'],
+  'pages.usage': ['Usage history', 'See when each question was last used and which ones appear the most. Download the list as CSV if you need it.'],
+  'pages.reports': ['Coverage report', 'Cells marked thin need more questions. Ask instructors to write items for those topics and difficulties.'],
+  'pages.users': ['User accounts', 'Add, change or remove instructor and program chair accounts.'],
+  'pages.pipeline_page': ['How imports are processed', 'Each import passes through these stages. The last run shows how many rows went in, how many were stored and why some were rejected.'],
+} %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    {{ brand_sign('side', href=url_for('pages.dashboard')) }}
+    <nav class="nav">
+      <div class="nav-group">
+        <a href="{{ url_for('pages.dashboard') }}" {% if ep == 'pages.dashboard' %}aria-current="page"{% endif %}>{{ icon('home') }} Home</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label"><span class="step-dot">1</span> Questions</div>
+        <a href="{{ url_for('pages.items') }}" {% if ep in ('pages.items', 'pages.item_detail', 'pages.item_edit', 'pages.item_new') %}aria-current="page"{% endif %}>{{ icon('bank') }} Item bank</a>
+        <a href="{{ url_for('pages.import_items') }}" {% if ep == 'pages.import_items' %}aria-current="page"{% endif %}>{{ icon('sparkle') }} Import / AI generate</a>
+        {% if current_user.can_review() %}
+        <a href="{{ url_for('pages.review') }}" {% if ep == 'pages.review' %}aria-current="page"{% endif %}>{{ icon('review') }} Review queue{% if pending_reviews %}<span class="count">{{ pending_reviews }}</span>{% endif %}</a>
+        {% endif %}
+        <a href="{{ url_for('pages.topics') }}" {% if ep == 'pages.topics' %}aria-current="page"{% endif %}>{{ icon('topics') }} Topics</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label"><span class="step-dot">2</span> Tests</div>
+        <a href="{{ url_for('pages.tos_list') }}" {% if ep.startswith('pages.tos') %}aria-current="page"{% endif %}>{{ icon('tos') }} Test blueprints (TOS)</a>
+        <a href="{{ url_for('pages.generate') }}" {% if ep == 'pages.generate' %}aria-current="page"{% endif %}>{{ icon('generate') }} Generate test</a>
+        <a href="{{ url_for('pages.tests') }}" {% if ep in ('pages.tests', 'pages.test_detail') %}aria-current="page"{% endif %}>{{ icon('tests') }} Generated tests</a>
+        <a href="{{ url_for('pages.usage') }}" {% if ep == 'pages.usage' %}aria-current="page"{% endif %}>{{ icon('usage') }} Usage history</a>
+      </div>
+      {% if current_user.can_manage_users() %}
+      <div class="nav-group">
+        <div class="nav-label"><span class="step-dot star">&#9733;</span> Program chair</div>
+        <a href="{{ url_for('pages.reports') }}" {% if ep == 'pages.reports' %}aria-current="page"{% endif %}>{{ icon('reports') }} Coverage report</a>
+        <a href="{{ url_for('pages.users') }}" {% if ep == 'pages.users' %}aria-current="page"{% endif %}>{{ icon('users') }} Users</a>
+      </div>
+      {% endif %}
+      <details class="nav-group nav-more" {% if ep in ('pages.pipeline_page', 'pages.compare') %}open{% endif %}>
+        <summary class="nav-label">{{ icon('more') }} More (system pages)</summary>
+        <a href="{{ url_for('pages.pipeline_page') }}" {% if ep == 'pages.pipeline_page' %}aria-current="page"{% endif %}>{{ icon('pipeline') }} Pipeline</a>
+        <a href="{{ url_for('pages.architecture') }}">{{ icon('arch') }} Architecture</a>
+        <a href="{{ url_for('pages.compare') }}" {% if ep == 'pages.compare' %}aria-current="page"{% endif %}>{{ icon('compare') }} AI slop vs engineered</a>
+      </details>
+    </nav>
+    <div class="tip-box" data-tips>
+      <div class="tip-title">{{ icon('leaf') }} Tip of the day</div>
+      <p data-tip-text>Approved questions are the only ones used in tests, so check the review queue often.</p>
+      <button type="button" class="tip-next" data-tip-next>Next tip &rarr;</button>
+    </div>
+    <div class="sidebar-foot">
+      <div class="me">
+        <span class="avatar" aria-hidden="true">{{ current_user.initials }}</span>
+        <div><div class="me-name">{{ current_user.full_name }}</div><div class="me-role">{{ current_user.role_label }}</div></div>
+      </div>
+      <div class="nav">
+        <a href="#" data-theme-toggle role="button">{{ icon('moon') }} <span data-theme-label>Night mode</span></a>
+        <form method="post" action="{{ url_for('pages.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-block nav-signout">{{ icon('logout') }} Sign out</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" data-nav-toggle aria-label="Open menu">{{ icon('menu') }}</button>
+      <a class="brand" href="{{ url_for('pages.dashboard') }}">{{ logo('top') }}<span class="brand-name">ExamForge</span></a>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle night mode">{{ icon('moon') }}</button>
+    </header>
+    <main id="main" class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else 'info') }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% if ep in guides %}
+      <details class="guide" data-guide="{{ ep }}" open>
+        <summary>{{ icon('help') }} <span>{{ guides[ep][0] }}</span> <span class="guide-toggle">How does this page work?</span></summary>
+        <p>{{ guides[ep][1]|safe }}</p>
+      </details>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <div class="dialog-body">
+    <h2 id="confirm-title" data-title>Delete this record?</h2>
+    <p class="muted" data-message>This cannot be undone.</p>
+  </div>
+  <form method="dialog" class="dialog-actions">
+    <button class="btn" value="cancel">Cancel</button>
+    <button class="btn btn-danger" type="button" data-ok>Delete</button>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ tos.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('pages.tos_list') }}">Tables of specifications</a> / {{ tos.title }}</div>
+<div class="page-head">
+  <div>
+    <h1>{{ tos.title }} {% if tos.is_template %}<span class="badge b-template">Template</span>{% endif %}</h1>
+    <p>{{ tos.total_items }} items &middot; {{ tos.subject }}{% if owner %} &middot; by {{ owner.full_name }}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('pages.tos_new', copy=tos.id) }}">{{ icon('copy') }} Copy</a>
+    {% if current_user.can_manage_templates() or tos.owner_id == current_user.id %}
+    <a class="btn" href="{{ url_for('pages.tos_edit', tos_id=tos.id) }}">{{ icon('edit') }} Edit</a>
+    <button class="btn btn-danger" data-delete="/api/tos/{{ tos.id }}" data-redirect="{{ url_for('pages.tos_list') }}" data-title="Delete this TOS?" data-message="Tests already generated from it are kept.">{{ icon('trash') }} Delete</button>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('pages.generate', tos_id=tos.id) }}">{{ icon('generate') }} Generate test</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Specification matrix</h2><span class="small muted">Needed / fresh approved items (not used in the last {{ exclude }} days)</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Topic</th><th class="num">Weight</th>{% for d in difficulties %}<th class="num">{{ d|capitalize }}</th>{% endfor %}<th class="num">Items</th></tr></thead>
+    <tbody>
+    {% for row in tos.topic_weights %}
+      <tr><td>{{ names.get(row.topic_id, '?') }}</td><td class="num">{{ row.weight }}%</td>
+      {% for d in difficulties %}
+        {% set c = matrix.get(row.topic_id, {}).get(d) %}
+        <td class="num">{% if c %}<span class="{{ 'cell-ok' if c.ok else ('cell-warn' if c.ok_with_reuse else 'cell-bad') }}">{{ c.count }}</span> <span class="small muted">/ {{ c.fresh }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+      {% endfor %}
+      <td class="num"><strong>{{ topic_totals.get(row.topic_id, 0) }}</strong></td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th>Total</th><th class="num">100%</th>{% for d in difficulties %}<th class="num">{{ diff_totals[d] }} ({{ tos.difficulty_split[d] }}%)</th>{% endfor %}<th class="num">{{ tos.total_items }}</th></tr></tfoot>
+  </table></div>
+  <p class="small" style="margin-top:10px"><span class="cell-ok">Green</span>: enough fresh items. <span class="cell-warn">Amber</span>: enough only if recently used items are allowed. <span class="cell-bad">Red</span>: not enough approved items; add or approve more.</p>
+</div>
+{% endblock %}
