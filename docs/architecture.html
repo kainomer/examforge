@@ -131,8 +131,8 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
   <div class="layer" style="--c: var(--l-host)">
     <div class="layer-head"><h3>2. Hosting and delivery</h3><span>Free tier</span></div>
     <div class="nodes">
-      <div class="node"><div class="node-top"><strong>Railway service</strong><span class="st live">Live</span></div><p>Builds with <code>pip install -r requirements.txt</code>, runs <code>gunicorn app:app</code>. SQLite on a persistent volume. Sleeps after 5 to 10 minutes idle.</p></div>
-      <div class="node"><div class="node-top"><strong>GitHub repository</strong><span class="st live">Live</span></div><p>Source, README, pull requests. Railway redeploys on every merge to <code>main</code>.</p></div>
+      <div class="node"><div class="node-top"><strong>Render web service</strong><span class="st live">Live</span></div><p>Builds with <code>pip install -r requirements.txt</code>, runs <code>gunicorn app:app</code>. Sleeps after 15 minutes idle.</p></div>
+      <div class="node"><div class="node-top"><strong>GitHub repository</strong><span class="st live">Live</span></div><p>Source, README, pull requests. Render redeploys on every merge to <code>main</code>.</p></div>
       <div class="node"><div class="node-top"><strong>CDNs</strong><span class="st live">Live</span></div><p>Google Fonts, Chart.js and Mermaid from jsDelivr.</p></div>
     </div>
   </div>
@@ -193,7 +193,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
     <div class="node"><div class="node-top"><strong>Local development</strong><span class="st live">Live</span></div><p><code>.venv</code>, <code>pip install -r requirements.txt</code>, <code>python -m scripts.seed</code>, <code>flask --app app run --debug</code></p></div>
     <div class="node"><div class="node-top"><strong>Unit tests</strong><span class="st live">Live</span></div><p><code>python -m unittest discover -s tests -v</code> must pass before pushing.</p></div>
     <div class="node"><div class="node-top"><strong>GitHub</strong><span class="st live">Live</span></div><p>Feature branch &rarr; pull request &rarr; review by a teammate &rarr; merge to <code>main</code>.</p></div>
-    <div class="node"><div class="node-top"><strong>Railway build</strong><span class="st live">Live</span></div><p><code>railway.json</code>: build from <code>requirements.txt</code>, start <code>gunicorn app:app</code>, health check <code>/api/health</code>, variables set in Railway.</p></div>
+    <div class="node"><div class="node-top"><strong>Render build</strong><span class="st live">Live</span></div><p><code>render.yaml</code>: build <code>pip install -r requirements.txt</code>, start <code>gunicorn app:app</code>, health check <code>/api/health</code>, env vars from .env.example.</p></div>
     <div class="node"><div class="node-top"><strong>Live URL</strong><span class="st live">Live</span></div><p>On first start the empty database is seeded automatically. Open it a few minutes before presenting.</p></div>
   </div>
 </section>
@@ -280,7 +280,7 @@ flowchart LR
       <ul>
         <li>Email notices to authors after review (Planned).</li>
         <li>Item analysis from student scores: difficulty index and discrimination index after a test is checked (Planned).</li>
-        <li>PostgreSQL for many concurrent users; SQLite on one Railway volume is enough for a department (Planned).</li>
+        <li>Persistent database; the free Render disk resets, so SQLite is re-seeded on start. Railway with a volume (<code>railway.json</code>) or PostgreSQL would keep data (Planned).</li>
         <li>Gemini lesson generation and drafting are coded and tested with mocks but stay Inactive until a key is added.</li>
       </ul>
     </div>

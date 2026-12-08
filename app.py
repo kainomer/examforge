@@ -2,7 +2,7 @@
 
 Run locally:
     flask --app app run --debug        (or: python app.py)
-Production (Railway, see railway.json; Render also works with render.yaml):
+Production (Render, see render.yaml; Railway also works with railway.json):
     gunicorn app:app   (gunicorn listens on the host's $PORT by itself)
 
 Routes live in routes/pages.py (HTML pages) and routes/api.py (REST API under /api).
