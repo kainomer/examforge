@@ -576,7 +576,7 @@ dialog { border-radius: var(--radius); }
 }
 [data-theme="dark"] .auth-side { background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 70%); color: var(--ink); }
 .auth-side .hero-scene { top: auto; height: 46%; }
-.auth-side > * { position: relative; }
+.auth-side > :not(.hero-scene) { position: relative; }  /* the scene stays absolute, behind the text */
 .auth-side .brand-sign { align-self: flex-start; margin: 22px 0 26px; }
 .auth-side .brand-sign .ef-logo { width: 72px; height: 72px; }
 .auth-side .brand-sign .sign-name { font-size: 1.9rem; }

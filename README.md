@@ -322,7 +322,11 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-159 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)):
+159 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
+
+![Test results: Ran 159 tests, OK](docs/screenshots/test-results.png)
+
+What each test file covers:
 
 | File | What it covers |
 |------|----------------|
