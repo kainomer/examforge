@@ -238,7 +238,7 @@ How failures are handled (`services/trivia.py`): every call runs on the server w
 ## 10. Installation and run
 
 ```bash
-git clone https://github.com/YOUR-ORG/examforge.git
+git clone https://github.com/kainomer/examforge.git
 cd examforge
 python -m venv .venv
 # Windows:      .venv\Scripts\activate
@@ -249,10 +249,10 @@ copy .env.example .env                     # macOS/Linux: cp .env.example .env
 python -m scripts.seed                     # load the sample data (asks before deleting; add --yes to skip)
 python -m unittest discover -s tests -v    # all 159 tests must pass
 python -m pipeline.run                     # run the processing pipeline once
-flask --app app run --debug                # or: python app.py
+flask --app app run --debug --port 8000    # or: python app.py
 ```
 
-Open http://127.0.0.1:5000 and sign in with `chair` / `ExamForge2026`.
+Open http://127.0.0.1:8000 and sign in with `chair` / `ExamForge2026`. (Port 8000 is used because Windows often reserves port 5000; any free port works.)
 
 `python -m http.server` (from a folder with `index.html`) only serves static files. ExamForge needs Flask because every page runs Python logic, reads the database and serves the REST API. You can still open `docs/architecture.html` on its own with `cd docs && python -m http.server` and http://localhost:8000/architecture.html.
 
@@ -322,7 +322,11 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-159 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)):
+159 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
+
+![Test results: Ran 159 tests, OK](docs/screenshots/test-results.png)
+
+What each test file covers:
 
 | File | What it covers |
 |------|----------------|
@@ -409,8 +413,7 @@ The comparison also caught a bug in our own first version: rounding each TOS cel
 | Claude (Anthropic) | Helped draft the code structure, sample item bank, tests and documentation. Also helped with the redesign (forest theme, animated logo, dashboard guide, page help notes, AA contrast check) and the lesson-to-questions feature (`services/lesson_reader.py`, `GeminiDrafter.generate_from_lesson`, its tests). Every part was reviewed, run and tested by the group; members can explain each file (see `docs/DEFENSE.md`). |
 | Google Gemini (inside the system) | Writes draft exam items from uploaded lessons when `GEMINI_API_KEY` is set. Drafts are never used directly: the program chair reviews each one. |
 | One-prompt AI output | Produced the unreviewed `ai-slop/` versions on purpose for section 15. |
-
-Replace or extend this table with the tools your group actually used (for example Google Antigravity CLI, Impeccable or UI UX Pro Max), and what you used each one for.
+| Claude Code (Anthropic) | Set up the GitHub repository, feature branches and pull requests, and the Render deployment. Pull requests were reviewed and merged by group members. |
 
 ## 17. Contributors
 
