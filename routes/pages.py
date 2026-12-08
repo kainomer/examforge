@@ -9,11 +9,12 @@ from flask import (Blueprint, Response, abort, current_app, flash, g, redirect,
 from db import get_db, table_counts
 from models.exceptions import ExamForgeError, ValidationError
 from models.item import BLOOM_LEVELS, DIFFICULTIES, ITEM_TYPES
-from pipeline.acquire import CsvAcquire, TriviaAcquire
+from pipeline.acquire import CsvAcquire, ListAcquire, TriviaAcquire
 from pipeline.run import STAGE_NAMES, latest_run, list_runs, run_pipeline
 from security import chair_required, login_required, safe_next
 from services import (export_service, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
+from services import question_file
 from services.trivia import client_from_config
 
 pages_bp = Blueprint("pages", __name__)
@@ -354,6 +355,10 @@ def import_items():
             except UnicodeDecodeError:
                 flash("The file must be UTF-8 text (save it as CSV UTF-8).", "error")
                 return redirect(url_for("pages.import_items"))
+        elif source == "file":
+            stage = _question_file_stage(conn)
+            if stage is None:
+                return redirect(url_for("pages.import_items"))
         elif source == "trivia":
             amount = request.form.get("amount", type=int) or 10
             if not 1 <= amount <= 50:
@@ -372,7 +377,46 @@ def import_items():
                                                          else "New items wait for the program chair's review."),
                   "success")
         return redirect(url_for("pages.pipeline_page", run=summary["run_id"]))
-    return render_template("import.html", topics=leaf_topics(conn))
+    return render_template("import.html", topic_groups=topic_service.topic_groups(conn),
+                           difficulties=DIFFICULTIES, blooms=BLOOM_LEVELS,
+                           accept=question_file.ACCEPT_ATTR)
+
+
+def _question_file_stage(conn):
+    """Read questions from an uploaded Word, PowerPoint, PDF, Excel or text file.
+    Flashes the reason and returns None when the file cannot be used."""
+    upload = request.files.get("file")
+    if upload is None or not upload.filename:
+        flash("Choose a file to upload.", "error")
+        return None
+    form = request.form
+    if not form.get("topic_id"):
+        flash("Choose the topic for these questions.", "error")
+        return None
+    try:
+        topic = topic_service.get_topic(conn, int(form.get("topic_id")))
+        rows = question_file.read_question_file(upload.filename, upload.read(), topic["name"],
+                                                form.get("difficulty", "average"), form.get("bloom", "remember"))
+    except ExamForgeError as exc:
+        flash(exc.message, "error")
+        return None
+    except ValueError:
+        flash("Choose the topic for these questions.", "error")
+        return None
+    return ListAcquire(rows)
+
+
+@pages_bp.route("/templates/questions.<kind>")
+@login_required
+def question_template(kind):
+    if kind == "docx":
+        data, mime = question_file.word_template(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    elif kind == "xlsx":
+        data, mime = question_file.excel_template(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    else:
+        abort(404)
+    return Response(data, mimetype=mime,
+                    headers={"Content-Disposition": f"attachment; filename=examforge-questions.{kind}"})
 
 
 @pages_bp.route("/pipeline")

@@ -6,7 +6,7 @@ A Python Flask system where instructors build a reviewed bank of exam items and 
 **Case study:** CS-10, ELEC4 Python Case Study, Pangasinan State University, BSIT IV, 1st Semester SY 2026-2027
 **Test accounts:** `chair` / `ExamForge2026` (program chair) and `instructor` / `ExamForge2026` (instructor)
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-1f4f8f) ![Flask](https://img.shields.io/badge/Flask-3.1-1f4f8f) ![Tests](https://img.shields.io/badge/unittest-136%20passing-1d7348) ![SQLite](https://img.shields.io/badge/DB-SQLite-5b3fa0)
+![Python](https://img.shields.io/badge/Python-3.11%2B-1f4f8f) ![Flask](https://img.shields.io/badge/Flask-3.1-1f4f8f) ![Tests](https://img.shields.io/badge/unittest-141%20passing-1d7348) ![SQLite](https://img.shields.io/badge/DB-SQLite-5b3fa0)
 
 ---
 
@@ -42,7 +42,7 @@ A Python Flask system where instructors build a reviewed bank of exam items and 
 | Test view with a tab per set, answer key, print view and PDF downloads | ![Test](docs/screenshots/test-detail.png) |
 | Printable A4 test paper (Test I True or False, Test II Multiple Choice, Test III Identification) | ![Print](docs/screenshots/print-set-a.png) |
 | Item usage history with CSV export and most-exposed items | ![Usage](docs/screenshots/usage-history.png) |
-| Add questions three ways: type one, upload many from a spreadsheet (CSV, with a template and step-by-step help), or fetch sample questions from Open Trivia DB | ![Import](docs/screenshots/import.png) |
+| Add questions from a file: upload a Word (.docx), PowerPoint (.pptx), PDF, Excel (.xlsx) or text file of numbered questions (Word and Excel templates provided), type one at a time, or fetch sample questions from Open Trivia DB | ![Import](docs/screenshots/import.png) |
 | Guided interface: a "path to a printed exam" on the dashboard that marks done and next steps, a short "How does this page work?" note on every page, tip of the day, animated logo and forest theme with night mode | ![Dashboard](docs/screenshots/engineered-desktop.png) |
 | Pipeline page: diagram and last run per stage with rejected rows | ![Pipeline](docs/screenshots/pipeline.png) |
 | Coverage report: thin topic and difficulty cells flagged | ![Coverage](docs/screenshots/coverage-report.png) |
@@ -84,6 +84,7 @@ Phone layout: ![Mobile](docs/screenshots/engineered-mobile.png)
 | fpdf2 | 2.9.0 | PDF test papers and answer keys |
 | fonttools | 4.69.1 | Used by fpdf2 |
 | pillow | 13.0.0 | Used by fpdf2 |
+| pypdf | 7.3.0 | Reads the text of uploaded PDF question files |
 | gunicorn | 27.0.1 | Production server on Render |
 
 Check them yourself with `pip list` (readable table) or `pip freeze` (exact `name==version` lines for requirements.txt).
@@ -111,13 +112,14 @@ examforge/
   routes/pages.py        HTML pages
   routes/api.py          REST API under /api
   models/                User, Item, TableOfSpecifications, TestSet, custom exceptions
-  services/              items, topics (recursion), TOS, generator, tests, users, stats, export, trivia
+  services/              items, topics (recursion), TOS, generator, tests, users, stats, export, trivia,
+                         question_file (reads Word, PowerPoint, PDF, Excel and text question files)
   pipeline/              base.py, acquire.py, validate.py, clean.py, process.py, store.py, serve.py, run.py
   scripts/seed.py        sample data (python -m scripts.seed)
   scripts/item_bank.py   about 400 sample items; code answers computed by running the code
   data/raw/              items_sample.csv (30 rows), items_bad_rows.csv (24 rows, 12 bad on purpose)
   templates/  static/    pages, CSS, JavaScript
-  tests/                 136 unit tests
+  tests/                 141 unit tests
   ai-slop/               unreviewed AI version (never deployed) and compare.py
   docs/                  architecture.html, pipeline.md, test-results.txt, screenshots/
 ```
@@ -242,7 +244,7 @@ pip install -r requirements.txt
 pip list                                   # confirm the installed modules (section 4)
 copy .env.example .env                     # macOS/Linux: cp .env.example .env
 python -m scripts.seed                     # load the sample data (asks before deleting; add --yes to skip)
-python -m unittest discover -s tests -v    # all 136 tests must pass
+python -m unittest discover -s tests -v    # all 141 tests must pass
 python -m pipeline.run                     # run the processing pipeline once
 flask --app app run --debug --port 8000    # or: python app.py
 ```
@@ -315,9 +317,9 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-136 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
+141 tests, all passing (output in [`docs/test-results.txt`](docs/test-results.txt)).
 
-![Test results: Ran 136 tests, OK](docs/screenshots/test-results.png)
+![Test results: Ran 141 tests, OK](docs/screenshots/test-results.png)
 
 What each test file covers:
 
@@ -327,7 +329,7 @@ What each test file covers:
 | `tests/test_pipeline.py` | Every stage with positive, negative and boundary cases; base class `run()` must be overridden; full run with logs; failed stage skips the rest |
 | `tests/test_services.py` | Topic recursion (leaf base case, nested, cycle guard), item rules and permissions, generator (shuffle and unique modes, seed, hold-back, shortages, reuse), TOS availability, users, PDF and CSV export |
 | `tests/test_external.py` | Open Trivia DB with `unittest.mock.patch`: success, cache, timeout, HTTP errors, rate limit |
-| `tests/test_import_page.py` | The Import page: typing, CSV and Open Trivia options shown; CSV upload through the pipeline; after an import the chair is sent to the review queue and an instructor to their pending items; duplicates explained; wrong file type message |
+| `tests/test_import_page.py` | Question files: the numbered format (multiple choice, true or false, identification, per-question difficulty); Word, PowerPoint, PDF (made with fpdf2), Excel and text files read for real; bad files with clear reasons; template downloads; upload through the Import page into pending items; after an import the chair is sent to the review queue and an instructor to their pending items; duplicates explained |
 | `tests/test_api.py` | Every endpoint group with the Flask test client: status codes, JSON, validation, roles, CSRF, error format, mocked external API; refusing to start on Railway or Render without a real SECRET_KEY |
 | `tests/test_pages.py` | Sign-in, registration of a new user, validation messages, role checks, print and PDF |
 | `tests/test_seed_and_slop.py` | 20+ users per role and 20+ rows per main table; hashed passwords; AI slop vs engineered checks |
@@ -389,7 +391,7 @@ The comparison also caught a bug in our own first version: rounding each TOS cel
 | Accessibility | Low contrast, no labels, clickable divs | Labelled fields, focus outlines, `aria-live` updates, AA contrast in light and dark mode |
 | Responsiveness | Fixed 1200 px width | Mobile-first layout, collapsible menu, scrolling tables |
 | Performance | Loads every item on every request | Paged API, indexed queries, cached external API |
-| Tests | None | 136 unit tests |
+| Tests | None | 141 unit tests |
 | Documentation | None | This README, architecture page, pipeline diagram |
 
 ## 16. AI usage disclosure

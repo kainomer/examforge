@@ -11,7 +11,7 @@
 
 {% if not item %}
 <div class="alert alert-info">
-  <b>Have many questions?</b> Type them in Excel or Google Sheets and <a href="{{ url_for('pages.import_items') }}">upload them all at once</a>.
+  <b>Have many questions?</b> <a href="{{ url_for('pages.import_items') }}">Upload them all at once</a> from a Word, PDF, PowerPoint or Excel file.
 </div>
 {% endif %}
 {% if errors.form %}<div class="alert alert-error" role="alert">{{ errors.form }}</div>{% endif %}

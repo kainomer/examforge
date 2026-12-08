@@ -36,7 +36,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "0") == "1"
-    MAX_CONTENT_LENGTH = MAX_UPLOAD_BYTES + 64 * 1024  # largest upload plus room for form fields
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024 + 64 * 1024  # largest upload plus room for form fields
     TESTING = False
     CSRF_ENABLED = True
 

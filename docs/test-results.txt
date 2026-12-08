@@ -27,11 +27,16 @@ test_http_error_and_rate_limit (test_external.TestTriviaClient.test_http_error_a
 test_maps_questions_and_unescapes_html (test_external.TestTriviaClient.test_maps_questions_and_unescapes_html) ... ok
 test_second_call_uses_cache (test_external.TestTriviaClient.test_second_call_uses_cache) ... ok
 test_timeout_gives_friendly_error (test_external.TestTriviaClient.test_timeout_gives_friendly_error) ... ok
+test_bad_upload_shows_reason (test_import_page.TestImportPage.test_bad_upload_shows_reason) ... ok
 test_chair_is_sent_to_review_and_duplicates_are_explained (test_import_page.TestImportPage.test_chair_is_sent_to_review_and_duplicates_are_explained) ... ok
-test_instructor_is_shown_their_pending_questions (test_import_page.TestImportPage.test_instructor_is_shown_their_pending_questions) ... ok
-test_lesson_source_is_no_longer_accepted (test_import_page.TestImportPage.test_lesson_source_is_no_longer_accepted) ... ok
-test_page_offers_typing_csv_and_trivia_without_ai (test_import_page.TestImportPage.test_page_offers_typing_csv_and_trivia_without_ai) ... ok
-test_wrong_file_type_shows_reason (test_import_page.TestImportPage.test_wrong_file_type_shows_reason) ... ok
+test_lesson_ai_is_gone (test_import_page.TestImportPage.test_lesson_ai_is_gone) ... ok
+test_page_offers_file_upload_templates_and_trivia (test_import_page.TestImportPage.test_page_offers_file_upload_templates_and_trivia) ... ok
+test_templates_download (test_import_page.TestImportPage.test_templates_download) ... ok
+test_upload_saves_pending_items_under_the_chosen_topic (test_import_page.TestImportPage.test_upload_saves_pending_items_under_the_chosen_topic) ... ok
+test_bad_files_give_clear_reasons (test_import_page.TestQuestionParser.test_bad_files_give_clear_reasons) ... ok
+test_excel_rows (test_import_page.TestQuestionParser.test_excel_rows) ... ok
+test_numbered_format_gives_each_type (test_import_page.TestQuestionParser.test_numbered_format_gives_each_type) ... ok
+test_word_powerpoint_pdf_and_text_files (test_import_page.TestQuestionParser.test_word_powerpoint_pdf_and_text_files) ... ok
 test_base_check_answer_must_be_overridden (test_models.TestItemModels.test_base_check_answer_must_be_overridden) ... ok
 test_factory_builds_each_subclass (test_models.TestItemModels.test_factory_builds_each_subclass) ... ok
 test_identification_accepts_alternatives (test_models.TestItemModels.test_identification_accepts_alternatives) ... ok
@@ -139,6 +144,6 @@ test_leaf_returns_itself (test_services.TestTopicRecursion.test_leaf_returns_its
 test_unit_collects_all_descendants (test_services.TestTopicRecursion.test_unit_collects_all_descendants) ... ok
 
 ----------------------------------------------------------------------
-Ran 136 tests in 131.245s
+Ran 141 tests in 189.838s
 
 OK

@@ -1,6 +1,6 @@
 # ExamForge processing pipeline
 
-Every item import (CSV upload or Open Trivia DB) goes through the same six stages.
+Every item import (question file upload, CSV or Open Trivia DB) goes through the same six stages.
 Each stage is its own class in `pipeline/` and inherits from `PipelineStage` (overriding `run()`).
 `pipeline/run.py` runs them in order and saves one row in `pipeline_runs` plus one row in
 `pipeline_errors` for every rejected record. Run it from the command line:

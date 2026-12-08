@@ -5,66 +5,130 @@
 <div class="page-head">
   <div>
     <h1>Add questions</h1>
-    <p>Pick one of the three ways below. Every new question waits in the review queue until the program chair approves it.</p>
+    <p>Upload a file of questions you already wrote. Every new question waits in the review queue until the program chair approves it.</p>
   </div>
-  <div class="page-actions"><a class="btn" href="{{ url_for('pages.pipeline_page') }}">{{ icon('pipeline') }} View import history</a></div>
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('pages.item_new') }}">{{ icon('bank') }} Type a question</a>
+    <a class="btn" href="{{ url_for('pages.pipeline_page') }}">{{ icon('pipeline') }} Import history</a>
+  </div>
 </div>
 
-<div class="add-ways">
-  <section class="card add-way">
-    <div class="step-title"><span class="path-num-sm">1</span> Type a question</div>
-    <p class="muted">The easiest way when you only have a few. Fill in the question, the choices and the answer on one page.</p>
-    <a class="btn btn-primary btn-lg" href="{{ url_for('pages.item_new') }}">{{ icon('bank') }} Type a question</a>
-  </section>
-
-  <form class="card add-way" method="post" enctype="multipart/form-data" novalidate data-busy-form>
+<div class="upload-layout">
+  <form class="card upload-card" method="post" enctype="multipart/form-data" novalidate data-busy-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="source" value="csv">
-    <div class="step-title"><span class="path-num-sm">2</span> Upload many from a spreadsheet</div>
-    <p class="muted">Already typed your questions in Excel or Google Sheets? Bring them all in at once.</p>
-    <ol class="how-to">
-      <li><a href="{{ url_for('pages.sample_csv') }}">Download the template</a> and open it in Excel or Google Sheets.</li>
-      <li>Replace the sample rows with your questions. Keep the first row (the column names) as it is.</li>
-      <li>Save it as <b>CSV UTF-8 (.csv)</b>: in Excel use <i>File &rsaquo; Save As</i>; in Google Sheets use <i>File &rsaquo; Download &rsaquo; CSV</i>.</li>
-      <li>Choose the file below and press <b>Import</b>.</li>
-    </ol>
-    <details class="csv-help">
-      <summary>What goes in each column?</summary>
-      <ul class="small">
-        <li><code>item_type</code>: <code>mcq</code> (multiple choice), <code>tf</code> (true or false) or <code>identification</code></li>
-        <li><code>topic</code>: a topic name exactly as it appears on the <a href="{{ url_for('pages.topics') }}">Topics</a> page</li>
-        <li><code>stem</code>: the question</li>
-        <li><code>choices</code>: for multiple choice only, separated by <code>|</code> (for example <code>len()|size()|count()</code>)</li>
-        <li><code>answer</code>: the correct answer (for true or false, <code>True</code> or <code>False</code>)</li>
-        <li><code>difficulty</code>: <code>easy</code>, <code>average</code> or <code>difficult</code></li>
-        <li><code>bloom</code>: <code>remember</code>, <code>understand</code>, <code>apply</code> or <code>analyze</code></li>
-        <li><code>points</code>: a whole number, usually <code>1</code></li>
-      </ul>
-    </details>
-    <div class="field"><label for="file">Your CSV file (up to 2 MB)</label><input id="file" name="file" type="file" accept=".csv,text/csv" required></div>
-    <button class="btn btn-primary" type="submit">{{ icon('import') }} Import</button>
+    <input type="hidden" name="source" value="file">
+    <div class="upload-head">
+      <h2>Upload a question file</h2>
+      <p class="muted">Word, PowerPoint, PDF, Excel or text, up to 10 MB.</p>
+    </div>
+
+    <label class="dropzone" for="file">
+      {{ icon('import') }}
+      <span class="dz-main" data-file-name>Choose a file or drag it here</span>
+      <span class="file-chips" aria-hidden="true">
+        <span class="chip chip-word">DOCX</span><span class="chip chip-ppt">PPTX</span><span class="chip chip-pdf">PDF</span><span class="chip chip-xls">XLSX</span><span class="chip chip-txt">TXT</span>
+      </span>
+      <input id="file" name="file" type="file" accept="{{ accept }}" required>
+    </label>
+
+    <div class="upload-fields">
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic_id" required>
+          {% for grp in topic_groups %}
+          <optgroup label="{{ grp.unit.name }}{{ ' · ' ~ grp.unit.subject if grp.unit.subject }}">
+            {% for t in grp.topics %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" name="difficulty">{% for d in difficulties %}<option value="{{ d }}" {% if d == 'average' %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="bloom">Bloom level</label>
+        <select id="bloom" name="bloom">{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <p class="small muted upload-note">Difficulty and Bloom level apply to every question in the file, unless a question has its own line (for example <code>Difficulty: easy</code>). Not seeing the subject? Add it on the <a href="{{ url_for('pages.topics') }}">Topics</a> page first.</p>
+
+    <div class="upload-foot">
+      <button class="btn btn-primary btn-lg" type="submit">{{ icon('import') }} Import questions</button>
+    </div>
   </form>
 
-  <form class="card add-way" method="post" novalidate data-busy-form>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="source" value="trivia">
-    <div class="step-title"><span class="path-num-sm">3</span> Get sample questions online</div>
-    <p class="muted">Free computer science questions from <b>Open Trivia DB</b>. Good for trying out the system. They are saved under the <em>Computer Science Trivia</em> topic.</p>
-    <div class="field"><label for="amount">How many questions</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
-    <div class="field"><label for="difficulty">Difficulty</label>
-      <select id="difficulty" name="difficulty"><option value="">Any</option><option value="easy">Easy</option><option value="average">Average</option><option value="difficult">Difficult</option></select></div>
-    <button class="btn btn-primary" type="submit">{{ icon('download') }} Get questions</button>
-  </form>
+  <aside class="card format-card" aria-labelledby="format-title">
+    <h2 id="format-title">How to write the file</h2>
+    <p class="small muted">Number each question, put the choices on their own lines, and end with an <b>Answer</b> line.</p>
+<pre class="format-sample">1. Which function returns the
+   length of a list?
+a. len()
+b. size()
+c. count()
+Answer: a
+
+2. A list can hold mixed types.
+Answer: True
+
+3. What keyword defines a function?
+Answer: def</pre>
+    <ul class="format-rules small">
+      <li><b>With choices</b>: multiple choice</li>
+      <li><b>Answer True or False</b>: true or false</li>
+      <li><b>Any other answer</b>: identification</li>
+    </ul>
+    <p class="small muted">In Excel, use one row per question with the columns <b>Question, A, B, C, D, Answer</b>.</p>
+    <div class="format-downloads">
+      <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='docx') }}">{{ icon('download') }} Word template</a>
+      <a class="btn btn-sm" href="{{ url_for('pages.question_template', kind='xlsx') }}">{{ icon('download') }} Excel template</a>
+    </div>
+  </aside>
 </div>
+
+<form class="card trivia-strip" method="post" novalidate data-busy-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="source" value="trivia">
+  <div class="trivia-text">
+    <h3>No questions yet?</h3>
+    <p class="small muted">Get free sample computer science questions from Open Trivia DB to try the system.</p>
+  </div>
+  <div class="trivia-fields">
+    <div class="field"><label for="amount">How many</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
+    <div class="field"><label for="t-difficulty">Difficulty</label>
+      <select id="t-difficulty" name="difficulty"><option value="">Any</option>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Get sample questions</button>
+  </div>
+</form>
 {% endblock %}
 {% block scripts %}
 <script>
 document.querySelectorAll('[data-busy-form]').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     const file = form.querySelector('input[type=file]');
-    if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose your CSV file first.', 'error'); file.focus(); return; }
+    if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
     EF.busy(form.querySelector('button[type=submit]'), true, 'Importing...');
   });
+});
+
+const zone = document.querySelector('.dropzone');
+const input = document.getElementById('file');
+const nameEl = document.querySelector('[data-file-name]');
+function showFile() {
+  const f = input.files[0];
+  if (!f) return;
+  nameEl.textContent = f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
+  zone.classList.add('has-file');
+  if (f.size > 10 * 1048576) EF.toast('This file is larger than 10 MB.', 'error');
+}
+input.addEventListener('change', showFile);
+['dragenter', 'dragover'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('drag'); }); });
+['dragleave', 'drop'].forEach(function (ev) { zone.addEventListener(ev, function () { zone.classList.remove('drag'); }); });
+zone.addEventListener('drop', function (e) {
+  e.preventDefault();
+  if (!e.dataTransfer.files.length) return;
+  input.files = e.dataTransfer.files;
+  showFile();
 });
 </script>
 {% endblock %}
