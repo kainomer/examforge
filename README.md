@@ -4,7 +4,7 @@ A Python Flask system where instructors build a reviewed bank of exam items and 
 
 > NexTest was first named ExamForge, so the repository, the Render address and the demo password still use the old name.
 
-**Live URL:** https://examforge-bv40.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
+**Live URL:** https://nextest-s2wh.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
 **Case study:** CS-10, ELEC4 Python Case Study, Pangasinan State University, BSIT IV, 1st Semester SY 2026-2027
 **Test accounts:** `chair` / `ExamForge2026` (program chair) and `instructor` / `ExamForge2026` (instructor)
 
