@@ -1,7 +1,7 @@
 # Render Blueprint: New > Blueprint > pick this repository.
 services:
   - type: web
-    name: examforge
+    name: nextest
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

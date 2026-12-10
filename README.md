@@ -4,7 +4,7 @@ A Python Flask system where instructors build a reviewed bank of exam items and 
 
 > NexTest was first named ExamForge, so the repository, the Render address and the demo password still use the old name.
 
-**Live URL:** https://examforge-bv40.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
+**Live URL:** https://nextest-s2wh.onrender.com (Render free tier: the first visit after 15 idle minutes takes about a minute to wake; see section 14)
 **Case study:** CS-10, ELEC4 Python Case Study, Pangasinan State University, BSIT IV, 1st Semester SY 2026-2027
 **Test accounts:** `chair` / `ExamForge2026` (program chair) and `instructor` / `ExamForge2026` (instructor)
 
@@ -345,7 +345,7 @@ What each test file covers:
    (Or **New > Web Service** and enter the same build and start commands and the variables from `.env.example` by hand.)
 4. After the first deploy, open the URL: the empty database seeds itself in a few seconds.
 5. Test on the live URL: sign in, upload a lesson, generate a test, import from Open Trivia DB, register a new user.
-6. Put the live URL at the top of this README, in the repository's About box and in the group sign-up sheet. Every merge to `main` redeploys automatically.
+6. Put the live URL at the top of this README and in the repository's About box. Every merge to `main` redeploys automatically.
 
 The app refuses to start on Render (or Railway) without a real `SECRET_KEY`, so a deployed copy can never run with the development secret.
 
