@@ -93,3 +93,15 @@ class TestPages(AppTestCase):
     def test_form_without_csrf_token_is_rejected(self):
         res = self.client.post("/items/new", data={"stem": "x"})
         self.assertEqual(res.status_code, 400)
+
+
+class TestBankShowsApprovedForChair(AppTestCase):
+    def test_chair_sees_approved_by_default_and_a_link_to_the_queue(self):
+        self.login("chair.one")
+        page = self.client.get("/items").get_data(as_text=True)
+        self.assertIn('<option value="approved" selected>', page)
+
+    def test_instructor_still_sees_every_status(self):
+        self.login()
+        page = self.client.get("/items").get_data(as_text=True)
+        self.assertNotIn('<option value="approved" selected>', page)

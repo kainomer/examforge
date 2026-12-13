@@ -14,6 +14,7 @@ from pipeline.run import latest_run, list_runs, run_detail, run_pipeline
 from security import chair_required, login_required
 from services import (generator, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
+from services import quick_test
 from services.trivia import client_from_config
 
 api_bp = Blueprint("api", __name__)
@@ -235,6 +236,37 @@ def tests_create():
         exclude_days=data.get("exclude_days", current_app.config["DEFAULT_EXCLUDE_DAYS"]),
         allow_reuse=str(data.get("allow_reuse", "")).lower() in ("1", "true", "on", "yes"),
         seed=data.get("seed") or None)
+    detail = test_service.get_test(conn, test.id, g.user)
+    return jsonify({"test": detail, "url": f"/tests/{test.id}"}), 201
+
+
+def _gen_options(data):
+    """Set count, mode, hold-back days, reuse and seed, shared by both ways of generating."""
+    return dict(num_sets=data.get("num_sets", 3), mode=data.get("mode", "shuffle"),
+                exclude_days=data.get("exclude_days", current_app.config["DEFAULT_EXCLUDE_DAYS"]),
+                allow_reuse=str(data.get("allow_reuse", "")).lower() in ("1", "true", "on", "yes"),
+                seed=data.get("seed") or None)
+
+
+@api_bp.post("/tests/quick/check")
+@login_required
+def tests_quick_check():
+    """How many questions a quick test needs per lesson and difficulty, and how many are ready."""
+    data = body()
+    try:
+        exclude = int(data.get("exclude_days", current_app.config["DEFAULT_EXCLUDE_DAYS"]))
+    except (TypeError, ValueError):
+        raise ValidationError("exclude_days must be a whole number.") from None
+    return jsonify(quick_test.check(get_db(), data, exclude))
+
+
+@api_bp.post("/tests/quick")
+@login_required
+def tests_quick_create():
+    """Quick test: lessons + number of questions + difficulty mix, generated in one step."""
+    data = body()
+    conn = get_db()
+    test = quick_test.generate(conn, data, g.user, title=data.get("title", ""), **_gen_options(data))
     detail = test_service.get_test(conn, test.id, g.user)
     return jsonify({"test": detail, "url": f"/tests/{test.id}"}), 201
 

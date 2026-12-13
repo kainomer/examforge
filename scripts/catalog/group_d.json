@@ -1,0 +1,1672 @@
+{
+ "subjects": [
+  {
+   "subject": "Operating System Application",
+   "lessons": [
+    {
+     "name": "Process Scheduling",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which CPU scheduling algorithm runs processes in the exact order they arrive in the ready queue?",
+       "choices": [
+        "First-Come, First-Served",
+        "Round Robin",
+        "Shortest Job First",
+        "Multilevel Feedback Queue"
+       ],
+       "answer": "First-Come, First-Served",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In Round Robin scheduling, what is the fixed slice of CPU time given to each process called?",
+       "choices": [
+        "Burst time",
+        "Time quantum",
+        "Turnaround time",
+        "Waiting time"
+       ],
+       "answer": "Time quantum",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which non-preemptive scheduling algorithm gives the minimum average waiting time when all burst times are known in advance?",
+       "choices": [
+        "First-Come, First-Served",
+        "Round Robin",
+        "Shortest Job First",
+        "Last-Come, First-Served"
+       ],
+       "answer": "Shortest Job First",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Processes P1 (burst 6 ms), P2 (burst 3 ms) and P3 (burst 1 ms) arrive at time 0 in that order. Under FCFS, what is the waiting time of P3?",
+       "choices": [
+        "0 ms",
+        "6 ms",
+        "10 ms",
+        "9 ms"
+       ],
+       "answer": "9 ms",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Under priority scheduling, a low-priority process keeps waiting because higher-priority processes keep arriving. Which technique gradually raises its priority to fix this?",
+       "choices": [
+        "Aging",
+        "Thrashing",
+        "Paging",
+        "Spooling"
+       ],
+       "answer": "Aging",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Round Robin is a preemptive CPU scheduling algorithm.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "In non-preemptive scheduling, the operating system can take the CPU away from a running process before its CPU burst ends.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes the total time from a process's submission to its completion?",
+       "answer": "Turnaround time",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Memory Management and Virtual Memory",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which memory management scheme divides physical memory into fixed-size blocks called frames?",
+       "choices": [
+        "Segmentation",
+        "Paging",
+        "Swapping",
+        "Spooling"
+       ],
+       "answer": "Paging",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which hardware unit translates logical addresses into physical addresses at run time?",
+       "choices": [
+        "Arithmetic Logic Unit",
+        "Direct Memory Access controller",
+        "Memory Management Unit",
+        "Program counter"
+       ],
+       "answer": "Memory Management Unit",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the condition in which a system spends more time swapping pages than executing processes?",
+       "choices": [
+        "Deadlock",
+        "Starvation",
+        "Fragmentation",
+        "Thrashing"
+       ],
+       "answer": "Thrashing",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What happens when a program references a page that is not currently loaded in main memory?",
+       "choices": [
+        "A page fault occurs",
+        "A deadlock occurs",
+        "A cache hit occurs",
+        "The interrupt vector is erased"
+       ],
+       "answer": "A page fault occurs",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "With 4096-byte pages numbered from 0, which page holds logical address 9000?",
+       "choices": [
+        "Page 1",
+        "Page 2",
+        "Page 3",
+        "Page 9"
+       ],
+       "answer": "Page 2",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "Virtual memory allows a process to run even when only part of it is loaded in physical memory.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "External fragmentation is a problem that occurs mainly in pure paging systems.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "Give the acronym of the page replacement algorithm that removes the page not used for the longest period of time.",
+       "answer": "LRU",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "File Systems and Storage",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "In a hierarchical file system, what structure holds files and other subfolders?",
+       "choices": [
+        "Partition table",
+        "Boot sector",
+        "Directory",
+        "Swap space"
+       ],
+       "answer": "Directory",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which file system is the default for the system drive of modern Windows versions?",
+       "choices": [
+        "ext4",
+        "HFS+",
+        "APFS",
+        "NTFS"
+       ],
+       "answer": "NTFS",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which file allocation method stores a file as a chain of disk blocks where each block points to the next?",
+       "choices": [
+        "Linked allocation",
+        "Contiguous allocation",
+        "Indexed allocation",
+        "Hashed allocation"
+       ],
+       "answer": "Linked allocation",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "In Linux, the command chmod 755 sets which permission string for the file owner?",
+       "choices": [
+        "r-x",
+        "rwx",
+        "rw-",
+        "r--"
+       ],
+       "answer": "rwx",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which disk scheduling algorithm always serves the request nearest the current head position, which can starve far-away requests?",
+       "choices": [
+        "FCFS",
+        "SCAN",
+        "SSTF",
+        "C-LOOK"
+       ],
+       "answer": "SSTF",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Deleting a file in most file systems immediately overwrites its data blocks with zeros.",
+       "answer": "False",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Indexed allocation uses an index block that holds pointers to the data blocks of a file.",
+       "answer": "True",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What Unix data structure stores a file's metadata, such as owner, permissions and block locations, but not its name?",
+       "answer": "inode",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Information Assurance and Security",
+   "lessons": [
+    {
+     "name": "CIA Triad and Security Principles",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which part of the CIA triad ensures that information is accessible only to authorized users?",
+       "choices": [
+        "Integrity",
+        "Availability",
+        "Non-repudiation",
+        "Confidentiality"
+       ],
+       "answer": "Confidentiality",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which principle of the CIA triad is directly targeted by a denial-of-service attack?",
+       "choices": [
+        "Availability",
+        "Confidentiality",
+        "Integrity",
+        "Non-repudiation"
+       ],
+       "answer": "Availability",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Giving users only the access rights they need to do their job follows which security principle?",
+       "choices": [
+        "Defense in depth",
+        "Least privilege",
+        "Separation of duties",
+        "Security through obscurity"
+       ],
+       "answer": "Least privilege",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A bank requires one employee to create a payment and a different employee to approve it. Which principle is being applied?",
+       "choices": [
+        "Least privilege",
+        "Single sign-on",
+        "Separation of duties",
+        "Security through obscurity"
+       ],
+       "answer": "Separation of duties",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A company protects its network with a firewall, antivirus, staff training and encrypted backups together. Which strategy does this show?",
+       "choices": [
+        "Least privilege",
+        "Zero-day response",
+        "Risk acceptance",
+        "Defense in depth"
+       ],
+       "answer": "Defense in depth",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Authentication verifies the identity of a user, while authorization determines what that user may access.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Comparing file hashes to detect unauthorized changes mainly supports the availability principle.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "What security property ensures that a sender cannot later deny having sent a message?",
+       "answer": "Non-repudiation",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Cryptography Basics",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What is the readable form of a message before it is encrypted called?",
+       "choices": [
+        "Plaintext",
+        "Ciphertext",
+        "Hash",
+        "Salt"
+       ],
+       "answer": "Plaintext",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which type of encryption uses the same key to both encrypt and decrypt data?",
+       "choices": [
+        "Asymmetric encryption",
+        "Symmetric encryption",
+        "Hashing",
+        "Digital signing"
+       ],
+       "answer": "Symmetric encryption",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which of the following is a symmetric encryption algorithm?",
+       "choices": [
+        "RSA",
+        "SHA-256",
+        "AES",
+        "Diffie-Hellman"
+       ],
+       "answer": "AES",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Alice wants to send Bob a message that only Bob can read using public-key cryptography. Which key should she encrypt it with?",
+       "choices": [
+        "Bob's private key",
+        "Alice's private key",
+        "Alice's public key",
+        "Bob's public key"
+       ],
+       "answer": "Bob's public key",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Using a Caesar cipher with a shift of 3, what is the ciphertext of the word CAT?",
+       "choices": [
+        "FDW",
+        "DBU",
+        "ZXQ",
+        "FDV"
+       ],
+       "answer": "FDW",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "A hash function such as SHA-256 is designed so the original input can be easily recovered from the hash.",
+       "answer": "False",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A digital signature is created using the sender's private key.",
+       "answer": "True",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is the random value added to a password before hashing to defeat precomputed rainbow table attacks?",
+       "answer": "Salt",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Malware and Social Engineering",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which type of malware encrypts a victim's files and demands payment to restore them?",
+       "choices": [
+        "Spyware",
+        "Ransomware",
+        "Browser hijacker",
+        "Rootkit"
+       ],
+       "answer": "Ransomware",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A fake email pretending to be from a bank to steal login details is an example of which attack?",
+       "choices": [
+        "Brute force",
+        "SQL injection",
+        "Phishing",
+        "Buffer overflow"
+       ],
+       "answer": "Phishing",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which malware spreads by itself across a network without needing to attach to a host file?",
+       "choices": [
+        "Virus",
+        "Trojan horse",
+        "Keylogger",
+        "Worm"
+       ],
+       "answer": "Worm",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "An attacker follows an employee through a secured door without using a badge. What is this attack called?",
+       "choices": [
+        "Tailgating",
+        "Pretexting",
+        "Baiting",
+        "Vishing"
+       ],
+       "answer": "Tailgating",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "An attacker leaves infected USB drives labeled 'Salary 2026' in a company parking lot. Which social engineering technique is this?",
+       "choices": [
+        "Phishing",
+        "Baiting",
+        "Tailgating",
+        "Whaling"
+       ],
+       "answer": "Baiting",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A Trojan horse disguises itself as legitimate software to trick users into installing it.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "Vishing is a social engineering attack carried out mainly through text messages.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What type of malware hides deep in the operating system to give an attacker concealed, privileged access?",
+       "answer": "Rootkit",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Systems and Web Technologies",
+   "lessons": [
+    {
+     "name": "HTML and CSS Fundamentals",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which HTML attribute of the <img> tag gives text shown when the image cannot load?",
+       "choices": [
+        "title",
+        "alt",
+        "src",
+        "name"
+       ],
+       "answer": "alt",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which CSS property makes text bold?",
+       "choices": [
+        "font-style",
+        "text-weight",
+        "font-weight",
+        "text-bold"
+       ],
+       "answer": "font-weight",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In the CSS box model, which area lies outside the border and separates the element from its neighbors?",
+       "choices": [
+        "Padding",
+        "Margin",
+        "Content",
+        "Outline"
+       ],
+       "answer": "Margin",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which CSS selector targets the element whose id attribute is header?",
+       "choices": [
+        ".header",
+        "#header",
+        "header",
+        "*header"
+       ],
+       "answer": "#header",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "An element matches a class selector rule and an id selector rule that set different colors. Without !important, which rule wins?",
+       "choices": [
+        "The class selector rule",
+        "Whichever rule is first",
+        "The id selector rule",
+        "The browser default style"
+       ],
+       "answer": "The id selector rule",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "HTML is a markup language used to structure the content of web pages.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "Margin is the space inside an element's border that directly surrounds its content.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What CSS layout module arranges items in one dimension, as a row or a column, using justify-content and align-items?",
+       "answer": "Flexbox",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "HTTP and Client-Server Architecture",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which HTTP status code means the requested resource was not found?",
+       "choices": [
+        "200",
+        "500",
+        "301",
+        "404"
+       ],
+       "answer": "404",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which port does HTTPS use by default?",
+       "choices": [
+        "443",
+        "80",
+        "21",
+        "8080"
+       ],
+       "answer": "443",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which HTTP method is normally used to submit form data that creates a new resource on the server?",
+       "choices": [
+        "GET",
+        "POST",
+        "HEAD",
+        "OPTIONS"
+       ],
+       "answer": "POST",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What does DNS do when a user types a website address into a browser?",
+       "choices": [
+        "Encrypts traffic between browser and server",
+        "Stores the site's cookies on the user's disk",
+        "Maps the domain name to an IP address",
+        "Compresses images before they are downloaded"
+       ],
+       "answer": "Maps the domain name to an IP address",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A web server returns status code 500 after a user submits a form. Where is the problem most likely located?",
+       "choices": [
+        "In the user's browser cache",
+        "In the URL typed by the user",
+        "In the user's network cable",
+        "On the server side"
+       ],
+       "answer": "On the server side",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "HTTP is a stateless protocol, so each request is handled independently of previous ones.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A GET request is the preferred way to send passwords because its data is hidden from the URL.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "What small piece of data does a server ask the browser to store, often to keep a user logged in across requests?",
+       "answer": "Cookie",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "JavaScript and the DOM",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What does DOM stand for in web development?",
+       "choices": [
+        "Document Object Model",
+        "Data Object Management",
+        "Digital Output Method",
+        "Document Order Map"
+       ],
+       "answer": "Document Object Model",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which JavaScript method adds an element to the end of an array?",
+       "choices": [
+        "push()",
+        "shift()",
+        "unshift()",
+        "pop()"
+       ],
+       "answer": "push()",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which method returns the element that has a given id attribute?",
+       "choices": [
+        "document.querySelectorAll()",
+        "document.getElementsByClassName()",
+        "document.getElementById()",
+        "document.createElement()"
+       ],
+       "answer": "document.getElementById()",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the result of the JavaScript expression 2 + \"3\"?",
+       "choices": [
+        "5",
+        "undefined",
+        "\"5\"",
+        "\"23\""
+       ],
+       "answer": "\"23\"",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What do the JavaScript expressions 0 == \"0\" and 0 === \"0\" evaluate to, in that order?",
+       "choices": [
+        "true and false",
+        "false and true",
+        "true and true",
+        "false and false"
+       ],
+       "answer": "true and false",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "JavaScript can change the content of an HTML page after the page has loaded.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The addEventListener method can attach only one event handler to an element.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What JavaScript object, used with async/await or .then(), represents a value that will be available in the future?",
+       "answer": "Promise",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Capstone Project",
+   "lessons": [
+    {
+     "name": "Writing the Project Proposal",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which section of a capstone proposal describes the specific problem the project aims to solve?",
+       "choices": [
+        "Review of Related Literature",
+        "Statement of the Problem",
+        "Bibliography",
+        "Appendices"
+       ],
+       "answer": "Statement of the Problem",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which part of a proposal sets the boundaries of what the system will and will not cover?",
+       "choices": [
+        "Significance of the Study",
+        "Acknowledgment",
+        "Scope and Limitations",
+        "Abstract"
+       ],
+       "answer": "Scope and Limitations",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the main purpose of the Review of Related Literature in a capstone paper?",
+       "choices": [
+        "To list the hardware the team will purchase",
+        "To present the final test results of the system",
+        "To thank the people who supported the project",
+        "To survey existing studies and systems"
+       ],
+       "answer": "To survey existing studies and systems",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A team writes, 'To develop a mobile app that lets students reserve library books online.' Which proposal section does this belong to?",
+       "choices": [
+        "Objectives of the Study",
+        "Definition of Terms",
+        "Recommendations",
+        "Review of Related Literature"
+       ],
+       "answer": "Objectives of the Study",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which of these is the best example of a SMART objective for a capstone system?",
+       "choices": [
+        "Make the enrollment process much better for everyone",
+        "Cut enrollment processing time by 30% by March 2027",
+        "Build a great system that users will enjoy using a lot",
+        "Improve the school using modern information technology"
+       ],
+       "answer": "Cut enrollment processing time by 30% by March 2027",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "The Significance of the Study explains who will benefit from the project and how.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The Review of Related Literature is the section where the team reports the final results of system testing.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What chart of horizontal bars along a timeline is used in proposals to show the project schedule?",
+       "answer": "Gantt chart",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "SDLC and Agile Methodologies",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "In Scrum, what is the short daily meeting where team members share progress and blockers called?",
+       "choices": [
+        "Sprint review",
+        "Daily stand-up",
+        "Retrospective",
+        "Backlog grooming"
+       ],
+       "answer": "Daily stand-up",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In Scrum, what is the fixed time-box of a month or less in which the team builds a usable increment?",
+       "choices": [
+        "Epic",
+        "Backlog",
+        "Milestone",
+        "Sprint"
+       ],
+       "answer": "Sprint",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which Scrum role is accountable for maximizing product value and managing the Product Backlog?",
+       "choices": [
+        "Product Owner",
+        "Scrum Master",
+        "Developer",
+        "Project Sponsor"
+       ],
+       "answer": "Product Owner",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A client's requirements are unclear and likely to change often during development. Which approach fits this project best?",
+       "choices": [
+        "Waterfall",
+        "Agile",
+        "V-Model",
+        "Big Bang"
+       ],
+       "answer": "Agile",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which SDLC model is known for repeated cycles that each include an explicit risk analysis phase?",
+       "choices": [
+        "Waterfall model",
+        "V-Model",
+        "Spiral model",
+        "RAD model"
+       ],
+       "answer": "Spiral model",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Requirements gathering is typically one of the first phases of the SDLC.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "In the V-Model, testing activities are planned only after the coding phase is finished.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What Scrum event at the end of a sprint lets the team inspect how they worked and plan process improvements?",
+       "answer": "Sprint Retrospective",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Software Evaluation with ISO 25010",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "ISO/IEC 25010 is a standard mainly used to evaluate what?",
+       "choices": [
+        "Network cabling",
+        "Employee performance",
+        "Financial statements",
+        "Software quality"
+       ],
+       "answer": "Software quality",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which ISO/IEC 25010:2011 characteristic refers to how easily users can learn and operate a system?",
+       "choices": [
+        "Usability",
+        "Portability",
+        "Maintainability",
+        "Compatibility"
+       ],
+       "answer": "Usability",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "How many main quality characteristics are in the ISO/IEC 25010:2011 product quality model?",
+       "choices": [
+        "6",
+        "8",
+        "5",
+        "10"
+       ],
+       "answer": "8",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Testers measure how fast a system responds with 500 simultaneous users. Which ISO/IEC 25010:2011 characteristic are they evaluating?",
+       "choices": [
+        "Functional Suitability",
+        "Portability",
+        "Performance Efficiency",
+        "Maintainability"
+       ],
+       "answer": "Performance Efficiency",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A capstone team checks whether their system can be installed and run on Windows, Android and Linux. Which ISO/IEC 25010:2011 characteristic is this?",
+       "choices": [
+        "Reliability",
+        "Security",
+        "Usability",
+        "Portability"
+       ],
+       "answer": "Portability",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A Likert scale questionnaire is commonly used to gather user ratings when evaluating a capstone system.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "In ISO/IEC 25010:2011, Security is treated as a sub-characteristic of Reliability rather than a main characteristic.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "Give the three-letter acronym for testing done by end users to confirm a system meets their needs before it is accepted.",
+       "answer": "UAT",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Technopreneurship",
+   "lessons": [
+    {
+     "name": "Business Model Canvas",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "How many building blocks make up the Business Model Canvas?",
+       "choices": [
+        "9",
+        "7",
+        "12",
+        "5"
+       ],
+       "answer": "9",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which Business Model Canvas block describes the groups of people or organizations a business aims to serve?",
+       "choices": [
+        "Key Partners",
+        "Customer Segments",
+        "Cost Structure",
+        "Customer Relationships"
+       ],
+       "answer": "Customer Segments",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which Business Model Canvas block explains why customers would choose a company's offering over others?",
+       "choices": [
+        "Revenue Streams",
+        "Customer Relationships",
+        "Value Propositions",
+        "Key Activities"
+       ],
+       "answer": "Value Propositions",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A startup sells its app on Google Play and through its own website. Which canvas block covers these?",
+       "choices": [
+        "Key Partners",
+        "Revenue Streams",
+        "Cost Structure",
+        "Channels"
+       ],
+       "answer": "Channels",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A food delivery startup pays for monthly server hosting and rider salaries. In which canvas block are these recorded?",
+       "choices": [
+        "Cost Structure",
+        "Revenue Streams",
+        "Key Activities",
+        "Value Propositions"
+       ],
+       "answer": "Cost Structure",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "The Business Model Canvas was popularized by Alexander Osterwalder.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "In the Business Model Canvas, Key Partners refers to the paying customers of the business.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "Which canvas block lists the ways a business earns money, such as subscriptions or product sales?",
+       "answer": "Revenue Streams",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Lean Startup Method",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What is the simplest version of a product that lets a startup begin learning from real customers?",
+       "choices": [
+        "Prototype Release Candidate",
+        "Minimum Viable Product",
+        "Beta Feature Bundle",
+        "Final Product Launch"
+       ],
+       "answer": "Minimum Viable Product",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which feedback loop is at the core of the Lean Startup method?",
+       "choices": [
+        "Plan-Do-Check-Act",
+        "Plan-Design-Test-Deploy",
+        "Build-Measure-Learn",
+        "Sell-Grow-Exit"
+       ],
+       "answer": "Build-Measure-Learn",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In the Lean Startup method, what is a pivot?",
+       "choices": [
+        "A celebration held after the product launch",
+        "A loan taken to cover early operating expenses",
+        "A copy of a competitor's successful product",
+        "A change in strategy based on learning"
+       ],
+       "answer": "A change in strategy based on learning",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Before building an app, a founder publishes a landing page to see how many people sign up. What is the founder doing?",
+       "choices": [
+        "Validating demand",
+        "Scaling the business",
+        "Filing a patent",
+        "Issuing company shares"
+       ],
+       "answer": "Validating demand",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A startup's total registered users keep rising, but its active users stay flat. In Lean Startup terms, total users is what kind of metric?",
+       "choices": [
+        "Actionable metric",
+        "Vanity metric",
+        "Cohort metric",
+        "Retention metric"
+       ],
+       "answer": "Vanity metric",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "The Lean Startup method encourages testing assumptions with customers early instead of building in secret for years.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "In Lean Startup, persevering means abandoning the current strategy for a completely new one.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "Who wrote the book The Lean Startup, published in 2011?",
+       "answer": "Eric Ries",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Startup Funding and Intellectual Property",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which type of intellectual property protects a brand name or logo?",
+       "choices": [
+        "Patent",
+        "Copyright",
+        "Trademark",
+        "Trade secret"
+       ],
+       "answer": "Trademark",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the term for funding a startup with the founder's own savings and revenue instead of outside investors?",
+       "choices": [
+        "Crowdfunding",
+        "Venture capital",
+        "Angel investing",
+        "Bootstrapping"
+       ],
+       "answer": "Bootstrapping",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which intellectual property right protects original creative works such as books and software code?",
+       "choices": [
+        "Copyright",
+        "Trademark",
+        "Industrial design",
+        "Utility model"
+       ],
+       "answer": "Copyright",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A startup raises money from hundreds of people who each give small amounts through an online platform. What is this called?",
+       "choices": [
+        "Bootstrapping",
+        "Crowdfunding",
+        "Venture capital",
+        "Bank loan"
+       ],
+       "answer": "Crowdfunding",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A company keeps its recipe confidential instead of patenting it, so the formula does not have to be disclosed. Which protection is it relying on?",
+       "choices": [
+        "Patent",
+        "Utility model",
+        "Trade secret",
+        "Copyright"
+       ],
+       "answer": "Trade secret",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "An angel investor is a wealthy individual who invests personal money in early-stage startups.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "A patent protects an invention for an unlimited period as long as the product is still sold.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "Give the acronym of the Philippine government office that handles patent and trademark registration.",
+       "answer": "IPOPHL",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "IT Application Development and Emerging Technologies",
+   "lessons": [
+    {
+     "name": "Cloud Computing Service Models",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which cloud service model provides virtual machines, storage and networks that the customer manages?",
+       "choices": [
+        "SaaS",
+        "PaaS",
+        "DaaS",
+        "IaaS"
+       ],
+       "answer": "IaaS",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Gmail and Google Docs are examples of which cloud service model?",
+       "choices": [
+        "SaaS",
+        "IaaS",
+        "PaaS",
+        "FaaS"
+       ],
+       "answer": "SaaS",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which cloud deployment model is used exclusively by a single organization?",
+       "choices": [
+        "Public cloud",
+        "Private cloud",
+        "Community cloud",
+        "Hybrid cloud"
+       ],
+       "answer": "Private cloud",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A developer wants to deploy a web app by uploading only the code, without managing servers or operating systems. Which model fits best?",
+       "choices": [
+        "IaaS",
+        "On-premises hosting",
+        "PaaS",
+        "Colocation"
+       ],
+       "answer": "PaaS",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A company keeps sensitive payroll data on its own servers but runs its public website on AWS. Which deployment model is this?",
+       "choices": [
+        "Private cloud",
+        "Public cloud",
+        "Community cloud",
+        "Hybrid cloud"
+       ],
+       "answer": "Hybrid cloud",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Cloud computing lets users access computing resources over the internet on demand.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "In the IaaS model, the cloud provider is responsible for patching the customer's guest operating system.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "Give the four-letter acronym for the cloud model that runs functions in response to events, as in AWS Lambda.",
+       "answer": "FaaS",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Internet of Things",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What does IoT stand for?",
+       "choices": [
+        "Internet of Things",
+        "Integration of Technology",
+        "Input Output Terminal",
+        "Interface of Tools"
+       ],
+       "answer": "Internet of Things",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which IoT component detects physical conditions such as temperature or motion?",
+       "choices": [
+        "Actuator",
+        "Sensor",
+        "Router",
+        "Gateway"
+       ],
+       "answer": "Sensor",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which IoT component converts a control signal into a physical action, such as opening a valve?",
+       "choices": [
+        "Sensor",
+        "Repeater",
+        "Actuator",
+        "Modem"
+       ],
+       "answer": "Actuator",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A student builds a soil-moisture monitor that sends readings over Wi-Fi. Which low-cost board with built-in Wi-Fi suits this best?",
+       "choices": [
+        "Arduino Uno",
+        "Intel 8086",
+        "Zilog Z80",
+        "ESP32"
+       ],
+       "answer": "ESP32",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which lightweight publish-subscribe messaging protocol is widely used by IoT devices on low-bandwidth networks?",
+       "choices": [
+        "MQTT",
+        "FTP",
+        "SMTP",
+        "Telnet"
+       ],
+       "answer": "MQTT",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A smart thermostat that adjusts temperature based on sensor readings is an example of an IoT device.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Bluetooth Low Energy was designed to use more power than Classic Bluetooth in exchange for longer range.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes processing IoT data close to where it is generated instead of in a central cloud?",
+       "answer": "Edge computing",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Artificial Intelligence and Machine Learning",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which branch of AI lets systems learn patterns from data without being explicitly programmed for each task?",
+       "choices": [
+        "Computer graphics",
+        "Machine learning",
+        "Cloud storage",
+        "Data compression"
+       ],
+       "answer": "Machine learning",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which type of machine learning trains a model on labeled examples?",
+       "choices": [
+        "Unsupervised learning",
+        "Reinforcement learning",
+        "Supervised learning",
+        "Rule-based scripting"
+       ],
+       "answer": "Supervised learning",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In reinforcement learning, what does an agent receive from the environment to guide its learning?",
+       "choices": [
+        "Labels",
+        "Passwords",
+        "Schemas",
+        "Rewards"
+       ],
+       "answer": "Rewards",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "An online store groups customers by their buying habits without any predefined labels. Which technique is this?",
+       "choices": [
+        "Clustering",
+        "Classification",
+        "Regression",
+        "Encryption"
+       ],
+       "answer": "Clustering",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A model scores 99% accuracy on its training data but performs poorly on new data. What problem does this show?",
+       "choices": [
+        "Underfitting",
+        "Overfitting",
+        "Data encryption",
+        "Normalization"
+       ],
+       "answer": "Overfitting",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A chatbot that answers customer questions in natural language is an application of AI.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Predicting a house's selling price from its size and location is a classification problem.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "identification",
+       "q": "Give the acronym of the AI field that enables computers to understand and generate human language.",
+       "answer": "NLP",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -136,7 +136,29 @@ def connect(path: str) -> sqlite3.Connection:
 
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    refresh_stem_keys(conn)
     conn.commit()
+
+
+def refresh_stem_keys(conn: sqlite3.Connection) -> int:
+    """Recompute stored duplicate keys so older databases use the current rule.
+
+    Returns how many rows changed. Rows whose new key would clash with
+    another row keep their old key.
+    """
+    from models.item import normalize_stem
+    rows = conn.execute("SELECT id, stem, stem_key FROM items").fetchall()
+    taken = {r["stem_key"] for r in rows}
+    changed = 0
+    for r in rows:
+        key = normalize_stem(r["stem"])
+        if key == r["stem_key"] or key in taken:
+            continue
+        conn.execute("UPDATE items SET stem_key = ? WHERE id = ?", (key, r["id"]))
+        taken.discard(r["stem_key"])
+        taken.add(key)
+        changed += 1
+    return changed
 
 
 def get_db() -> sqlite3.Connection:

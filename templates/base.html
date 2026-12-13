@@ -8,8 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Kalam:wght@700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/app.css') }}">
   <script>try{var t=localStorage.getItem('ef-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   {% block head %}{% endblock %}
 </head>
@@ -34,7 +34,8 @@
   'pages.generate': ['Generate a test', 'Pick a blueprint, choose how many sets (A, B, C...) and press <b>Generate</b>. The box on the side tells you right away if there are enough questions.'],
   'pages.tests': ['Your generated tests', 'Open a test to see every set, its answer key, the print view and PDF downloads.'],
   'pages.test_detail': ['Your test is ready', 'Switch sets with the tabs. Use <b>Print</b> for paper or <b>PDF</b> to download. The answer key is under each set.'],
-  'pages.usage': ['Usage history', 'See when each question was last used and which ones appear the most. Download the list as CSV if you need it.'],
+  'pages.settings': ['Your settings', 'See your account details, switch between day and night mode, and sign out.'],
+  'pages.usage': ['Analytics: usage history', 'See when each question was last used and which ones appear the most. Download the list as CSV if you need it.'],
   'pages.reports': ['Coverage report', 'Cells marked thin need more questions. Ask instructors to write questions for those topics and difficulties.'],
   'pages.users': ['User accounts', 'Add, change or remove instructor and program chair accounts.'],
   'pages.pipeline_page': ['How imports are processed', 'Each import passes through these stages. The last run shows how many rows went in, how many were stored and why some were rejected.'],
@@ -44,37 +45,78 @@
     {{ brand_sign('side', href=url_for('pages.dashboard')) }}
     <nav class="nav">
       {# Main menu: the everyday path from questions to a printed test. #}
+      {# Menu follows the flow of the system: steps 1-5 make a test, then tools. #}
+      {% set chair = current_user.can_review() %}
       <div class="nav-group">
-        <a href="{{ url_for('pages.dashboard') }}" {% if ep == 'pages.dashboard' %}aria-current="page"{% endif %}>{{ icon('home') }} Dashboard</a>
-        <a href="{{ url_for('pages.items') }}" {% if ep in ('pages.items', 'pages.item_detail', 'pages.item_edit', 'pages.item_new') %}aria-current="page"{% endif %}>{{ icon('bank') }} Question bank</a>
-        <a href="{{ url_for('pages.import_items') }}" {% if ep in ('pages.import_items', 'pages.import_done') %}aria-current="page"{% endif %}>{{ icon('import') }} Add questions</a>
-        {% if current_user.can_review() %}
-        <a href="{{ url_for('pages.review') }}" {% if ep == 'pages.review' %}aria-current="page"{% endif %}>{{ icon('review') }} Review queue{% if pending_reviews %}<span class="count">{{ pending_reviews }}</span>{% endif %}</a>
+        <a href="{{ url_for('pages.dashboard') }}" {% if ep == 'pages.dashboard' %}aria-current="page"{% endif %}>{{ icon('house') }} Dashboard</a>
+      </div>
+      <div class="nav-group nav-steps">
+        <a href="{{ url_for('pages.import_items') }}" {% if ep in ('pages.import_items', 'pages.import_done', 'pages.import_preview', 'pages.import_back') %}aria-current="page"{% endif %}>{{ icon('add') }} Add Questions</a>
+        {% if chair %}
+        <a href="{{ url_for('pages.review') }}" {% if ep == 'pages.review' %}aria-current="page"{% endif %}>{{ icon('review') }} Review Queue</a>
+        {% else %}
+        <a href="{{ url_for('pages.items') }}" {% if ep in ('pages.items', 'pages.item_detail', 'pages.item_edit', 'pages.item_new') %}aria-current="page"{% endif %}>{{ icon('qbank') }} Question Bank</a>
         {% endif %}
-        <a href="{{ url_for('pages.tos_list') }}" {% if ep.startswith('pages.tos') %}aria-current="page"{% endif %}>{{ icon('tos') }} Test blueprints</a>
-        <a href="{{ url_for('pages.generate') }}" {% if ep == 'pages.generate' %}aria-current="page"{% endif %}>{{ icon('generate') }} Generate test</a>
-        <a href="{{ url_for('pages.tests') }}" {% if ep in ('pages.tests', 'pages.test_detail') %}aria-current="page"{% endif %}>{{ icon('tests') }} {{ 'Generated tests' if current_user.can_review() else 'My tests' }}</a>
+        <a href="{{ url_for('pages.tos_list') }}" {% if ep.startswith('pages.tos') %}aria-current="page"{% endif %}>{{ icon('grid4') }} Test Blueprints</a>
+        <a href="{{ url_for('pages.generate') }}" {% if ep == 'pages.generate' %}aria-current="page"{% endif %}>{{ icon('wand') }} Generate Test</a>
+        <a href="{{ url_for('pages.tests') }}" {% if ep in ('pages.tests', 'pages.test_detail') %}aria-current="page"{% endif %}>{{ icon('doc') }} {{ 'Generated Tests' if chair else 'My Tests' }}</a>
+      </div>
+      <div class="nav-group nav-tools">
+        {% if chair %}
+        <a href="{{ url_for('pages.items') }}" {% if ep in ('pages.items', 'pages.item_detail', 'pages.item_edit', 'pages.item_new') %}aria-current="page"{% endif %}>{{ icon('qbank') }} Question Bank</a>
+        {% else %}
+        <a href="{{ url_for('pages.topics') }}" {% if ep == 'pages.topics' %}aria-current="page"{% endif %}>{{ icon('topics') }} Subjects and Lessons</a>
+        {% endif %}
+        <a href="{{ url_for('pages.usage') }}" {% if ep == 'pages.usage' %}aria-current="page"{% endif %}>{{ icon('analytics') }} Analytics</a>
+        <a href="{{ url_for('pages.settings') }}" {% if ep == 'pages.settings' %}aria-current="page"{% endif %}>{{ icon('gear') }} Settings</a>
       </div>
       {% if current_user.can_manage_users() %}
-      <div class="nav-group nav-chair">
-        <div class="nav-sep" role="presentation"><span>Program chair</span></div>
-        <a href="{{ url_for('pages.topics') }}" {% if ep == 'pages.topics' %}aria-current="page"{% endif %}>{{ icon('topics') }} Subjects and lessons</a>
-        <a href="{{ url_for('pages.reports') }}" {% if ep == 'pages.reports' %}aria-current="page"{% endif %}>{{ icon('reports') }} Coverage report</a>
+      {% set chair_eps = ('pages.topics', 'pages.reports', 'pages.users') %}
+      <details class="nav-group nav-more nav-chair" {% if ep in chair_eps %}open{% endif %}>
+        <summary class="nav-label">{{ icon('users') }} Program Chair</summary>
+        <a href="{{ url_for('pages.topics') }}" {% if ep == 'pages.topics' %}aria-current="page"{% endif %}>{{ icon('topics') }} Subjects and Lessons</a>
+        <a href="{{ url_for('pages.reports') }}" {% if ep == 'pages.reports' %}aria-current="page"{% endif %}>{{ icon('reports') }} Coverage Report</a>
         <a href="{{ url_for('pages.users') }}" {% if ep == 'pages.users' %}aria-current="page"{% endif %}>{{ icon('users') }} Users</a>
-      </div>
+      </details>
       {% endif %}
-      {% set more_eps = ('pages.pipeline_page', 'pages.compare', 'pages.usage') + (() if current_user.can_manage_users() else ('pages.topics',)) %}
-      <details class="nav-group nav-more" {% if ep in more_eps %}open{% endif %}>
+      {% set panel_eps = ('pages.pipeline_page', 'pages.compare') %}
+      <details class="nav-group nav-more" {% if ep in panel_eps %}open{% endif %}>
         <summary class="nav-label">{{ icon('more') }} More</summary>
-        {% if not current_user.can_manage_users() %}
-        <a href="{{ url_for('pages.topics') }}" {% if ep == 'pages.topics' %}aria-current="page"{% endif %}>{{ icon('topics') }} Subjects and lessons</a>
-        {% endif %}
-        <a href="{{ url_for('pages.usage') }}" {% if ep == 'pages.usage' %}aria-current="page"{% endif %}>{{ icon('usage') }} Usage history</a>
-        <a href="{{ url_for('pages.pipeline_page') }}" {% if ep == 'pages.pipeline_page' %}aria-current="page"{% endif %}>{{ icon('pipeline') }} Import pipeline</a>
+        <a href="{{ url_for('pages.pipeline_page') }}" {% if ep == 'pages.pipeline_page' %}aria-current="page"{% endif %}>{{ icon('pipeline') }} Import Pipeline</a>
         <a href="{{ url_for('pages.architecture') }}">{{ icon('arch') }} Architecture</a>
-        <a href="{{ url_for('pages.compare') }}" {% if ep == 'pages.compare' %}aria-current="page"{% endif %}>{{ icon('compare') }} AI slop vs engineered</a>
+        <a href="{{ url_for('pages.compare') }}" {% if ep == 'pages.compare' %}aria-current="page"{% endif %}>{{ icon('compare') }} AI Slop vs Engineered</a>
       </details>
     </nav>
+    <div class="side-deco" aria-hidden="true">
+      <span class="side-divider"></span>
+      <svg class="side-plant" viewBox="0 0 130 120" width="130" height="120" focusable="false">
+        <g class="sp-back"><path d="M70 118 C70 96 74 80 88 62" /><ellipse cx="96" cy="52" rx="11" ry="21" transform="rotate(38 96 52)"/><ellipse cx="104" cy="94" rx="10" ry="19" transform="rotate(62 104 94)"/></g>
+        <g class="sp-stem"><path d="M40 120 C42 92 44 64 52 30"/></g>
+        <g class="sp-leaf l1"><ellipse cx="54" cy="24" rx="11" ry="23" transform="rotate(12 54 24)"/></g>
+        <g class="sp-leaf l2"><ellipse cx="24" cy="62" rx="11" ry="24" transform="rotate(-58 24 62)"/></g>
+        <g class="sp-leaf l3"><ellipse cx="70" cy="62" rx="11" ry="24" transform="rotate(55 70 62)"/></g>
+        <g class="sp-leaf l4"><ellipse cx="18" cy="98" rx="10" ry="22" transform="rotate(-72 18 98)"/></g>
+        <g class="sp-leaf l5"><ellipse cx="66" cy="100" rx="10" ry="21" transform="rotate(70 66 100)"/></g>
+      </svg>
+      <svg class="side-sprig" viewBox="0 0 110 150" width="110" height="150" focusable="false">
+        <defs>
+          <linearGradient id="ssg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ecc9"/><stop offset="1" stop-color="#4fc184"/></linearGradient>
+          <linearGradient id="ssgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f3df"/><stop offset="1" stop-color="#8fd7aa"/></linearGradient>
+        </defs>
+        <g class="ss-back">
+          <path class="ss-stem2" d="M84 150 C84 128 86 112 94 96"/>
+          <g class="ss-leaf b1" transform="translate(94 96) rotate(-70) scale(0.8)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssgb)"/></g><g class="ss-leaf b2" transform="translate(86 124) rotate(-20) scale(0.75)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssgb)"/></g><g class="ss-leaf b3" transform="translate(84 128) rotate(-160) scale(0.7)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssgb)"/></g>
+        </g>
+        <g class="ss-main">
+          <path class="ss-stem" d="M46 150 C46 118 48 82 58 22"/>
+          <g class="ss-leaf m1" transform="translate(58 22) rotate(-80) scale(1)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g>
+          <g class="ss-leaf m2" transform="translate(54 52) rotate(-30) scale(1.05)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g><g class="ss-leaf m3" transform="translate(53 56) rotate(-150) scale(1.05)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g>
+          <g class="ss-leaf m4" transform="translate(50 84) rotate(-18) scale(1.1)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g><g class="ss-leaf m5" transform="translate(49 90) rotate(-165) scale(1.1)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g>
+          <g class="ss-leaf m6" transform="translate(47 116) rotate(-12) scale(1)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g><g class="ss-leaf m7" transform="translate(47 122) rotate(-172) scale(1)"><path d="M0 0 C6 -15 25 -19 36 -3 C26 10 8 10 0 0Z" fill="url(#ssg)"/></g>
+        </g>
+        <path class="ss-star" d="M96 4 C97 12 98 13 106 14 C98 15 97 16 96 24 C95 16 94 15 86 14 C94 13 95 12 96 4Z"/>
+      </svg>
+    </div>
     <div class="sidebar-foot">
       <div class="me">
         <span class="avatar" aria-hidden="true">{{ current_user.initials }}<span class="online"></span></span>
@@ -96,19 +138,38 @@
       <form class="nt-search" action="{{ url_for('pages.items') }}" method="get" role="search">
         {{ icon('search') }}<label class="sr-only" for="nt-q">Search questions</label>
         <input id="nt-q" name="q" type="search" autocomplete="off" placeholder="Search questions..." value="{{ request.args.get('q', '') if ep == 'pages.items' else '' }}">
+        <kbd class="nt-kbd" aria-hidden="true">Ctrl + K</kbd>
       </form>
       <div class="nt-top-right">
         {% if current_user.can_review() %}
         <a class="nt-bell" href="{{ url_for('pages.review') }}" aria-label="Review queue, {{ pending_reviews or 0 }} waiting">{{ icon('bell') }}{% if pending_reviews %}<span class="nt-bell-dot">{{ pending_reviews }}</span>{% endif %}</a>
+        {% else %}
+        <a class="nt-bell" href="{{ url_for('pages.items', status='pending', mine='1') }}" aria-label="Your questions waiting for approval: {{ my_pending or 0 }}">{{ icon('bell') }}{% if my_pending %}<span class="nt-bell-dot">{{ my_pending }}</span>{% endif %}</a>
         {% endif %}
         <button class="nt-icon-btn" data-theme-toggle aria-label="Toggle night mode">{{ icon('moon') }}</button>
-        <span class="nt-avatar" title="{{ current_user.full_name }} · {{ current_user.role_label }}">{{ current_user.initials }}</span>
+        <details class="nt-me">
+          <summary aria-label="Account menu for {{ current_user.full_name }}"><span class="nt-avatar">{{ current_user.initials }}</span>{{ icon('down') }}</summary>
+          <div class="nt-me-menu">
+            <div class="nt-me-head"><b>{{ current_user.full_name }}</b><span>{{ current_user.role_label }}</span></div>
+            <a href="{{ url_for('pages.tests') }}">{{ icon('tests') }} {{ 'Generated tests' if current_user.can_review() else 'My tests' }}</a>
+            <a href="{{ url_for('pages.items', mine='1') }}">{{ icon('bank') }} My questions</a>
+            <form method="post" action="{{ url_for('pages.logout') }}" data-confirm-signout>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">{{ icon('logout') }} Sign out</button>
+            </form>
+          </div>
+        </details>
       </div>
     </div>
     <main id="main" class="content">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-          <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else 'info') }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+          {% if category == 'error' %}
+          <div class="alert alert-error" role="alert">{{ message }}</div>
+          {% else %}
+          {# Confirmations pop up as a toast (app.js); shown inline if scripts are off. #}
+          <div class="alert alert-{{ 'success' if category == 'success' else 'info' }}" role="status" data-flash-toast>{{ message }}</div>
+          {% endif %}
         {% endfor %}
       {% endwith %}
       {% if ep in guides %}
@@ -134,7 +195,7 @@
     <button class="btn btn-danger" type="button" data-ok>Delete</button>
   </form>
 </dialog>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ asset('js/app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -5,18 +5,63 @@ from models.exceptions import NotFoundError, PermissionDeniedError
 from services.generator import PART_TITLES
 
 
-def list_tests(conn, user=None, limit=100) -> list:
+_TEST_SORTS = {
+    "newest": "t.id DESC",
+    "oldest": "t.id ASC",
+    "title": "t.title COLLATE NOCASE ASC, t.id DESC",
+    "items": "item_count DESC, t.id DESC",
+}
+
+
+def list_tests(conn, user=None, limit=100, q=None, mode=None, tos_id=None, created_by=None,
+               date_from=None, date_to=None, sort="newest", offset=0) -> list:
+    """Generated tests the user may see, newest first. Optional filters combine (AND)."""
     sql = """SELECT t.*, u.full_name AS created_by_name, tos.title AS tos_title,
                     (SELECT COUNT(*) FROM item_usage iu WHERE iu.test_id = t.id) AS item_count
              FROM tests t LEFT JOIN users u ON u.id = t.created_by
              LEFT JOIN tos ON tos.id = t.tos_id"""
-    params = []
-    if user is not None and not user.can_review():
-        sql += " WHERE t.created_by = ?"
-        params.append(user.id)
-    sql += " ORDER BY t.id DESC LIMIT ?"
-    params.append(int(limit))
+    where, params = _test_filters(user, q, mode, tos_id, created_by, date_from, date_to)
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY " + _TEST_SORTS.get(sort, _TEST_SORTS["newest"]) + " LIMIT ? OFFSET ?"
+    params += [int(limit), max(0, int(offset))]
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+
+def count_tests(conn, user=None, q=None, mode=None, tos_id=None, created_by=None,
+                date_from=None, date_to=None) -> int:
+    """How many tests match the same filters as list_tests (for paging)."""
+    where, params = _test_filters(user, q, mode, tos_id, created_by, date_from, date_to)
+    sql = "SELECT COUNT(*) FROM tests t LEFT JOIN tos ON tos.id = t.tos_id"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    return conn.execute(sql, params).fetchone()[0]
+
+
+def _test_filters(user, q, mode, tos_id, created_by, date_from, date_to):
+    where, params = [], []
+    if user is not None and not user.can_review():
+        where.append("t.created_by = ?")
+        params.append(user.id)
+    if q:
+        where.append("(t.title LIKE ? OR tos.title LIKE ?)")
+        params += [f"%{q.strip()}%", f"%{q.strip()}%"]
+    if mode in ("shuffle", "unique"):
+        where.append("t.mode = ?")
+        params.append(mode)
+    if tos_id:
+        where.append("t.tos_id = ?")
+        params.append(int(tos_id))
+    if created_by:
+        where.append("t.created_by = ?")
+        params.append(int(created_by))
+    if date_from:
+        where.append("date(t.created_at) >= date(?)")
+        params.append(date_from)
+    if date_to:
+        where.append("date(t.created_at) <= date(?)")
+        params.append(date_to)
+    return where, params
 
 
 def get_test(conn, test_id: int, user=None, include_key=True) -> dict:
@@ -75,7 +120,9 @@ def delete_test(conn, test_id: int, user) -> None:
     conn.commit()
 
 
-def usage_log(conn, limit=200, item_id=None, user_id=None) -> list:
+def usage_log(conn, limit=200, item_id=None, user_id=None, q=None, topic_id=None,
+              difficulty=None, date_from=None, date_to=None, test_state=None) -> list:
+    """Usage history, newest first. Every filter is optional and they combine (AND)."""
     sql = """SELECT u.id, u.item_id, u.test_id, u.set_label, u.used_at,
                     i.stem, i.difficulty, tp.name AS topic_name, t.title AS test_title,
                     us.full_name AS used_by_name
@@ -90,6 +137,31 @@ def usage_log(conn, limit=200, item_id=None, user_id=None) -> list:
     if user_id:
         where.append("u.used_by = ?")
         params.append(int(user_id))
+    if q:
+        q = str(q).strip()
+        if q.lstrip("#").isdigit():
+            where.append("u.item_id = ?")
+            params.append(int(q.lstrip("#")))
+        else:
+            where.append("(i.stem LIKE ? OR t.title LIKE ?)")
+            params += [f"%{q}%", f"%{q}%"]
+    if topic_id:
+        # A unit also matches the lessons under it.
+        where.append("(i.topic_id = ? OR tp.parent_id = ?)")
+        params += [int(topic_id), int(topic_id)]
+    if difficulty:
+        where.append("i.difficulty = ?")
+        params.append(difficulty)
+    if date_from:
+        where.append("date(u.used_at) >= date(?)")
+        params.append(date_from)
+    if date_to:
+        where.append("date(u.used_at) <= date(?)")
+        params.append(date_to)
+    if test_state == "live":
+        where.append("t.id IS NOT NULL")
+    elif test_state == "deleted":
+        where.append("t.id IS NULL")
     if where:
         sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY u.used_at DESC, u.id DESC LIMIT ?"

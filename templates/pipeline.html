@@ -55,7 +55,7 @@ flowchart LR
   {% if run %}
   <div class="card-head">
     <h2>Run #{{ run.id }}: {{ run.source }}</h2>
-    <span>{{ status_badge(run.status) }} <span class="small muted">{{ run.started_at|dt('%b %d, %Y %H:%M') }} UTC &middot; {{ run.duration_ms }} ms{% if run.triggered_by_name %} &middot; by {{ run.triggered_by_name }}{% endif %}</span></span>
+    <span>{{ status_badge(run.status) }} <span class="small muted">{{ run.started_at|dt('%b %d, %Y %H:%M') }} &middot; {{ run.duration_ms }} ms{% if run.triggered_by_name %} &middot; by {{ run.triggered_by_name }}{% endif %}</span></span>
   </div>
   <div class="stages">
     {% for s in run.stages %}

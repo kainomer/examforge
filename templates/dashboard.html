@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, plant_books %}
+{% from "_macros.html" import icon %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 {% set s = summary %}
@@ -18,34 +18,56 @@
     <span class="nt-underline" aria-hidden="true"></span>
     <p class="small muted nt-role">{{ current_user.dashboard_title() }}</p>
   </div>
-  {{ plant_books() }}
+  {# The mockup picture, rebuilt from separate pieces so the plants sway, the star twinkles and the sun glows. #}
+  <div class="nt-art" aria-hidden="true">
+    <span class="art-sun"></span>
+    <img class="art-plant-left" src="{{ url_for('static', filename='img/dash/hero-plant-left.webp') }}" alt="">
+    <img class="art-sprout" src="{{ url_for('static', filename='img/dash/hero-sprout.webp') }}" alt="">
+    <img class="art-books" src="{{ url_for('static', filename='img/dash/hero-books.webp') }}" alt="">
+    <img class="art-leaves-right" src="{{ url_for('static', filename='img/dash/hero-leaves-right.webp') }}" alt="">
+    <img class="art-star" src="{{ url_for('static', filename='img/dash/hero-star.webp') }}" alt="">
+    <span class="art-dot d1"></span><span class="art-dot d2"></span><span class="art-dot d3"></span>
+  </div>
 </section>
+
 
 <div class="nt-stats">
   <a class="nt-stat green" href="{{ url_for('pages.items') }}">
-    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('bank') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
-    <div class="nt-stat-value" data-count="{{ n_items }}">{{ '{:,}'.format(n_items) }}</div>
-    <div class="nt-stat-label">{{ 'Total questions' if is_chair else 'My questions' }}
-      {% if new_items and is_chair %}<span class="nt-up">&uarr; {{ new_items }} this month</span>{% endif %}</div>
+    <span class="nt-stat-icon">{{ icon('bank') }}</span>
+    <span class="nt-stat-body">
+      <span class="nt-stat-value" data-count="{{ n_items }}">{{ '{:,}'.format(n_items) }}</span>
+      <span class="nt-stat-label">{{ 'Total questions' if is_chair else 'My questions' }}
+        {% if new_items and is_chair %}<span class="nt-up">&uarr; {{ new_items }} this month</span>{% endif %}</span>
+    </span>
+    <span class="nt-stat-go">{{ icon('chevron') }}</span>
   </a>
   <a class="nt-stat yellow" href="{{ url_for('pages.tests') }}">
-    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('tests') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
-    <div class="nt-stat-value" data-count="{{ n_tests }}">{{ n_tests }}</div>
-    <div class="nt-stat-label">{{ 'Tests created' if is_chair else 'My tests' }}
-      {% if new_tests and is_chair %}<span class="nt-up">&uarr; {{ new_tests }} this month</span>{% endif %}</div>
+    <span class="nt-stat-icon">{{ icon('tests') }}</span>
+    <span class="nt-stat-body">
+      <span class="nt-stat-value" data-count="{{ n_tests }}">{{ n_tests }}</span>
+      <span class="nt-stat-label">{{ 'Tests created' if is_chair else 'My tests' }}
+        {% if new_tests and is_chair %}<span class="nt-up">&uarr; {{ new_tests }} this month</span>{% endif %}</span>
+    </span>
+    <span class="nt-stat-go">{{ icon('chevron') }}</span>
   </a>
   {% if is_chair %}
   <a class="nt-stat orange" href="{{ url_for('pages.review') }}">
-    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('trophy') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
-    <div class="nt-stat-value">{{ approval }}%</div>
-    <div class="nt-stat-label">Approved and ready
-      {% if s.items_pending %}<span class="nt-wait">{{ s.items_pending }} waiting for review</span>{% endif %}</div>
+    <span class="nt-stat-icon">{{ icon('check') }}</span>
+    <span class="nt-stat-body">
+      <span class="nt-stat-value">{{ approval }}%</span>
+      <span class="nt-stat-label">Approved and ready
+        {% if s.items_pending %}<span class="nt-wait">{{ s.items_pending }} waiting for review</span>{% endif %}</span>
+    </span>
+    <span class="nt-stat-go">{{ icon('chevron') }}</span>
   </a>
   {% else %}
   <a class="nt-stat orange" href="{{ url_for('pages.items', status='pending', mine='1') }}">
-    <div class="nt-stat-top"><span class="nt-stat-icon">{{ icon('review') }}</span><span class="nt-trend">{{ icon('trend') }}</span></div>
-    <div class="nt-stat-value" data-count="{{ s.my_pending }}">{{ s.my_pending }}</div>
-    <div class="nt-stat-label">Waiting for approval</div>
+    <span class="nt-stat-icon">{{ icon('check') }}</span>
+    <span class="nt-stat-body">
+      <span class="nt-stat-value" data-count="{{ s.my_pending }}">{{ s.my_pending }}</span>
+      <span class="nt-stat-label">Waiting for approval</span>
+    </span>
+    <span class="nt-stat-go">{{ icon('chevron') }}</span>
   </a>
   {% endif %}
 </div>
@@ -53,16 +75,43 @@
 <div class="nt-row">
   <section class="card nt-chart" aria-labelledby="chart-title">
     <div class="nt-card-head">
-      <div><h2 id="chart-title">Performance overview</h2><p class="small muted">Last 6 months</p></div>
-      <div class="nt-legend small"><span class="dot q"></span> Questions added <span class="dot t"></span> Tests created</div>
+      <h2 id="chart-title"><span class="nt-h-icon">{{ icon('bars') }}</span> Performance overview</h2>
+      <div class="nt-range" role="group" aria-label="Chart period">
+        <button type="button" data-range="6m" aria-pressed="true">Last 6 months</button>
+        <button type="button" data-range="1y" aria-pressed="false">Last year</button>
+        <button type="button" data-range="all" aria-pressed="false">All time</button>
+      </div>
     </div>
-    <div class="nt-chart-box">
-      <canvas id="chart-activity" role="img" aria-label="Questions added per month: {% for l in monthly.labels %}{{ l }} {{ monthly.questions[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}. Tests created per month: {% for l in monthly.labels %}{{ l }} {{ monthly.tests[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}."></canvas>
+    <div class="nt-chart-grid">
+      <div>
+        <div class="nt-legend small"><span class="dot q"></span> Questions added <span class="dot t"></span> Tests created</div>
+        <div class="nt-chart-box">
+          <canvas id="chart-activity" role="img" aria-label="Questions added per month: {% for l in monthly.labels %}{{ l }} {{ monthly.questions[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}. Tests created per month: {% for l in monthly.labels %}{{ l }} {{ monthly.tests[loop.index0] }}{{ ', ' if not loop.last }}{% endfor %}."></canvas>
+        </div>
+      </div>
+      <div class="nt-subjects">
+        <h3>Questions by subject</h3>
+        {% if subjects.total %}
+        <div class="nt-donut-wrap">
+          <div class="nt-donut">
+            <canvas id="chart-subjects" role="img" aria-label="Questions by subject: {% for p in subjects.parts %}{{ p.name }} {{ p.pct }}%{{ ', ' if not loop.last }}{% endfor %}."></canvas>
+            <div class="nt-donut-total"><b>{{ '{:,}'.format(subjects.total) }}</b><span>Total questions</span></div>
+          </div>
+          <ul class="nt-donut-legend">
+            {% for p in subjects.parts %}
+            <li><span class="dot c{{ loop.index }}"></span><span class="nt-dl-name" title="{{ p.name }}">{{ p.name }}</span><b>{{ p.pct }}%</b></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% else %}
+        <p class="small muted">No questions yet.</p>
+        {% endif %}
+      </div>
     </div>
   </section>
 
   <section class="card nt-actions" aria-labelledby="actions-title">
-    <h2 id="actions-title">Quick actions</h2>
+    <h2 id="actions-title"><span class="nt-h-icon">{{ icon('bolt') }}</span> Quick actions</h2>
     <a class="nt-action" href="{{ url_for('pages.item_new') }}"><span class="nt-action-icon">{{ icon('plus') }}</span> Add question {{ icon('chevron') }}</a>
     <a class="nt-action" href="{{ url_for('pages.import_items') }}"><span class="nt-action-icon">{{ icon('import') }}</span> Upload a question file {{ icon('chevron') }}</a>
     <a class="nt-action" href="{{ url_for('pages.generate') }}"><span class="nt-action-icon">{{ icon('play') }}</span> Generate test {{ icon('chevron') }}</a>
@@ -74,33 +123,58 @@
   </section>
 </div>
 
-<section class="card nt-activity" aria-labelledby="activity-title">
-  <div class="nt-card-head">
-    <h2 id="activity-title">Recent activity</h2>
-    <a class="nt-viewall" href="{{ url_for('pages.usage') }}">View all {{ icon('arrow') }}</a>
-  </div>
-  {% if activity %}
-  <ul class="nt-feed">
-    {% for a in activity %}
-    <li>
-      {% if a.kind == 'test' %}
-      <span class="nt-feed-icon orange">{{ icon('tests') }}</span>
-      <div><a href="{{ url_for('pages.test_detail', test_id=a.ref) }}">New test &ldquo;{{ a.title }}&rdquo; was generated</a>
-      {% elif a.kind == 'import' %}
-      <span class="nt-feed-icon green">{{ icon('import') }}</span>
-      <div><span>{{ a.ref }} question{{ '' if a.ref == 1 else 's' }} imported from {{ {'file': 'a file', 'csv': 'a CSV file', 'trivia': 'Open Trivia DB'}.get(a.title, a.title) }}</span>
-      {% else %}
-      <span class="nt-feed-icon yellow">{{ icon('edit') }}</span>
-      <div><a href="{{ url_for('pages.item_detail', item_id=a.ref) }}">New question: {{ a.title|preview }}</a>
-      {% endif %}
-        <span class="small muted">{{ a.who or 'Someone' }} &middot; <time data-ago="{{ a.at }}">{{ a.at|dt('%b %d, %Y %H:%M') }}</time></span></div>
-    </li>
+{% if next_steps %}
+<section class="card nt-next" aria-labelledby="next-title">
+  <h2 id="next-title">Next step</h2>
+  <ul>
+    {% for s in next_steps %}
+    <li class="nx-{{ s.tone }}"><span class="nx-dot" aria-hidden="true"></span><span class="nx-text">{{ s.text }}</span>
+      <a class="btn btn-sm {{ 'btn-primary' if loop.first }}" href="{{ url_for(s.href, **s.args) }}">{{ s.cta }}</a></li>
     {% endfor %}
   </ul>
-  {% else %}
-  <div class="empty">{{ icon('empty') }}<p>No activity yet. <a href="{{ url_for('pages.item_new') }}">Add your first question</a>.</p></div>
-  {% endif %}
 </section>
+{% endif %}
+
+<div class="nt-row nt-row-bottom">
+  <section class="card nt-recent" aria-labelledby="recent-title">
+    <div class="nt-card-head">
+      <h2 id="recent-title"><span class="nt-h-icon">{{ icon('clipboard') }}</span> Recently created tests</h2>
+      <a class="nt-viewall" href="{{ url_for('pages.tests') }}">View all {{ icon('arrow') }}</a>
+    </div>
+    {% if recent_tests %}
+    <ul class="nt-tests">
+      {% for t in recent_tests %}
+      <li>
+        <span class="nt-test-icon">{{ icon('tests') }}</span>
+        <a class="nt-test-title" href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ t.title }}</a>
+        <span class="nt-test-date">{{ t.created_at|dt('%b %d, %Y') }} &bull; {{ t.created_at|dt('%I:%M %p') }}</span>
+        <span class="nt-pill {{ 'p-green' if t.mode == 'shuffle' else 'p-purple' }}">{{ t.num_sets }} set{{ 's' if t.num_sets != 1 }} &middot; {{ 'Shuffled' if t.mode == 'shuffle' else 'Unique' }}</span>
+        <details class="nt-kebab">
+          <summary aria-label="Options for {{ t.title }}">{{ icon('kebab') }}</summary>
+          <div class="nt-kebab-menu">
+            <a href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ icon('tests') }} Open</a>
+            <a href="{{ url_for('pages.test_print', test_id=t.id, label='A') }}">{{ icon('print') }} Print Set A</a>
+            <a href="{{ url_for('pages.test_pdf', test_id=t.id, label='A') }}">{{ icon('download') }} Download PDF</a>
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">{{ icon('empty') }}<p>No tests yet. <a href="{{ url_for('pages.generate') }}">Generate your first test</a>.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="nt-cheer" aria-labelledby="cheer-title">
+    <div class="nt-cheer-text">
+      <h2 id="cheer-title">Keep going!</h2>
+      <p>{% if is_chair %}{{ s.items_pending }} question{{ 's' if s.items_pending != 1 }} waiting for your review.{% else %}You have written {{ s.my_items }} question{{ 's' if s.my_items != 1 }} so far.{% endif %}</p>
+      <a class="nt-cheer-btn" href="{{ url_for('pages.review') if is_chair else url_for('pages.items', mine='1') }}">View details {{ icon('arrow') }}</a>
+    </div>
+    <span class="cheer-spark k1" aria-hidden="true"></span><span class="cheer-spark k2" aria-hidden="true"></span><span class="cheer-spark k3" aria-hidden="true"></span>
+    <img class="nt-cheer-img" src="{{ url_for('static', filename='img/dash/bear.webp') }}" alt="" width="227" height="216">
+  </section>
+</div>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -121,23 +195,35 @@
   const v = function (n) { return css.getPropertyValue(n).trim(); };
   Chart.defaults.font.family = v('--font-body');
   Chart.defaults.color = v('--muted');
+  const ranges = {{ ranges|tojson }};
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const card = document.querySelector('.nt-chart');
+  // Lines rise point by point from the bottom, one after the other.
+  const rise = calm ? false : {
+    y: { type: 'number', easing: 'easeOutCubic', duration: 900,
+         from: function (c) { return c.chart.scales.y ? c.chart.scales.y.getPixelForValue(0) : 0; },
+         delay: function (c) { return c.type === 'data' && c.mode === 'default' ? c.dataIndex * 90 + c.datasetIndex * 220 : 0; } }
+  };
+  function build() {
+  if (card) card.classList.add('nt-in');
   const ctx = document.getElementById('chart-activity');
   const fill = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
   fill.addColorStop(0, 'rgba(34, 176, 122, .22)');
   fill.addColorStop(1, 'rgba(34, 176, 122, 0)');
-  new Chart(ctx, {
+  const chart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: {{ monthly.labels|tojson }},
+      labels: ranges['6m'].labels,
       datasets: [
-        { label: 'Questions added', data: {{ monthly.questions|tojson }}, borderColor: '#22b07a', backgroundColor: fill,
+        { label: 'Questions added', data: ranges['6m'].questions, borderColor: '#22b07a', backgroundColor: fill,
           fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#22b07a', pointBorderColor: '#fff', pointBorderWidth: 2 },
-        { label: 'Tests created', data: {{ monthly.tests|tojson }}, borderColor: '#f2b33d', backgroundColor: '#f2b33d',
+        { label: 'Tests created', data: ranges['6m'].tests, borderColor: '#f2b33d', backgroundColor: '#f2b33d',
           tension: .4, borderWidth: 3, pointRadius: 5, pointBorderColor: '#fff', pointBorderWidth: 2, yAxisID: 'y1' }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      animations: rise || undefined, animation: calm ? false : { duration: 900 },
       plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f3d2b', padding: 10, cornerRadius: 10 } },
       scales: {
         x: { grid: { display: false } },
@@ -146,6 +232,71 @@
       }
     }
   });
+  document.querySelectorAll('[data-range]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const r = ranges[btn.dataset.range];
+      document.querySelectorAll('[data-range]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      chart.data.labels = r.labels;
+      chart.data.datasets[0].data = r.questions;
+      chart.data.datasets[1].data = r.tests;
+      const many = r.labels.length > 12;
+      chart.data.datasets.forEach(function (d) { d.pointRadius = many ? 2 : 5; });
+      chart.update();
+    });
+  });
+
+  const donut = document.getElementById('chart-subjects');
+  if (donut) {
+    const parts = {{ subjects.parts|tojson }};
+    const mid = document.querySelector('.nt-donut-total');
+    const midNum = mid && mid.querySelector('b'), midLbl = mid && mid.querySelector('span');
+    const allNum = midNum ? midNum.textContent : '', allLbl = midLbl ? midLbl.textContent : '';
+    let shown = -2;
+    function showPart(i) {
+      if (i === shown || !mid) return;
+      shown = i;
+      document.querySelectorAll('.nt-donut-legend li').forEach(function (li, j) { li.classList.toggle('is-hot', j === i); });
+      mid.classList.toggle('is-part', i >= 0);
+      if (i < 0) { midNum.textContent = {{ '{:,}'.format(subjects.total)|tojson }}; midLbl.textContent = allLbl; return; }
+      midNum.textContent = parts[i].n.toLocaleString();
+      midLbl.textContent = parts[i].name;
+    }
+    new Chart(donut, {
+      type: 'doughnut',
+      data: { labels: parts.map(function (p) { return p.name; }),
+              datasets: [{ data: parts.map(function (p) { return p.n; }),
+                           backgroundColor: ['#3ccf8e', '#f6c94c', '#c9b8f0', '#f7b6c8'].slice(0, parts.length),
+                           borderColor: v('--surface') || '#fff', borderWidth: 3, hoverOffset: 4 }] },
+      options: { cutout: '66%', responsive: true, maintainAspectRatio: false,
+                 animation: calm ? false : { animateRotate: true, animateScale: true, duration: 1200, easing: 'easeOutQuart' },
+                 // No pop-up box (it does not fit inside the ring). Hovering a slice shows it in the middle instead.
+                 plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                 onHover: function (e, els) { showPart(els.length ? els[0].index : -1); } }
+    });
+    donut.addEventListener('mouseleave', function () { showPart(-1); });
+    document.querySelectorAll('.nt-donut-legend li').forEach(function (li, i) {
+      li.addEventListener('mouseenter', function () { showPart(i); });
+      li.addEventListener('mouseleave', function () { showPart(-1); });
+    });
+  }
+  // The total in the middle of the donut counts up.
+  const total = document.querySelector('.nt-donut-total b');
+  if (total && !calm) {
+    const end = parseInt(total.textContent.replace(/,/g, ''), 10) || 0, t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / 1100), eased = 1 - Math.pow(1 - k, 3);
+      total.textContent = Math.round(end * eased).toLocaleString();
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  }
+  // Start the motion when the Performance overview comes into view.
+  if (card && 'IntersectionObserver' in window && !calm) {
+    const seen = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); build(); }
+    }, { threshold: 0.25 });
+    seen.observe(card);
+  } else { build(); }
   document.addEventListener('themechange', function () { window.location.reload(); });
 })();
 </script>

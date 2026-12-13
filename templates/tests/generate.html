@@ -6,15 +6,97 @@
 <div class="page-head">
   <div>
     <h1>Generate a randomized test</h1>
-    <p>Make a printable test from questions already in the bank. Pick the subject and its blueprint; NexTest picks approved questions at random and builds each set with its own order and answer key. To add questions or a new subject, use <a href="{{ url_for('pages.import_items') }}">Add questions</a> first.</p>
+    <p>Make a printable test from approved questions in the bank. <b>Quick test</b>: tick the lessons, say how many questions, and generate. Or use a saved blueprint. NexTest picks the questions at random and builds each set with its own order and answer key.</p>
   </div>
 </div>
-{% if not tos_list %}
-<div class="card empty">{{ icon('empty') }}<p>You need a test blueprint first.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create a blueprint</a></div>
-{% else %}
-<form id="gen-form" class="grid grid-detail" novalidate>
+<form id="gen-form" class="grid grid-detail" novalidate data-start-mode="{{ start_mode }}">
   <div class="card stack">
     <div id="gen-error" role="alert" hidden></div>
+    <div class="up-mode gen-mode" role="tablist" aria-label="How to make the test">
+      <button type="button" role="tab" data-gen-mode="quick" aria-selected="true">{{ icon('bolt') }} Quick test</button>
+      <button type="button" role="tab" data-gen-mode="blueprint" aria-selected="false">{{ icon('grid4') }} Use a saved blueprint</button>
+    </div>
+
+    {# ---------- Quick test: lessons + how many + difficulty mix ---------- #}
+    <div class="gen-panel" data-gen-panel="quick">
+      <div class="form-grid">
+        <div class="field">
+          <label for="q-subject">Subject</label>
+          <select id="q-subject">
+            <option value="">All subjects</option>
+            {% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-find">Find a lesson</label>
+          <input id="q-find" type="search" placeholder="Type part of a lesson name" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <div class="q-lessons-head"><span class="label" id="q-lessons-label">Lessons to include</span>
+          <span class="small muted" id="q-picked">None chosen yet</span>
+          <button type="button" class="link-btn" id="q-all">Tick all shown</button>
+          <button type="button" class="link-btn" id="q-none">Clear</button></div>
+        <div class="q-lessons" role="group" aria-labelledby="q-lessons-label">
+          {% for g in topic_groups %}
+          <div class="q-unit" data-subject="{{ g.unit.subject }}">
+            <div class="q-unit-name">{{ g.unit.name }}{% if g.unit.subject and g.unit.subject != g.unit.name %} <span class="muted">· {{ g.unit.subject }}</span>{% endif %}</div>
+            {% for t in g.topics %}
+            {% set c = lesson_counts.get(t.id, {'easy': 0, 'average': 0, 'difficult': 0, 'total': 0}) %}
+            <label class="q-lesson {{ 'is-empty' if not c.total }}" data-name="{{ t.name|lower }}"
+                   data-easy="{{ c.easy }}" data-average="{{ c.average }}" data-difficult="{{ c.difficult }}">
+              <input type="checkbox" name="topic_ids" value="{{ t.id }}" {% if not c.total %}disabled{% endif %}>
+              <span class="ql-name">{{ t.name }}</span>
+              {% if c.total %}
+              <span class="ql-count"><b>{{ c.total }}</b> approved</span>
+              <span class="ql-diff" title="Easy / Average / Difficult"><i class="d-e">{{ c.easy }}</i><i class="d-a">{{ c.average }}</i><i class="d-d">{{ c.difficult }}</i></span>
+              {% else %}
+              <span class="ql-count ql-none">No approved questions yet</span>
+              {% endif %}
+            </label>
+            {% endfor %}
+          </div>
+          {% endfor %}
+          <p class="small muted q-nothing" hidden>No lesson matches.</p>
+        </div>
+        <div class="hint">The numbers are approved questions: <i class="d-e">easy</i> <i class="d-a">average</i> <i class="d-d">difficult</i>. Lessons with none cannot be ticked yet. <a href="{{ url_for('pages.import_items') }}">Add questions</a></div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="q-total">How many questions</label>
+          <input id="q-total" name="total_items" type="number" min="5" max="150" value="20">
+          <div class="hint">From 5 to 150. They are shared evenly across the lessons you tick.</div>
+        </div>
+        <div class="field">
+          <div class="mix-head"><span class="label" id="mix-label">Difficulty</span>
+            <span class="mix-legend" aria-hidden="true"><i class="dot d-e"></i>Easy <i class="dot d-a"></i>Average <i class="dot d-d"></i>Difficult</span></div>
+          <div class="mix-pick" role="radiogroup" aria-labelledby="mix-label">
+            <div class="mix-mixes">
+              {% for key, name, e, a, d in [('easier', 'Easier', 50, 30, 20), ('balanced', 'Balanced', 30, 50, 20), ('harder', 'Harder', 20, 40, 40)] %}
+              <label class="mix-opt" title="{{ e }}% easy, {{ a }}% average, {{ d }}% difficult">
+                <input type="radio" name="mix" value="{{ key }}" data-split="{{ e }},{{ a }},{{ d }}" {% if key == 'balanced' %}checked{% endif %}>
+                <span><b>{{ name }}</b><span class="mix-bar" aria-hidden="true"><i class="d-e" style="flex:{{ e }}"></i><i class="d-a" style="flex:{{ a }}"></i><i class="d-d" style="flex:{{ d }}"></i></span>
+                  <span class="mix-pct"><i class="t-e">{{ e }}%</i><i class="t-a">{{ a }}%</i><i class="t-d">{{ d }}%</i></span></span>
+              </label>
+              {% endfor %}
+            </div>
+            <div class="mix-only"><span class="small muted">Or only:</span>
+              {% for key, name, cls in [('easy', 'Easy', 'd-e'), ('average', 'Average', 'd-a'), ('difficult', 'Difficult', 'd-d')] %}
+              <label class="mix-chip"><input type="radio" name="mix" value="{{ key }}" data-split="{{ '100,0,0' if key == 'easy' else ('0,100,0' if key == 'average' else '0,0,100') }}"><span><i class="dot {{ cls }}"></i>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+            <div class="mix-count" id="mix-count" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="q-summary" id="q-summary" aria-live="polite" hidden></div>
+    </div>
+
+    {# ---------- Saved blueprint ---------- #}
+    <div class="gen-panel" data-gen-panel="blueprint" hidden>
+    {% if not tos_list %}
+    <div class="alert alert-info">You have no saved blueprint yet. Use <b>Quick test</b>, or <a href="{{ url_for('pages.tos_new') }}">create a blueprint</a>.</div>
+    {% endif %}
     <div class="form-grid">
       <div class="field">
         <label for="subject-filter">Subject</label>
@@ -56,9 +138,11 @@
       <span>There is no blueprint for <b data-subject-name></b> yet. A blueprint tells NexTest how many questions to take from each lesson.</span>
       <a class="btn btn-sm btn-primary" id="new-tos-link" href="{{ url_for('pages.tos_new') }}">{{ icon('plus') }} Create a blueprint for this subject</a>
     </div>
+    </div>{# end saved blueprint panel #}
+
     <div class="field">
       <label for="title">Test title</label>
-      <input id="title" name="title" type="text" maxlength="160" placeholder="Uses the blueprint title if left blank">
+      <input id="title" name="title" type="text" maxlength="160" placeholder="Uses the lesson names or the blueprint title if left blank">
     </div>
     <div class="form-grid">
       <div class="field">
@@ -84,7 +168,7 @@
       <div class="field">
         <label for="seed">Random seed (optional)</label>
         <input id="seed" name="seed" type="number" min="1" placeholder="Leave blank for a new random test">
-        <div class="hint">Use the same seed to rebuild the same selection.</div>
+        <div class="hint">The same seed and settings rebuild the same selection. To rebuild a saved test, set excluded days to 0, since its questions now count as recently used.</div>
       </div>
     </div>
     <label class="check"><input type="checkbox" name="allow_reuse" value="1"> If a cell runs short, reuse the least recently used items instead of stopping</label>
@@ -95,7 +179,6 @@
     <div id="availability"><div class="avail-empty"><div class="avail-ill">{{ icon('generate') }}</div><strong>No blueprint chosen yet</strong><span class="small">Pick a blueprint on the left and we will check if the bank has enough questions.</span><ol><li>Choose a blueprint</li><li>Check the numbers here</li><li>Press Generate test</li></ol></div></div>
   </aside>
 </form>
-{% endif %}
 {% endblock %}
 {% block scripts %}
 <script>
@@ -106,29 +189,131 @@
   const EMPTY_AVAIL = box.innerHTML;
   const errorBox = document.getElementById('gen-error');
 
+  function render(data) {
+    const short = data.cells.filter(function (c) { return !c.ok; });
+    const hard = data.cells.filter(function (c) { return !c.ok_with_reuse; });
+    let html = '<p class="small"><strong>' + data.tos.total_items + ' questions</strong> across ' + data.cells.length + ' lesson and difficulty cells.</p>';
+    if (!short.length) html += '<div class="alert alert-success">Enough fresh questions for every cell. Ready to generate.</div>';
+    else if (!hard.length) html += '<div class="alert alert-warn">' + short.length + ' cell(s) need recently used questions. Tick "reuse" below or lower the days.</div>';
+    else html += '<div class="alert alert-error">' + hard.length + ' cell(s) do not have enough approved questions. Ask for fewer questions, change the difficulty, or tick more lessons.</div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>Lesson</th><th>Level</th><th class="num">Need</th><th class="num">Fresh</th></tr></thead><tbody>' +
+      data.cells.map(function (c) {
+        const cls = c.ok ? 'cell-ok' : (c.ok_with_reuse ? 'cell-warn' : 'cell-bad');
+        return '<tr><td class="small">' + EF.escape(c.topic_name) + '</td><td class="small">' + c.difficulty + '</td><td class="num">' + c.count + '</td><td class="num ' + cls + '">' + c.fresh + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    box.innerHTML = html;
+  }
+  const LOADING = '<div class="skeleton"></div><div class="skeleton" style="margin-top:8px;width:60%"></div>';
+  const QUICK_EMPTY = '<div class="avail-empty"><div class="avail-ill">' + (document.querySelector('[data-gen-mode="quick"] svg') || {outerHTML: ''}).outerHTML +
+    '</div><strong>No lessons ticked yet</strong><span class="small">Tick one or more lessons on the left. We will check right away if there are enough approved questions.</span>' +
+    '<ol><li>Tick the lessons</li><li>Say how many questions</li><li>Press Generate test</li></ol></div>';
+  let mode = form.dataset.startMode === 'blueprint' ? 'blueprint' : 'quick';
+  let quickTimer = null, quickSeq = 0;
+
+  function quickData() {
+    return { topic_ids: Array.from(form.querySelectorAll('input[name="topic_ids"]:checked')).map(function (c) { return c.value; }),
+             total_items: form.elements.total_items.value, mix: (form.querySelector('input[name="mix"]:checked') || {}).value,
+             exclude_days: parseInt(form.elements.exclude_days.value, 10) || 0 };
+  }
   async function check() {
+    if (mode === 'quick') {
+      const q = quickData();
+      if (!q.topic_ids.length) { box.innerHTML = QUICK_EMPTY; return; }
+      box.innerHTML = LOADING;
+      const seq = ++quickSeq;
+      try {
+        const data = await EF.api('POST', '/api/tests/quick/check', q);
+        if (seq === quickSeq) render(data);
+      } catch (err) { if (seq === quickSeq) box.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>'; }
+      return;
+    }
     const id = form.elements.tos_id.value;
     if (!id) { box.innerHTML = EMPTY_AVAIL; return; }
-    box.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:8px;width:60%"></div>';
+    box.innerHTML = LOADING;
     const days = parseInt(form.elements.exclude_days.value, 10) || 0;
-    try {
-      const data = await EF.api('GET', '/api/tos/' + id + '?exclude_days=' + days);
-      const short = data.cells.filter(function (c) { return !c.ok; });
-      const hard = data.cells.filter(function (c) { return !c.ok_with_reuse; });
-      let html = '<p class="small"><strong>' + data.tos.total_items + ' items</strong> across ' + data.cells.length + ' topic and difficulty cells.</p>';
-      if (!short.length) html += '<div class="alert alert-success">Enough fresh items for every cell.</div>';
-      else if (!hard.length) html += '<div class="alert alert-warn">' + short.length + ' cell(s) need recently used items. Tick "reuse" or lower the days.</div>';
-      else html += '<div class="alert alert-error">' + hard.length + ' cell(s) do not have enough approved items.</div>';
-      html += '<div class="table-wrap"><table><thead><tr><th>Topic</th><th>Level</th><th class="num">Need</th><th class="num">Fresh</th></tr></thead><tbody>' +
-        data.cells.map(function (c) {
-          const cls = c.ok ? 'cell-ok' : (c.ok_with_reuse ? 'cell-warn' : 'cell-bad');
-          return '<tr><td class="small">' + EF.escape(c.topic_name) + '</td><td class="small">' + c.difficulty + '</td><td class="num">' + c.count + '</td><td class="num ' + cls + '">' + c.fresh + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
-      box.innerHTML = html;
-    } catch (err) {
-      box.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>';
+    try { render(await EF.api('GET', '/api/tos/' + id + '?exclude_days=' + days)); }
+    catch (err) { box.innerHTML = '<div class="alert alert-error">' + EF.escape(err.error) + '</div>'; }
+  }
+  function checkSoon() { clearTimeout(quickTimer); quickTimer = setTimeout(check, 250); }
+
+  // ---- Quick test: lesson list, filters and the running total ----
+  const qSubject = document.getElementById('q-subject'), qFind = document.getElementById('q-find');
+  const qPicked = document.getElementById('q-picked'), qSummary = document.getElementById('q-summary');
+  function lessonRows() { return Array.from(form.querySelectorAll('.q-lesson')); }
+  function filterLessons() {
+    const subj = qSubject.value, find = qFind.value.trim().toLowerCase();
+    let any = false;
+    form.querySelectorAll('.q-unit').forEach(function (unit) {
+      const subjOk = !subj || unit.dataset.subject === subj;
+      let shown = 0;
+      unit.querySelectorAll('.q-lesson').forEach(function (row) {
+        const ok = subjOk && (!find || row.dataset.name.indexOf(find) !== -1);
+        row.hidden = !ok; if (ok) shown++;
+      });
+      unit.hidden = !shown; if (shown) any = true;
+    });
+    form.querySelector('.q-nothing').hidden = any;
+  }
+  function summarize() {
+    const picked = lessonRows().filter(function (r) { return r.querySelector('input').checked; });
+    const sum = { easy: 0, average: 0, difficult: 0 };
+    picked.forEach(function (r) { sum.easy += +r.dataset.easy; sum.average += +r.dataset.average; sum.difficult += +r.dataset.difficult; });
+    const total = sum.easy + sum.average + sum.difficult, want = parseInt(form.elements.total_items.value, 10) || 0;
+    qPicked.textContent = picked.length ? picked.length + ' lesson' + (picked.length === 1 ? '' : 's') + ' ticked' : 'None chosen yet';
+    qSummary.hidden = !picked.length;
+    if (picked.length) {
+      qSummary.className = 'q-summary ' + (total >= want ? 'ok' : 'warn');
+      qSummary.innerHTML = '<b>' + total + '</b> approved question' + (total === 1 ? '' : 's') + ' in the ticked lessons ' +
+        '(<i class="d-e">' + sum.easy + ' easy</i> <i class="d-a">' + sum.average + ' average</i> <i class="d-d">' + sum.difficult + ' difficult</i>). ' +
+        (total >= want ? 'You asked for <b>' + want + '</b>.' : 'You asked for <b>' + want + '</b>, so there are not enough yet. Lower the number or tick more lessons.');
     }
   }
+  // "20 questions: 6 easy, 10 average, 4 difficult" for the chosen mix (same rounding as the server)
+  function splitCounts(total, weights) {
+    const shares = weights.map(function (w) { return Math.floor(total * w / 100); });
+    const rem = weights.map(function (w) { return total * w % 100; });
+    let left = total - shares.reduce(function (a, b) { return a + b; }, 0);
+    weights.map(function (_, i) { return i; }).sort(function (a, b) { return rem[b] - rem[a]; }).forEach(function (i) {
+      if (left > 0 && rem[i] > 0) { shares[i]++; left--; }
+    });
+    return shares;
+  }
+  function showMixCount() {
+    const box = document.getElementById('mix-count'), pick = form.querySelector('input[name="mix"]:checked');
+    const total = parseInt(form.elements.total_items.value, 10);
+    if (!box || !pick || !(total >= 5 && total <= 150)) { if (box) box.innerHTML = ''; return; }
+    const c = splitCounts(total, pick.dataset.split.split(',').map(Number));
+    const parts = [['d-e', c[0], 'easy'], ['d-a', c[1], 'average'], ['d-d', c[2], 'difficult']].filter(function (p) { return p[1] > 0; });
+    box.innerHTML = 'Your <b>' + total + '</b> questions: ' + parts.map(function (p) { return '<span class="mc-part"><i class="dot ' + p[0] + '"></i><b>' + p[1] + '</b> ' + p[2] + '</span>'; }).join('');
+  }
+  form.addEventListener('change', function (e) { if (e.target.name === 'mix') showMixCount(); });
+  form.elements.total_items.addEventListener('input', showMixCount);
+  showMixCount();
+  qSubject.addEventListener('change', filterLessons);
+  qFind.addEventListener('input', filterLessons);
+  document.getElementById('q-all').addEventListener('click', function () {
+    lessonRows().forEach(function (r) { const c = r.querySelector('input'); if (!r.hidden && !c.disabled) c.checked = true; });
+    summarize(); checkSoon();
+  });
+  document.getElementById('q-none').addEventListener('click', function () {
+    lessonRows().forEach(function (r) { r.querySelector('input').checked = false; }); summarize(); checkSoon();
+  });
+
+  // ---- Switch between Quick test and a saved blueprint ----
+  function setMode(next) {
+    mode = next;
+    form.querySelectorAll('[data-gen-mode]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.genMode === mode)); });
+    form.querySelectorAll('[data-gen-panel]').forEach(function (p) {
+      const on = p.dataset.genPanel === mode;
+      p.hidden = !on;
+      p.querySelectorAll('input, select').forEach(function (el) { if (!el.dataset.keepDisabled) el.disabled = !on && true; });
+    });
+    if (mode === 'quick') { lessonRows().forEach(function (r) { if (r.classList.contains('is-empty')) r.querySelector('input').disabled = true; }); }
+    else if (typeof filterTos === 'function') filterTos();
+    errorBox.hidden = true;
+    check();
+  }
+  form.querySelectorAll('[data-gen-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.genMode); }); });
 
   // Subject filter: show only the blueprints of the chosen subject
   const subjectSel = document.getElementById('subject-filter');
@@ -181,21 +366,33 @@
   if (pre && pre.value && pre.dataset.subject) subjectSel.value = pre.dataset.subject;
   filterTos();
 
-  form.addEventListener('change', function (e) { if (e.target.name === 'tos_id' || e.target.name === 'exclude_days') check(); });
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'topic_ids' || e.target.name === 'mix' || e.target.name === 'total_items') { summarize(); checkSoon(); }
+    else if (e.target.name === 'tos_id' || e.target.name === 'exclude_days') check();
+  });
+  form.elements.total_items.addEventListener('input', function () { summarize(); checkSoon(); });
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     errorBox.hidden = true;
-    if (!form.elements.tos_id.value) {
+    function fail(msg, focus) { errorBox.className = 'alert alert-error'; errorBox.textContent = msg; errorBox.hidden = false; if (focus) focus.focus(); }
+    if (mode === 'quick') {
+      const q = quickData(), want = parseInt(q.total_items, 10);
+      if (!q.topic_ids.length) return fail('Tick at least one lesson.', qFind);
+      if (!(want >= 5 && want <= 150)) return fail('How many questions must be from 5 to 150.', form.elements.total_items);
+    } else if (!form.elements.tos_id.value) {
       errorBox.className = 'alert alert-error'; errorBox.textContent = 'Choose a test blueprint.'; errorBox.hidden = false;
       form.elements.tos_id.focus();
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries());
     data.allow_reuse = form.elements.allow_reuse.checked;
+    if (mode === 'quick') Object.assign(data, quickData(), { exclude_days: form.elements.exclude_days.value });
     const btn = document.getElementById('gen-btn');
     EF.busy(btn, true, 'Generating...');
     try {
-      const result = await EF.api('POST', '/api/tests', data);
+      const result = await EF.api('POST', mode === 'quick' ? '/api/tests/quick' : '/api/tests', data);
+      const sets = Number(data.num_sets) || 1;
+      EF.toastNext('Test generated with ' + sets + ' set' + (sets === 1 ? '' : 's') + '. It is saved under Tests.');
       window.location.href = result.url;
     } catch (err) {
       let html = EF.escape(err.error || 'Could not generate the test.');
@@ -206,7 +403,7 @@
       EF.busy(btn, false);
     }
   });
-  check();
+  filterLessons(); summarize(); setMode(mode);
 })();
 </script>
 {% endblock %}

@@ -1,7 +1,7 @@
 """Application factory. app.py calls create_app(); the tests call it with TestConfig."""
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import Flask, flash, g, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
@@ -10,6 +10,25 @@ import security
 from config import Config
 from db import close_db, connect, init_schema
 from models.exceptions import ExamForgeError
+
+
+def _add_new_catalog_subjects(app, conn) -> None:
+    """After a git pull, put new ready-made subjects (scripts/catalog/*.json) into this
+    database too, so nobody has to remember to run `python -m scripts.catalog`.
+    It only adds what is missing, and a problem here never stops the app from starting."""
+    try:
+        from scripts import catalog
+        if not catalog.missing_subjects(conn):
+            return
+        chair = catalog._chair(conn)
+        if chair is None:  # no program chair account yet: nobody to own the questions
+            return
+        added = catalog.load(conn, user=chair)
+        blueprints = catalog.make_blueprints(conn, chair)
+        app.logger.info("Added %s new subjects with %s ready questions and %s blueprints.",
+                        added["subjects"], added["questions"], blueprints)
+    except Exception:  # noqa: BLE001 - the app must still start
+        app.logger.exception("Could not add the new catalog subjects.")
 
 
 def create_app(config_class=Config, **overrides) -> Flask:
@@ -34,6 +53,8 @@ def create_app(config_class=Config, **overrides) -> Flask:
             from scripts.seed import seed_if_empty
             if seed_if_empty(conn):
                 app.logger.info("Empty database: sample data loaded.")
+        if app.config.get("AUTO_CATALOG"):
+            _add_new_catalog_subjects(app, conn)
     finally:
         conn.close()
 
@@ -59,21 +80,44 @@ def create_app(config_class=Config, **overrides) -> Flask:
     @app.context_processor
     def inject():
         from services.item_service import pending_count
-        pending = 0
-        if g.get("user") is not None and g.user.can_review():
+        pending = my_pending = 0
+        if g.get("user") is not None:
             from db import get_db
-            pending = pending_count(get_db())
+            if g.user.can_review():
+                pending = pending_count(get_db())
+            else:  # the bell shows an instructor's own questions waiting for approval
+                my_pending = get_db().execute(
+                    "SELECT COUNT(*) FROM items WHERE author_id = ? AND status = 'pending'",
+                    (g.user.id,)).fetchone()[0]
         return {"current_user": g.get("user"), "csrf_token": security.csrf_token,
-                "pending_reviews": pending, "now": datetime.now()}
+                "pending_reviews": pending, "my_pending": my_pending, "now": datetime.now()}
+
+    @app.template_global("asset")
+    def asset(filename):
+        """Static file URL with ?v=<last change time>, so browsers fetch new CSS/JS after an edit
+        instead of mixing a cached old stylesheet with a new page."""
+        import os
+        try:
+            version = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+        except OSError:
+            version = 0
+        return url_for("static", filename=filename, v=version)
 
     @app.template_filter("dt")
     def format_dt(value, fmt="%b %d, %Y"):
+        """Saved times are UTC; show them in local time (DISPLAY_UTC_OFFSET_HOURS)."""
         if not value:
             return "Never"
+        text = str(value)
         try:
-            return datetime.strptime(str(value)[:19], "%Y-%m-%d %H:%M:%S").strftime(fmt)
+            if len(text) >= 19:
+                moment = datetime.strptime(text[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+                moment += timedelta(hours=app.config.get("DISPLAY_UTC_OFFSET_HOURS", 0))
+            else:  # a date with no time: nothing to convert
+                moment = datetime.strptime(text[:10], "%Y-%m-%d")
+            return moment.strftime(fmt)
         except ValueError:
-            return str(value)
+            return text
 
     @app.template_filter("preview")
     def preview(stem, limit=110):
