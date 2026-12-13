@@ -63,6 +63,69 @@
     setTimeout(function () { el.remove(); }, type === "error" ? 8000 : 4500);
   }
 
+  // A toast to show on the next page, for actions that end in a redirect.
+  function toastNext(message) {
+    try { sessionStorage.setItem("ef-toast", message); } catch (e) { /* storage blocked */ }
+  }
+  function showPendingToasts() {
+    document.querySelectorAll("[data-flash-toast]").forEach(function (el) {
+      toast(el.textContent.trim(), el.classList.contains("alert-success") ? "success" : "info");
+      el.remove();
+    });
+    let queued = null;
+    try { queued = sessionStorage.getItem("ef-toast"); sessionStorage.removeItem("ef-toast"); } catch (e) { /* ignore */ }
+    if (queued) toast(queued, "success");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showPendingToasts);
+  } else {
+    showPendingToasts();
+  }
+
+  // ---- sidebar plants give their space back when the menu would need to scroll ----
+  function fitSidebar() {
+    const side = document.querySelector(".sidebar"), nav = side && side.querySelector(".nav");
+    if (!nav || !side.querySelector(".side-deco")) return;
+    // Step down only as far as needed: smaller plant first, then a plant that tucks behind the profile card.
+    side.classList.remove("side-tight", "side-tighter", "side-tightest", "side-nodeco");
+    side.style.removeProperty("--nav-pad");
+    if (nav.scrollHeight <= nav.clientHeight + 2) return;
+    side.classList.add("side-tight");
+    if (nav.scrollHeight <= nav.clientHeight + 2) return;
+    side.classList.add("side-tighter");
+    if (nav.scrollHeight > nav.clientHeight + 2) side.classList.add("side-tightest");
+    // Still no room (short screens): the menu matters more than the plant.
+    if (nav.scrollHeight > nav.clientHeight + 2) side.classList.add("side-nodeco");
+    // Spread whatever room is left evenly between the items so they never look squeezed.
+    side.style.removeProperty("--nav-pad");
+    const items = Array.prototype.filter.call(nav.querySelectorAll("a, summary"), function (el) { return el.offsetParent !== null; });
+    const last = nav.lastElementChild;
+    if (!items.length || !last) return;
+    const used = last.getBoundingClientRect().bottom - nav.getBoundingClientRect().top + nav.scrollTop;
+    const spare = nav.clientHeight - used - 4;
+    if (spare > 0) side.style.setProperty("--nav-pad", Math.min(11, 5 + Math.floor(spare / (items.length * 2))) + "px");
+  }
+  window.addEventListener("load", fitSidebar);
+  window.addEventListener("resize", fitSidebar);
+  document.addEventListener("toggle", function (e) { if (e.target.closest && e.target.closest(".sidebar")) fitSidebar(); }, true);
+
+  // ---- Ctrl+K (or Cmd+K) jumps to the search box; Escape closes the account menu ----
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      const box = document.getElementById("nt-q");
+      if (box) { event.preventDefault(); box.focus(); box.select(); }
+    }
+    if (event.key === "Escape") {
+      document.querySelectorAll("details.nt-me[open], details.nt-kebab[open]").forEach(function (d) { d.open = false; });
+    }
+  });
+  // Close the account menu or a row menu when clicking anywhere else.
+  document.addEventListener("click", function (event) {
+    document.querySelectorAll("details.nt-me[open], details.nt-kebab[open]").forEach(function (d) {
+      if (!d.contains(event.target)) d.open = false;
+    });
+  });
+
   // ---- confirm dialog (accessible <dialog>) ----
   function confirmDialog(title, message, confirmLabel) {
     return new Promise(function (resolve) {
@@ -156,6 +219,7 @@
     try {
       await api("DELETE", button.dataset.delete);
       if (button.dataset.redirect) {
+        toastNext(button.dataset.done || "Deleted.");
         window.location.href = button.dataset.redirect;
       } else {
         const row = button.closest("[data-row]");
@@ -255,5 +319,42 @@
     if (ok) { form.dataset.confirmed = "1"; form.submit(); }
   });
 
-  window.EF = { api: api, toast: toast, confirm: confirmDialog, busy: busy, escape: escapeHtml };
+  window.EF = { api: api, toast: toast, toastNext: toastNext, confirm: confirmDialog, busy: busy, escape: escapeHtml };
+})();
+
+// A row menu near the bottom of the page opens upward, so "Download PDF" is never cut off.
+document.addEventListener("toggle", function (event) {
+  const menu = event.target;
+  if (!menu.matches || !menu.matches("details.nt-kebab") || !menu.open) return;
+  menu.classList.remove("nt-up");
+  const list = menu.querySelector(".nt-kebab-menu"), main = document.querySelector(".main");
+  if (!list) return;
+  const limit = Math.min(window.innerHeight, main ? main.getBoundingClientRect().bottom : Infinity);
+  if (list.getBoundingClientRect().bottom > limit - 8) menu.classList.add("nt-up");
+}, true);
+
+// A locked button explains why it cannot be used.
+document.addEventListener("click", function (event) {
+  const locked = event.target.closest && event.target.closest(".btn-locked");
+  if (locked && window.EF && EF.toast) EF.toast(locked.getAttribute("title"), "info");
+});
+
+// ---- Filter bars (My Tests, Analytics): a dropdown or date applies right away; empty fields stay out of the address ----
+(function () {
+  document.querySelectorAll("form.filter-bar").forEach(function (form) {
+    form.addEventListener("change", function (e) {
+      if (e.target.matches("select, input[type=date]")) {
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+      }
+    });
+    form.addEventListener("submit", function () {
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.name && !el.value) el.disabled = true;  // keeps the address short: /tests?by=1
+      });
+    });
+  });
+  // Coming back with the browser's Back button: turn those fields on again.
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll("form.filter-bar [disabled]").forEach(function (el) { el.disabled = false; });
+  });
 })();

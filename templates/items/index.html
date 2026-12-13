@@ -8,7 +8,17 @@
     <p>Find any question by words, lesson, difficulty, type or review status. Click a question to see or edit it.</p>
   </div>
   <div class="page-actions">
-    <a class="btn" href="{{ url_for('pages.import_items') }}">{{ icon('import') }} Import</a>
+    <details class="nt-kebab nt-import">
+      <summary class="btn">{{ icon('import') }} Import {{ icon('down') }}</summary>
+      <div class="nt-kebab-menu" role="menu">
+        <a role="menuitem" href="{{ url_for('pages.import_items', type='docx') }}"><span class="chip chip-word">DOCX</span> Word document</a>
+        <a role="menuitem" href="{{ url_for('pages.import_items', type='pptx') }}"><span class="chip chip-ppt">PPTX</span> PowerPoint slides</a>
+        <a role="menuitem" href="{{ url_for('pages.import_items', type='pdf') }}"><span class="chip chip-pdf">PDF</span> PDF file</a>
+        <a role="menuitem" href="{{ url_for('pages.import_items', type='xlsx') }}"><span class="chip chip-xls">XLSX</span> Excel sheet</a>
+        <a role="menuitem" href="{{ url_for('pages.import_items', type='txt') }}"><span class="chip chip-txt">TXT</span> Text file</a>
+        <a role="menuitem" href="{{ url_for('pages.import_items') }}#pasted">{{ icon('edit') }} Type or paste</a>
+      </div>
+    </details>
     <a class="btn btn-primary" href="{{ url_for('pages.item_new') }}">{{ icon('plus') }} New question</a>
   </div>
 </div>
@@ -17,18 +27,21 @@
   <div class="field grow"><label for="q">Search</label><input id="q" name="q" type="search" autocomplete="off" placeholder="Words in the question or answer"></div>
   <div class="field"><label for="topic_id">Topic</label>
     <select id="topic_id" name="topic_id"><option value="">All topics</option>
-      {% for t in topics %}<option value="{{ t.id }}">{{ ' ' if t.parent_id }}{{ t.name }}</option>{% endfor %}
+      {% for grp in subject_groups %}<optgroup label="{{ grp.subject }}">{% for u in grp.units %}<option value="{{ u.unit.id }}">{{ u.unit.name }}{{ ' (all lessons)' if u.lessons }}</option>{% for t in u.lessons %}<option value="{{ t.id }}"> {{ t.name }}</option>{% endfor %}{% endfor %}</optgroup>{% endfor %}
     </select></div>
   <div class="field"><label for="difficulty">Difficulty</label>
     <select id="difficulty" name="difficulty"><option value="">Any</option>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
   <div class="field"><label for="item_type">Type</label>
     <select id="item_type" name="item_type"><option value="">Any</option><option value="mcq">Multiple choice</option><option value="tf">True or false</option><option value="identification">Identification</option></select></div>
   <div class="field"><label for="status">Status</label>
-    <select id="status" name="status"><option value="">Any</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="retired">Retired</option></select></div>
+    <select id="status" name="status"><option value="">Any</option><option value="approved" {% if current_user.can_review() %}selected{% endif %}>Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="retired">Retired</option></select></div>
   <div class="field"><label for="sort">Sort</label>
     <select id="sort" name="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="most_used">Most used</option><option value="least_used">Least used</option><option value="topic">Topic</option></select></div>
   <label class="check" style="grid-column:1/-1"><input type="checkbox" name="mine" value="1"> Only questions I wrote</label>
 </form>
+{% if current_user.can_review() and pending_count %}
+<p class="small muted bank-note" data-bank-note>Showing approved questions. {{ pending_count }} question{{ 's are' if pending_count != 1 else ' is' }} waiting for your approval in the <a href="{{ url_for('pages.review') }}">Review Queue</a>.</p>
+{% endif %}
 
 <div class="table-wrap" aria-live="polite">
   <table>
@@ -106,7 +119,12 @@
   document.getElementById('prev').addEventListener('click', function () { if (page > 1) { page--; load(); } });
   document.getElementById('next').addEventListener('click', function () { if (page < pages) { page++; load(); } });
   const preset = new URLSearchParams(location.search);
+  // A search from the top bar looks through every question, whatever its status.
+  if (preset.get('q') && !preset.get('status')) form.elements.status.value = '';
   ['q', 'status', 'topic_id', 'difficulty'].forEach(function (k) { if (preset.get(k)) form.elements[k].value = preset.get(k); });
+  const bankNote = document.querySelector('[data-bank-note]');
+  function syncNote() { if (bankNote) bankNote.hidden = form.elements.status.value !== 'approved'; }
+  form.elements.status.addEventListener('change', syncNote); syncNote();
   if (preset.get('mine') === '1') form.elements.mine.checked = true;
   document.addEventListener('ef:deleted', function () { load(); });
   load();

@@ -1,0 +1,1394 @@
+{
+ "subjects": [
+  {
+   "subject": "Introduction to Computing",
+   "lessons": [
+    {
+     "name": "Number Systems",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What is the base of the hexadecimal number system?",
+       "choices": [
+        "8",
+        "16",
+        "2",
+        "10"
+       ],
+       "answer": "16",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the decimal value of the binary number 1011?",
+       "choices": [
+        "9",
+        "13",
+        "11",
+        "15"
+       ],
+       "answer": "11",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Convert the decimal number 25 to binary.",
+       "choices": [
+        "11001",
+        "10101",
+        "11010",
+        "10011"
+       ],
+       "answer": "11001",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the hexadecimal equivalent of the binary number 11111010?",
+       "choices": [
+        "F5",
+        "EA",
+        "FA",
+        "AF"
+       ],
+       "answer": "FA",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "How many bits are in one nibble?",
+       "choices": [
+        "2",
+        "4",
+        "8",
+        "16"
+       ],
+       "answer": "4",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "The octal number system uses the digits 0 through 7.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The binary number 1000 is equal to 10 in decimal.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What is the decimal value of the hexadecimal number 2F?",
+       "answer": "47",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    },
+    {
+     "name": "Computer Hardware Components",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which component is commonly called the brain of the computer?",
+       "choices": [
+        "RAM",
+        "GPU",
+        "SSD",
+        "CPU"
+       ],
+       "answer": "CPU",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which of the following is an input device?",
+       "choices": [
+        "Keyboard",
+        "Monitor",
+        "Projector",
+        "Printer"
+       ],
+       "answer": "Keyboard",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What happens to the contents of RAM when the computer is turned off?",
+       "choices": [
+        "They are saved to the CPU cache",
+        "They are lost",
+        "They are copied to ROM automatically",
+        "They become read-only"
+       ],
+       "answer": "They are lost",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which type of memory permanently stores the firmware used to start up a computer?",
+       "choices": [
+        "RAM",
+        "Cache",
+        "ROM",
+        "Register"
+       ],
+       "answer": "ROM",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A computer slows down when many programs are open, and the disk light stays busy. Which upgrade would most likely help?",
+       "choices": [
+        "A larger monitor",
+        "A faster keyboard",
+        "Adding more RAM",
+        "A new sound card"
+       ],
+       "answer": "Adding more RAM",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A solid-state drive has no moving mechanical parts.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Cache memory is slower than main memory but larger in capacity.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is the main circuit board that connects all the components of a computer called?",
+       "answer": "Motherboard",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Operating Systems Basics",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which of the following is an operating system?",
+       "choices": [
+        "Microsoft Word",
+        "Linux",
+        "Google Chrome",
+        "Adobe Photoshop"
+       ],
+       "answer": "Linux",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the main role of an operating system?",
+       "choices": [
+        "Browse websites and download files",
+        "Create documents and spreadsheets for users",
+        "Manage hardware and software resources",
+        "Edit and retouch digital photos"
+       ],
+       "answer": "Manage hardware and software resources",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "In an operating system, what is a program that is currently being executed called?",
+       "choices": [
+        "Process",
+        "File",
+        "Driver",
+        "Thread pool"
+       ],
+       "answer": "Process",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which OS component communicates directly with the hardware and manages memory and CPU time?",
+       "choices": [
+        "Shell",
+        "Kernel",
+        "Desktop",
+        "Taskbar"
+       ],
+       "answer": "Kernel",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "An OS gives each running program a short time slice in turn, so they appear to run at the same time. What is this technique called?",
+       "choices": [
+        "Spooling",
+        "Booting",
+        "Defragmentation",
+        "Multitasking"
+       ],
+       "answer": "Multitasking",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A device driver is software that lets the operating system communicate with a hardware device.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A graphical user interface requires users to type text commands to operate the computer.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is the process of starting a computer and loading the operating system into memory called?",
+       "answer": "Booting",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Fundamentals of Programming",
+   "lessons": [
+    {
+     "name": "Algorithms and Flowcharts",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "In a flowchart, which symbol represents a decision?",
+       "choices": [
+        "Rectangle",
+        "Oval",
+        "Diamond",
+        "Parallelogram"
+       ],
+       "answer": "Diamond",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which flowchart symbol is used for input and output operations?",
+       "choices": [
+        "Diamond",
+        "Parallelogram",
+        "Rectangle",
+        "Rounded rectangle"
+       ],
+       "answer": "Parallelogram",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which property means an algorithm must stop after a limited number of steps?",
+       "choices": [
+        "Finiteness",
+        "Portability",
+        "Recursion",
+        "Abstraction"
+       ],
+       "answer": "Finiteness",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "An algorithm sets x to 3, then repeats this step 3 times: x = x * 2. What is the final value of x?",
+       "choices": [
+        "12",
+        "18",
+        "24",
+        "48"
+       ],
+       "answer": "24",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "An algorithm sets total to 0, then for each number from 1 to 5 adds the number to total only if it is odd. What is the final total?",
+       "choices": [
+        "15",
+        "9",
+        "6",
+        "8"
+       ],
+       "answer": "9",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "The oval or terminal symbol marks the start or end of a flowchart.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Pseudocode must follow the strict syntax of a specific programming language.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes writing an algorithm in plain, structured English-like statements before coding?",
+       "answer": "Pseudocode",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Boolean Logic and Relational Operators",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which Python operator checks whether two values are equal?",
+       "choices": [
+        "=",
+        "==",
+        "!=",
+        ":="
+       ],
+       "answer": "==",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the result of the Python expression 5 > 3 and 2 > 4?",
+       "choices": [
+        "True",
+        "None",
+        "False",
+        "Error"
+       ],
+       "answer": "False",
+       "difficulty": "easy",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What does this Python code print?\nx = 7\nprint(x > 5 or x < 2)",
+       "choices": [
+        "False",
+        "True",
+        "7",
+        "None"
+       ],
+       "answer": "True",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the value of not (3 == 3) in Python?",
+       "choices": [
+        "3",
+        "True",
+        "Error",
+        "False"
+       ],
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What does this code print?\na = 4\nb = 10\nprint(not a > b and b % a == 2)",
+       "choices": [
+        "True",
+        "False",
+        "2",
+        "Error"
+       ],
+       "answer": "True",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "In Python, the expression True or False evaluates to True.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The expression 10 != 10 evaluates to True in Python.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What evaluation behavior makes Python skip the second operand of 'and' when the first is False?",
+       "answer": "Short-circuit evaluation",
+       "difficulty": "difficult",
+       "bloom": "understand"
+      }
+     ]
+    },
+    {
+     "name": "Program Errors and Debugging",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which type of error occurs when code breaks the grammar rules of the programming language?",
+       "choices": [
+        "Logic error",
+        "Syntax error",
+        "Runtime error",
+        "Rounding error"
+       ],
+       "answer": "Syntax error",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A program runs without crashing but displays the wrong total. What kind of error is this?",
+       "choices": [
+        "Syntax error",
+        "Compile error",
+        "Logic error",
+        "Indentation error"
+       ],
+       "answer": "Logic error",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What error does Python raise when running print(10 / 0)?",
+       "choices": [
+        "FloatingPointError",
+        "ValueError",
+        "TypeError",
+        "ZeroDivisionError"
+       ],
+       "answer": "ZeroDivisionError",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What error is raised by this code?\nnums = [1, 2, 3]\nprint(nums[3])",
+       "choices": [
+        "IndexError",
+        "KeyError",
+        "NameError",
+        "ValueError"
+       ],
+       "answer": "IndexError",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A student wants the sum of 1 to 5 but gets 10 from this code. Which fix is correct?\ntotal = 0\nfor i in range(1, 5):\n    total += i",
+       "choices": [
+        "Change total = 0 to total = 1",
+        "Change += to *=",
+        "Change range(1, 5) to range(1, 6)",
+        "Change range(1, 5) to range(0, 5)"
+       ],
+       "answer": "Change range(1, 5) to range(1, 6)",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A breakpoint pauses program execution at a chosen line so the programmer can inspect values.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A logic error causes Python to stop the program and display an error message.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is the report Python prints showing the sequence of calls that led to an exception?",
+       "answer": "Traceback",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Intermediate Programming",
+   "lessons": [
+    {
+     "name": "List Comprehensions",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What does [x * 2 for x in range(3)] produce in Python?",
+       "choices": [
+        "[0, 2, 4]",
+        "[2, 4, 6]",
+        "[0, 1, 2]",
+        "[1, 2, 3]"
+       ],
+       "answer": "[0, 2, 4]",
+       "difficulty": "easy",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is a list comprehension in Python?",
+       "choices": [
+        "A method that sorts a list in place",
+        "A concise way to build a list from an iterable",
+        "A function that reads every list item from a text file",
+        "A loop that removes duplicate items"
+       ],
+       "answer": "A concise way to build a list from an iterable",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the output?\nprint([n for n in range(10) if n % 3 == 0])",
+       "choices": [
+        "[3, 6, 9]",
+        "[0, 3, 6, 9, 12]",
+        "[0, 3, 6, 9]",
+        "[1, 4, 7]"
+       ],
+       "answer": "[0, 3, 6, 9]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What does this code print?\nwords = ['hi', 'code', 'py']\nprint([len(w) for w in words])",
+       "choices": [
+        "[8]",
+        "['hi', 'code', 'py']",
+        "[2, 2, 4]",
+        "[2, 4, 2]"
+       ],
+       "answer": "[2, 4, 2]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nprint([i * j for i in range(1, 3) for j in range(1, 3)])",
+       "choices": [
+        "[1, 4]",
+        "[1, 2, 2, 4]",
+        "[1, 2, 3, 4]",
+        "[[1, 2], [2, 4]]"
+       ],
+       "answer": "[1, 2, 2, 4]",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A list comprehension can include an if clause to filter items.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The expression [c for c in 'abc'] produces the list ['abc'].",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What is the value of sum([x for x in range(5) if x % 2 == 1]) in Python?",
+       "answer": "4",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    },
+    {
+     "name": "Lambda and Higher-Order Functions",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which Python keyword creates a small anonymous function?",
+       "choices": [
+        "def",
+        "lambda",
+        "function",
+        "anon"
+       ],
+       "answer": "lambda",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nsquare = lambda n: n * n\nprint(square(4))",
+       "choices": [
+        "8",
+        "4",
+        "16",
+        "44"
+       ],
+       "answer": "16",
+       "difficulty": "easy",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What does list(map(lambda x: x + 1, [1, 2, 3])) return?",
+       "choices": [
+        "[1, 2, 3]",
+        "[3, 4, 5]",
+        "[2, 4, 6]",
+        "[2, 3, 4]"
+       ],
+       "answer": "[2, 3, 4]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What does list(filter(lambda x: x > 2, [1, 3, 5, 2])) return?",
+       "choices": [
+        "[3, 5]",
+        "[1, 2]",
+        "[3, 5, 2]",
+        "[True, True]"
+       ],
+       "answer": "[3, 5]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nnames = ['Ana', 'Bo', 'Carla']\nprint(sorted(names, key=lambda s: len(s)))",
+       "choices": [
+        "['Ana', 'Bo', 'Carla']",
+        "['Bo', 'Ana', 'Carla']",
+        "['Carla', 'Ana', 'Bo']",
+        "['Ana', 'Carla', 'Bo']"
+       ],
+       "answer": "['Bo', 'Ana', 'Carla']",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A higher-order function is a function that takes another function as an argument or returns one.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A Python lambda can contain several statements, such as loops and assignments.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "Which function in the functools module repeatedly combines the items of a sequence into a single value?",
+       "answer": "reduce",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Variable Scope",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "A variable created inside a function is called what kind of variable?",
+       "choices": [
+        "Global variable",
+        "Local variable",
+        "Static variable",
+        "Constant variable"
+       ],
+       "answer": "Local variable",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which keyword lets a function reassign a variable defined at the module level?",
+       "choices": [
+        "global",
+        "static",
+        "extern",
+        "nonlocal"
+       ],
+       "answer": "global",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nx = 5\ndef f():\n    x = 10\nf()\nprint(x)",
+       "choices": [
+        "10",
+        "5",
+        "None",
+        "Error"
+       ],
+       "answer": "5",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\ncount = 0\ndef add():\n    global count\n    count += 1\nadd()\nadd()\nprint(count)",
+       "choices": [
+        "0",
+        "1",
+        "2",
+        "Error"
+       ],
+       "answer": "2",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What happens when this code runs?\ntotal = 1\ndef f():\n    total += 1\nf()",
+       "choices": [
+        "total becomes 2",
+        "A SyntaxError is raised",
+        "The program prints 2 and ends normally",
+        "UnboundLocalError is raised"
+       ],
+       "answer": "UnboundLocalError is raised",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A local variable can be accessed directly from outside the function where it was created.",
+       "answer": "False",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The nonlocal keyword lets a nested function reassign a variable from its enclosing function.",
+       "answer": "True",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What acronym names Python's name lookup order of Local, Enclosing, Global, Built-in?",
+       "answer": "LEGB",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Object-Oriented Programming",
+   "lessons": [
+    {
+     "name": "Encapsulation",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which OOP principle bundles data with the methods that act on it while restricting direct access?",
+       "choices": [
+        "Inheritance",
+        "Encapsulation",
+        "Polymorphism",
+        "Method overloading"
+       ],
+       "answer": "Encapsulation",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "In Python, what does a single leading underscore, as in _balance, conventionally signal?",
+       "choices": [
+        "The attribute is meant for internal use",
+        "The attribute is a constant",
+        "The attribute is shared by every subclass automatically",
+        "The attribute is deleted"
+       ],
+       "answer": "The attribute is meant for internal use",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the main purpose of a getter method?",
+       "choices": [
+        "To delete an object from memory",
+        "To create a new instance of a parent class",
+        "To return the value of a private attribute",
+        "To change the class name"
+       ],
+       "answer": "To return the value of a private attribute",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What happens when this code runs?\nclass A:\n    def __init__(self):\n        self.__x = 1\na = A()\nprint(a.__x)",
+       "choices": [
+        "It prints 1",
+        "It prints None and continues running",
+        "SyntaxError is raised",
+        "AttributeError is raised"
+       ],
+       "answer": "AttributeError is raised",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Inside class Account, an attribute is written as self.__pin. Under what name does Python actually store it?",
+       "choices": [
+        "__pin",
+        "_Account__pin",
+        "Account.__pin__",
+        "pin__Account"
+       ],
+       "answer": "_Account__pin",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Encapsulation can protect an object's data from unintended changes by outside code.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Python makes double-underscore attributes completely impossible to access from outside the class.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes Python's renaming of double-underscore attributes to include the class name?",
+       "answer": "Name mangling",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Abstract Classes and Interfaces",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which class from Python's abc module is commonly inherited to define an abstract base class?",
+       "choices": [
+        "ABC",
+        "Base",
+        "Abstract",
+        "Object"
+       ],
+       "answer": "ABC",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Can you create an instance of an abstract class that still has unimplemented abstract methods?",
+       "choices": [
+        "Yes, without any restriction",
+        "No, a TypeError is raised",
+        "Only if it has a constructor",
+        "Only inside the same module"
+       ],
+       "answer": "No, a TypeError is raised",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the main purpose of an abstract method?",
+       "choices": [
+        "To run automatically when an object is created",
+        "To make a method run faster",
+        "To require subclasses to implement it",
+        "To hide an attribute from other modules"
+       ],
+       "answer": "To require subclasses to implement it",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nfrom abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): pass\nclass Sq(Shape):\n    def area(self): return 9\nprint(Sq().area())",
+       "choices": [
+        "None",
+        "9",
+        "TypeError",
+        "0"
+       ],
+       "answer": "9",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Abstract class Animal declares abstract methods speak() and move(). Subclass Dog defines only speak(). What is true?",
+       "choices": [
+        "Dog() works and move() returns None",
+        "Animal() can now be instantiated",
+        "Dog() raises a TypeError",
+        "Dog inherits a default move() automatically"
+       ],
+       "answer": "Dog() raises a TypeError",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "An abstract class can contain both abstract methods and regular methods with code.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "In Java, a class can extend more than one class at the same time.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "In Java, what keyword does a class use to adopt an interface?",
+       "answer": "implements",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Constructors and Special Methods",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which special method does Python call when you use len() on an object of your own class?",
+       "choices": [
+        "__size__",
+        "__count__",
+        "__len__",
+        "__length__"
+       ],
+       "answer": "__len__",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What does the self parameter refer to inside an instance method?",
+       "choices": [
+        "The class definition itself",
+        "The parent class of the object",
+        "The module that imports it",
+        "The object calling the method"
+       ],
+       "answer": "The object calling the method",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nclass P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return 'P' + str(self.n)\nprint(P(3))",
+       "choices": [
+        "P3",
+        "3",
+        "P(3)",
+        "<P object>"
+       ],
+       "answer": "P3",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which special method is called by the built-in len() function?",
+       "choices": [
+        "__size__",
+        "__len__",
+        "__count__",
+        "__length__"
+       ],
+       "answer": "__len__",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is printed?\nclass V:\n    def __init__(self, x):\n        self.x = x\n    def __add__(self, o):\n        return V(self.x + o.x)\nprint((V(2) + V(5)).x)",
+       "choices": [
+        "25",
+        "10",
+        "7",
+        "TypeError"
+       ],
+       "answer": "7",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "A Python class can define __init__ to give attributes starting values when an object is made.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The __str__ method is called when two objects are compared using ==.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is giving an operator such as + custom behavior for a class called?",
+       "answer": "Operator overloading",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Data Structures and Algorithms",
+   "lessons": [
+    {
+     "name": "Stacks and Queues",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which principle does a stack follow?",
+       "choices": [
+        "FIFO",
+        "LIFO",
+        "Random access",
+        "Priority order"
+       ],
+       "answer": "LIFO",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which operation adds an element to the top of a stack?",
+       "choices": [
+        "Push",
+        "Pop",
+        "Peek",
+        "Enqueue"
+       ],
+       "answer": "Push",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Starting with an empty stack, you push 1, push 2, push 3, pop, then push 4. What are the contents from bottom to top?",
+       "choices": [
+        "1, 2, 3",
+        "4, 2, 1",
+        "1, 2, 4",
+        "1, 3, 4"
+       ],
+       "answer": "1, 2, 4",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "An empty queue receives enqueue A, enqueue B, enqueue C, then one dequeue. Which element is now at the front?",
+       "choices": [
+        "A",
+        "B",
+        "C",
+        "The queue is empty"
+       ],
+       "answer": "B",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which data structure is most suitable for checking whether the brackets in an expression like ((a+b)*c) are balanced?",
+       "choices": [
+        "Queue",
+        "Hash table",
+        "Binary search tree",
+        "Stack"
+       ],
+       "answer": "Stack",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "In a queue, the first element added is the first element removed.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The pop operation on a stack removes the element at the bottom.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What type of queue removes elements based on priority rather than arrival order?",
+       "answer": "Priority queue",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Sorting Algorithms",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which sorting algorithm repeatedly swaps adjacent elements that are in the wrong order?",
+       "choices": [
+        "Merge sort",
+        "Bubble sort",
+        "Quick sort",
+        "Insertion sort"
+       ],
+       "answer": "Bubble sort",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which sorting algorithm splits the list into halves, sorts them, and then merges the results?",
+       "choices": [
+        "Selection sort",
+        "Bubble sort",
+        "Insertion sort",
+        "Merge sort"
+       ],
+       "answer": "Merge sort",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "After the first pass of bubble sort in ascending order on [5, 1, 4, 2], what is the list?",
+       "choices": [
+        "[1, 4, 2, 5]",
+        "[1, 2, 4, 5]",
+        "[1, 5, 4, 2]",
+        "[4, 1, 2, 5]"
+       ],
+       "answer": "[1, 4, 2, 5]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Selection sort in ascending order is applied to [3, 8, 1, 5]. What is the list after the first swap?",
+       "choices": [
+        "[1, 3, 8, 5]",
+        "[1, 8, 3, 5]",
+        "[3, 1, 8, 5]",
+        "[1, 3, 5, 8]"
+       ],
+       "answer": "[1, 8, 3, 5]",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the worst-case time complexity of quick sort?",
+       "choices": [
+        "O(n log n)",
+        "O(n)",
+        "O(log n)",
+        "O(n^2)"
+       ],
+       "answer": "O(n^2)",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Insertion sort builds the sorted list one element at a time.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Merge sort has a worst-case time complexity of O(n^2).",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes a sort that keeps equal elements in their original relative order?",
+       "answer": "Stable sort",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Algorithm Complexity Analysis",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What notation is commonly used to describe the upper bound of an algorithm's running time?",
+       "choices": [
+        "Big-O notation",
+        "Scientific notation",
+        "Binary notation",
+        "Postfix notation"
+       ],
+       "answer": "Big-O notation",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the time complexity of accessing an array element by its index?",
+       "choices": [
+        "O(n)",
+        "O(1)",
+        "O(log n)",
+        "O(n^2)"
+       ],
+       "answer": "O(1)",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the worst-case time complexity of binary search on a sorted list of n items?",
+       "choices": [
+        "O(n)",
+        "O(n log n)",
+        "O(log n)",
+        "O(1)"
+       ],
+       "answer": "O(log n)",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the time complexity of this code?\nfor i in range(n):\n    for j in range(n):\n        print(i, j)",
+       "choices": [
+        "O(n)",
+        "O(2n)",
+        "O(log n)",
+        "O(n^2)"
+       ],
+       "answer": "O(n^2)",
+       "difficulty": "average",
+       "bloom": "analyze"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the time complexity of this loop?\ni = 1\nwhile i < n:\n    i = i * 2",
+       "choices": [
+        "O(n)",
+        "O(log n)",
+        "O(n^2)",
+        "O(n log n)"
+       ],
+       "answer": "O(log n)",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "An algorithm with O(n) time takes roughly twice as long when the input size doubles.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Linear search on an unsorted list has a worst-case time complexity of O(log n).",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes the amount of extra memory an algorithm needs as the input size grows?",
+       "answer": "Space complexity",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

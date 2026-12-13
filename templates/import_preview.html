@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, flow_steps %}
+{% block title %}Check your questions{% endblock %}
+{% block content %}
+{{ flow_steps('questions') }}
+{% set ready = counts.ready %}
+{% set fix = counts.fix %}
+{% set copies = counts['copy'] + counts['exists'] %}
+<section class="card done-card {{ 'is-good' if ready and not fix else 'is-warn' }}">
+  <div class="done-icon" aria-hidden="true">{{ icon('review') }}</div>
+  <div class="done-text">
+    <h1>{{ report|length }} question{{ 's' if report|length != 1 }} found. Nothing is saved yet.</h1>
+    <p>
+      {% if ready and not fix %}All {{ 'new questions' if copies else 'of them' }} are ready. Press <b>Save</b> to add them to the bank.
+      {% elif ready %}{{ ready }} {{ 'is' if ready == 1 else 'are' }} ready. {{ fix }} need{{ 's' if fix == 1 }} fixing: fix {{ 'it' if fix == 1 else 'them' }} right below (no need to upload again), or save the ready ones now.
+      {% else %}None of them can be saved yet. Fix the questions right below.{% endif %}
+    </p>
+    <div class="done-stats">
+      <span class="done-stat ok"><b>{{ ready }}</b> ready</span>
+      <span class="done-stat {{ 'bad' if fix }}"><b>{{ fix }}</b> need fixing</span>
+      {% if copies %}<span class="done-stat"><b>{{ copies }}</b> cop{{ 'y' if copies == 1 else 'ies' }} (skipped)</span>{% endif %}
+    </div>
+  </div>
+  <div class="done-actions">
+    <form method="post" action="{{ url_for('pages.import_save') }}" data-busy-save>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary btn-lg" type="submit" {% if not ready %}disabled{% endif %}>{{ icon('check') }} Save {{ ready }} question{{ 's' if ready != 1 }}</button>
+    </form>
+    <a class="btn" href="{{ url_for('pages.import_back') }}">{{ icon('edit') }} Go back and fix</a>
+  </div>
+</section>
+
+<section class="card preview-where">
+  <p><b>Where they go:</b>
+    {% if lessons %}each heading becomes its own lesson in the same unit as <b>{{ data.topic.name }}</b>
+      {% for l in lessons %}<span class="pv-chip">{{ l }}</span>{% endfor %}
+      <span class="small muted">Questions with no heading go to {{ data.topic.name }}.</span>
+    {% else %}<b>{{ data.topic.name }}</b>{% if data.topic.subject %} <span class="muted">· {{ data.topic.subject }}</span>{% endif %}{% if data.topic.new %} <span class="pv-chip">new</span>{% endif %}{% endif %}
+  </p>
+  {% if data.made_mcq %}<p class="small muted">{{ data.made_mcq }} question{{ 's' if data.made_mcq != 1 }} turned into multiple choice; the wrong choices are other answers from your file.</p>{% endif %}
+  {% if data.from_notes %}<p class="small muted">Your file had no written questions, so these were made from its "Term: description" lines. Each answer is the term from your file.</p>{% endif %}
+</section>
+
+{% set groups = [('fix', 'Need fixing', 'bad', 'Change the question or answer in the box and press Save fix. Or remove it.'),
+                 ('ready', 'Ready to save', 'ok', 'These will be added and wait for the program chair to approve them.'),
+                 ('copy', 'Copies in this file', 'ok', 'Only the first copy is saved.'),
+                 ('exists', 'Already in the bank', 'ok', 'The bank already has these, so they are skipped.')] %}
+{% for key, title, tone, note in groups %}
+{% set items = report|selectattr('status', 'equalto', key)|list %}
+{% if items %}
+<section class="card skip-card">
+  <h2><span class="skip-badge {{ tone }}">{{ items|length }}</span> {{ title }}</h2>
+  <p class="small muted">{{ note }}</p>
+  <ul class="skip-list {{ 'skip-list-ok' if tone == 'ok' }}">
+    {% for r in items[:200] %}
+    <li id="row-{{ r.row._row }}">
+      <span class="skip-no">#{{ r.row._row }}</span>
+      <div>
+        <div class="skip-q">{{ r.row.stem or '(no question text)' }}</div>
+        {% if key == 'ready' %}
+          <div class="pv-meta">
+            <span class="pv-chip">{{ {'mcq': 'Multiple choice', 'tf': 'True or false', 'identification': 'Identification'}.get(r.row.item_type, r.row.item_type) }}</span>
+            <span class="pv-answer">Answer: <b>{{ r.row.answer }}</b></span>
+            {% if lessons and r.row._heading %}<span class="small muted">→ {{ r.row._heading }}</span>{% endif %}
+          </div>
+        {% else %}
+          {% set why = r.reason %}
+          {% if why.startswith('Not read') %}{% set why = 'Not read as a question: put a number in front (1. 2. 3.) and add its answer.' %}
+          {% elif 'answer' in why|lower and 'missing' in why|lower %}{% set why = 'No answer: add an "Answer:" line, or put the answer in brackets after the question mark.' %}
+          {% elif 'choices' in why and 'at least' in why %}{% set why = 'Multiple choice needs at least 3 choices (a. b. c.).' %}
+          {% elif 'separated by |' in why %}{% set why = why|replace(' separated by |', '') %}{% endif %}
+          <div class="skip-why">{{ icon('help' if key == 'fix' else 'check') }} {{ why }}</div>
+        {% endif %}
+        {% if key in ('fix', 'ready') %}
+        <details class="pv-edit" {% if key == 'fix' %}open{% endif %}>
+          <summary>{{ icon('edit') }} {{ 'Fix it here' if key == 'fix' else 'Edit' }}</summary>
+          <form method="post" action="{{ url_for('pages.import_preview_fix') }}" class="pv-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="row" value="{{ r.row._row }}">
+            <label>Question<textarea name="stem" rows="2" required>{{ r.row.stem }}</textarea></label>
+            <div class="pv-form-row">
+              <label>Choices <span class="muted">(one per line; leave empty if none)</span>
+                <textarea name="choices" rows="{{ 4 if r.row.choices else 2 }}">{{ r.row.choices.split('|')|join('\n') if r.row.choices }}</textarea></label>
+              <label>Answer <span class="muted">(the text, a letter, or True / False)</span>
+                <input name="answer" type="text" value="{{ r.row.answer }}" placeholder="e.g. Last In, First Out"></label>
+            </div>
+            <div class="pv-form-actions">
+              <button class="btn btn-sm btn-primary" type="submit" name="action" value="save">{{ icon('check') }} Save fix</button>
+              <button class="btn btn-sm" type="submit" name="action" value="remove" formnovalidate>{{ icon('trash') }} Remove this question</button>
+            </div>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if items|length > 200 %}<p class="small muted">And {{ items|length - 200 }} more.</p>{% endif %}
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-busy-save]').forEach(function (f) {
+  f.addEventListener('submit', function () { EF.busy(f.querySelector('button'), true, 'Saving...'); });
+});
+</script>
+{% endblock %}

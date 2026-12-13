@@ -1,0 +1,724 @@
+{
+ "_note": "Questions the program chair uploaded on Dec 13, 2026 and approved. They add four lessons to Unit 1 of ELEC4 Python Programming.",
+ "subjects": [
+  {
+   "subject": "ELEC4 Python Programming",
+   "unit": "Unit 1: Python Basics",
+   "lessons": [
+    {
+     "name": "Computer Science Fundamentals",
+     "questions": [
+      {
+       "type": "identification",
+       "q": "What is an algorithm?",
+       "answer": "Step-by-step procedure for solving a problem",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a data structure?",
+       "answer": "Organized format for storing and accessing data",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is Big O notation?",
+       "answer": "Describes time/space complexity of algorithms as input grows",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is O(1) complexity?",
+       "answer": "Constant time — does not depend on input size",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is O(n) complexity?",
+       "answer": "Linear time — grows proportionally with input",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is O(n²) complexity?",
+       "answer": "Quadratic time — grows with square of input",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a stack?",
+       "answer": "Last In, First Out (LIFO) data structure",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a queue?",
+       "answer": "First In, First Out (FIFO) data structure",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a linked list?",
+       "answer": "Chain of nodes where each node points to the next",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a binary tree?",
+       "answer": "Tree where each node has at most two children",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is recursion?",
+       "answer": "Function that calls itself until a base case is reached",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a hash table?",
+       "answer": "Data structure using key-value pairs with hash function for fast lookup",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is binary search?",
+       "answer": "Divides sorted list in half repeatedly — O(log n)",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a bubble sort?",
+       "answer": "Repeatedly swaps adjacent elements — simple but inefficient O(n²)",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a quicksort?",
+       "answer": "Efficient divide-and-conquer sorting — avg O(n log n)",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a graph?",
+       "answer": "Nodes connected by edges — represents networks",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is DFS?",
+       "answer": "Depth-First Search — explores as far as possible before backtracking",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is BFS?",
+       "answer": "Breadth-First Search — explores level by level",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is dynamic programming?",
+       "answer": "Solving complex problems by breaking into overlapping subproblems",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a greedy algorithm?",
+       "answer": "Makes locally optimal choices at each step",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a mutex?",
+       "answer": "Mutual Exclusion lock — prevents simultaneous access to shared resource",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a deadlock?",
+       "answer": "Two processes waiting for each other indefinitely",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is garbage collection?",
+       "answer": "Automatic memory management — reclaims unused memory",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a compiler?",
+       "answer": "Translates high-level code to machine code",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an interpreter?",
+       "answer": "Executes code line by line without prior compilation",
+       "difficulty": "average",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "OOP Concepts",
+     "questions": [
+      {
+       "type": "identification",
+       "q": "What are the four pillars of OOP?",
+       "answer": "Encapsulation, Inheritance, Polymorphism, Abstraction",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is encapsulation?",
+       "answer": "Bundling data and methods — hiding internal implementation",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is inheritance?",
+       "answer": "Child class inherits properties/methods from parent class",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is abstraction?",
+       "answer": "Hiding complexity; showing only essential features",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a class?",
+       "answer": "Blueprint/template for creating objects",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an object?",
+       "answer": "Instance of a class with state (attributes) and behavior (methods)",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a constructor?",
+       "answer": "Special method called when object is created",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is method overriding?",
+       "answer": "Subclass provides specific implementation of a parent method",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an interface?",
+       "answer": "Contract defining methods a class must implement",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a design pattern?",
+       "answer": "Reusable solution to common software design problem",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the Singleton pattern?",
+       "answer": "Ensures class has only one instance",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the Factory pattern?",
+       "answer": "Creates objects without specifying exact class",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the Observer pattern?",
+       "answer": "One-to-many dependency — notifies observers of state changes",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is MVC?",
+       "answer": "Model-View-Controller — architectural pattern separating concerns",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the difference between an abstract class and an interface?",
+       "answer": "An abstract class can have implemented methods; an interface typically cannot",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is method overloading?",
+       "answer": "Defining multiple methods with the same name but different parameters",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a static method?",
+       "answer": "A method that belongs to the class rather than any instance",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is composition in OOP?",
+       "answer": "Building complex objects by combining simpler objects, as opposed to inheritance",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the difference between \"is-a\" and \"has-a\" relationships?",
+       "answer": "\"Is-a\" describes inheritance; \"has-a\" describes composition",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a getter/setter method used for?",
+       "answer": "Controlled access to read or modify private class attributes",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the Strategy pattern?",
+       "answer": "Defines a family of interchangeable algorithms encapsulated as objects",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the Decorator pattern?",
+       "answer": "Adds new behavior to objects dynamically without altering their structure",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does \"DRY\" stand for in software engineering principles?",
+       "answer": "Don't Repeat Yourself",
+       "difficulty": "average",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Web & Database Concepts",
+     "questions": [
+      {
+       "type": "identification",
+       "q": "What does HTML stand for?",
+       "answer": "HyperText Markup Language",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does CSS stand for?",
+       "answer": "Cascading Style Sheets",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is HTTP vs HTTPS?",
+       "answer": "HTTP = unsecured; HTTPS = HTTP + SSL/TLS encryption",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is REST?",
+       "answer": "Representational State Transfer — architectural style for web APIs",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is SQL?",
+       "answer": "Structured Query Language — for relational databases",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a SELECT statement?",
+       "answer": "Retrieves data from a database table",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a JOIN in SQL?",
+       "answer": "Combines rows from two or more tables based on a related column",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is NoSQL?",
+       "answer": "Non-relational databases — like MongoDB, Redis, Cassandra",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an API?",
+       "answer": "Application Programming Interface — allows apps to communicate",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is JSON?",
+       "answer": "JavaScript Object Notation — lightweight data interchange format",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is Git?",
+       "answer": "Distributed version control system for tracking code changes",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is Docker?",
+       "answer": "Platform for containerizing applications for consistent deployment",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is cloud computing?",
+       "answer": "Delivering computing services over the internet",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a CDN?",
+       "answer": "Content Delivery Network — servers distributed globally for faster content delivery",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is latency?",
+       "answer": "Time delay between request and response",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a primary key in a database table?",
+       "answer": "A unique identifier for each record in a table",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a foreign key?",
+       "answer": "A field referencing the primary key of another table, linking records",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is database normalization?",
+       "answer": "Organizing data to reduce redundancy and improve integrity",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an index in a database, used for performance?",
+       "answer": "A structure that speeds up data retrieval at the cost of extra storage",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does CRUD stand for in web development?",
+       "answer": "Create, Read, Update, Delete",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is AJAX used for in web development?",
+       "answer": "Sending and receiving data asynchronously without reloading the page",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a cookie in web browsing?",
+       "answer": "A small piece of data stored by a website on the user's browser",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is server-side rendering (SSR)?",
+       "answer": "Generating HTML content on the server before sending it to the browser",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a load balancer used for?",
+       "answer": "Distributing incoming network traffic across multiple servers",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does \"responsive design\" mean in web development?",
+       "answer": "A layout that adapts to different screen sizes and devices",
+       "difficulty": "average",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Software Development Practices",
+     "questions": [
+      {
+       "type": "identification",
+       "q": "What is version control used for?",
+       "answer": "Tracking and managing changes to code over time",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"commit\" in Git?",
+       "answer": "A saved snapshot of changes to the codebase",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"branch\" in Git?",
+       "answer": "An independent line of development within a repository",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"pull request\"?",
+       "answer": "A request to merge code changes from one branch into another, often reviewed by others",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is unit testing?",
+       "answer": "Testing individual components or functions in isolation",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is integration testing?",
+       "answer": "Testing how different modules or components work together",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is CI/CD?",
+       "answer": "Continuous Integration/Continuous Deployment — automating testing and release of code changes",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"debugging\"?",
+       "answer": "The process of finding and fixing errors in code",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is technical debt?",
+       "answer": "The implied cost of additional rework caused by choosing a quick, suboptimal solution",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is Agile development?",
+       "answer": "An iterative approach to software development emphasizing flexibility and collaboration",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"sprint\" in Agile/Scrum methodology?",
+       "answer": "A fixed time period for completing a set amount of work",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"pair programming\"?",
+       "answer": "Two developers working together at one workstation",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"code review\"?",
+       "answer": "The process of examining code written by others before it's merged",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"refactoring\"?",
+       "answer": "Restructuring existing code without changing its external behavior",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is an IDE?",
+       "answer": "Integrated Development Environment — software for writing and debugging code",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"bug\" in software?",
+       "answer": "An error or flaw causing unexpected program behavior",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"open source\" software?",
+       "answer": "Software whose source code is publicly available for anyone to view, modify, and distribute",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does \"frontend\" refer to in web development?",
+       "answer": "The user-facing part of an application, e.g. UI",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What does \"backend\" refer to in web development?",
+       "answer": "The server-side logic, databases, and infrastructure",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"full-stack developer\"?",
+       "answer": "A developer skilled in both frontend and backend development",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"scalability\" in software systems?",
+       "answer": "The ability of a system to handle increased load efficiently",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"documentation\" in software development?",
+       "answer": "Written material explaining how code or systems work",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"dependency\" in software projects?",
+       "answer": "External code or libraries that a project relies on to function",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is a \"merge conflict\" in version control?",
+       "answer": "When changes from different branches can't be automatically combined",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is the purpose of a \"README\" file in a code repository?",
+       "answer": "To provide an overview and instructions for the project",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What is \"semantic versioning\" (e.g. 2.1.0)?",
+       "answer": "A versioning scheme indicating major, minor, and patch changes",
+       "difficulty": "average",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

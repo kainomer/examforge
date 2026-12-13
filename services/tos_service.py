@@ -1,7 +1,7 @@
 """Tables of specifications: storage and availability checks."""
 import json
 
-from models.exceptions import NotFoundError, PermissionDeniedError, ValidationError
+from models.exceptions import NotFoundError, PermissionDeniedError, TOSConstraintError, ValidationError
 from models.item import DIFFICULTIES
 from models.tos import TableOfSpecifications
 from services import topic_service
@@ -62,6 +62,28 @@ def parse_payload(payload: dict) -> TableOfSpecifications:
 def _check_topics_exist(conn, tos):
     for row in tos.topic_weights:
         topic_service.get_topic(conn, row["topic_id"])
+    check_no_overlap(conn, tos)
+
+
+def check_no_overlap(conn, tos) -> None:
+    """Refuse a TOS that lists a unit and one of its own lessons.
+
+    A unit draws items from all its lessons, so listing a lesson as well
+    would make both rows compete for the same items and cause shortages.
+    """
+    mapping = topic_service.children_map(conn)
+    chosen = [row["topic_id"] for row in tos.topic_weights]
+    names = {}
+    for topic_id in chosen:
+        inside = set(topic_service.collect_topic_ids(topic_id, mapping)) - {topic_id}
+        for other in chosen:
+            if other in inside:
+                for tid in (topic_id, other):
+                    if tid not in names:
+                        names[tid] = topic_service.get_topic(conn, tid)["name"]
+                raise TOSConstraintError(
+                    f'"{names[other]}" is already part of "{names[topic_id]}". '
+                    "Keep the unit or the lesson, not both.")
 
 
 def create_tos(conn, payload: dict, user) -> int:

@@ -1,6 +1,8 @@
 """Stage 2: Validate. Reject rows with missing required fields, wrong types or
 out-of-range values. Each check raises InvalidItemError; the stage catches it,
 logs the row with the reason, and keeps going with the next row."""
+import re
+
 from models.exceptions import InvalidItemError
 from models.item import BLOOM_LEVELS, ITEM_TYPES, MAX_STEM, MIN_STEM
 from pipeline.base import PipelineStage
@@ -8,6 +10,7 @@ from pipeline.base import PipelineStage
 REQUIRED = ("item_type", "topic", "stem", "answer", "difficulty")
 DIFFICULTY_WORDS = {"easy": "easy", "average": "average", "medium": "average",
                     "moderate": "average", "difficult": "difficult", "hard": "difficult"}
+WHOLE_NUMBER = re.compile(r"-?[0-9]+")  # ASCII digits only: "²" or "١" are not points
 TYPE_WORDS = {"mcq": "mcq", "multiple choice": "mcq", "tf": "tf", "true/false": "tf",
               "true or false": "tf", "boolean": "tf", "identification": "identification",
               "id": "identification", "short answer": "identification"}
@@ -15,6 +18,8 @@ TYPE_WORDS = {"mcq": "mcq", "multiple choice": "mcq", "tf": "tf", "true/false": 
 
 def check_row(row: dict) -> None:
     """Raise InvalidItemError with a readable reason if the row is not usable."""
+    if row.get("_problem"):  # the file reader already found what is wrong with this line
+        raise InvalidItemError(row["_problem"])
     for field in REQUIRED:
         if not str(row.get(field, "")).strip():
             raise InvalidItemError(f"Missing required field: {field}.")
@@ -30,7 +35,7 @@ def check_row(row: dict) -> None:
         raise InvalidItemError(f"Question length {stem_length} is outside {MIN_STEM} to {MAX_STEM} characters.")
 
     points = str(row.get("points", "") or "1").strip()
-    if not points.lstrip("-").isdigit():
+    if not WHOLE_NUMBER.fullmatch(points):
         raise InvalidItemError(f"Points '{points}' is not a whole number.")
     if not 1 <= int(points) <= 10:
         raise InvalidItemError(f"Points {points} is outside 1 to 10.")
@@ -62,6 +67,9 @@ class ValidateStage(PipelineStage):
                 check_row(row)
             except InvalidItemError as exc:
                 ctx.reject(self.name, row, exc.message)
+                continue
+            except Exception:  # one odd row must never stop the whole import
+                ctx.reject(self.name, row, "This row has a value NexTest could not read.")
                 continue
             valid.append(row)
         return valid

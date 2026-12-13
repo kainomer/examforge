@@ -1,0 +1,1394 @@
+{
+  "subjects": [
+    {
+      "subject": "Information Management 1",
+      "lessons": [
+        {
+          "name": "Database Fundamentals and DBMS",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which type of software is used to create, manage, and control access to a database?",
+              "choices": [
+                "Web browser",
+                "DBMS",
+                "Spreadsheet application",
+                "Text editor"
+              ],
+              "answer": "DBMS",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "What is the term for the overall logical design or structure of a database, as opposed to the data it holds at one moment?",
+              "choices": [
+                "Schema",
+                "Record",
+                "Query",
+                "Instance"
+              ],
+              "answer": "Schema",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which problem occurs when the same data is stored in several files and one copy is updated but the others are not?",
+              "choices": [
+                "Data abstraction",
+                "Data independence",
+                "Concurrency",
+                "Inconsistency"
+              ],
+              "answer": "Inconsistency",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "In the three-schema architecture, which level describes how data is physically stored on disk?",
+              "choices": [
+                "View level",
+                "Internal level",
+                "External level",
+                "Conceptual level"
+              ],
+              "answer": "Internal level",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Changing the physical storage structure of a database without rewriting the conceptual schema demonstrates which concept?",
+              "choices": [
+                "Physical data independence",
+                "Logical data independence",
+                "Referential integrity constraint",
+                "Data redundancy"
+              ],
+              "answer": "Physical data independence",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "A database administrator (DBA) is responsible for tasks such as granting user access and planning backups.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Data redundancy in a traditional file-based system helps reduce storage costs.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "Which SQL sublanguage defines database structures such as tables, using commands like CREATE and ALTER?",
+              "answer": "DDL",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Entity-Relationship Modeling",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "In an ER diagram using Chen notation, which shape represents an entity?",
+              "choices": [
+                "Diamond",
+                "Parallelogram",
+                "Rectangle",
+                "Ellipse"
+              ],
+              "answer": "Rectangle",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "What do you call a property or characteristic of an entity, such as a student's name?",
+              "choices": [
+                "Attribute",
+                "Cardinality",
+                "Instance",
+                "Relationship"
+              ],
+              "answer": "Attribute",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "A student can enroll in many courses, and each course can have many students. What cardinality is this relationship?",
+              "choices": [
+                "Recursive one-to-one",
+                "One-to-one",
+                "Many-to-many",
+                "One-to-many"
+              ],
+              "answer": "Many-to-many",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Which type of entity cannot be uniquely identified by its own attributes and depends on an owner entity?",
+              "choices": [
+                "Weak entity",
+                "Associative entity",
+                "Strong entity",
+                "Supertype entity"
+              ],
+              "answer": "Weak entity",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "An attribute such as Age that can be computed from DateOfBirth is best modeled as which type of attribute?",
+              "choices": [
+                "Derived attribute",
+                "Key attribute",
+                "Composite attribute",
+                "Multivalued attribute"
+              ],
+              "answer": "Derived attribute",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "In Chen notation, a multivalued attribute is drawn as a double ellipse.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "tf",
+              "q": "A primary key attribute in an ER model may hold duplicate values for different entity instances.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "In ER modeling, what term refers to the number of entity sets participating in a relationship, such as binary or ternary?",
+              "answer": "Degree",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Database Normalization",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which normal form requires that every attribute in a table contain only atomic (indivisible) values?",
+              "choices": [
+                "Boyce-Codd normal form",
+                "First normal form",
+                "Second normal form",
+                "Third normal form"
+              ],
+              "answer": "First normal form",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "What is the main goal of database normalization?",
+              "choices": [
+                "To encrypt sensitive columns",
+                "To minimize redundancy",
+                "To make every query faster",
+                "To duplicate data for backup"
+              ],
+              "answer": "To minimize redundancy",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Table ENROLL(StudentID, CourseID, StudentName, Grade) has the composite key (StudentID, CourseID). StudentName depends only on StudentID. Which normal form is violated?",
+              "choices": [
+                "4NF",
+                "3NF",
+                "1NF",
+                "2NF"
+              ],
+              "answer": "2NF",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "A transitive dependency, where a non-key attribute depends on another non-key attribute, is removed when moving to which normal form?",
+              "choices": [
+                "2NF",
+                "5NF",
+                "1NF",
+                "3NF"
+              ],
+              "answer": "3NF",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Table EMP(EmpID, DeptID, DeptName) has key EmpID, with EmpID -> DeptID and DeptID -> DeptName. What is the highest normal form it satisfies?",
+              "choices": [
+                "2NF",
+                "BCNF",
+                "3NF",
+                "1NF"
+              ],
+              "answer": "2NF",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "An update anomaly can happen when the same fact is stored in multiple rows of a table.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Every relation in Third Normal Form is also in Boyce-Codd Normal Form.",
+              "answer": "False",
+              "difficulty": "difficult",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What term describes a relationship where the value of one attribute uniquely determines the value of another attribute?",
+              "answer": "Functional dependency",
+              "difficulty": "average",
+              "bloom": "remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "Information Management 2",
+      "lessons": [
+        {
+          "name": "SQL Queries and Aggregate Functions",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which SQL clause is used to filter individual rows before any grouping takes place?",
+              "choices": [
+                "WHERE",
+                "HAVING",
+                "ORDER BY",
+                "GROUP BY"
+              ],
+              "answer": "WHERE",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which SQL keyword removes duplicate rows from a query result?",
+              "choices": [
+                "UNIQUE",
+                "SINGLE",
+                "DISTINCT",
+                "DIFFERENT"
+              ],
+              "answer": "DISTINCT",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which query returns the number of rows in the students table?",
+              "choices": [
+                "SELECT LENGTH(*) FROM students;",
+                "SELECT SUM(*) FROM students;",
+                "SELECT COUNT(*) FROM students;",
+                "SELECT TOTAL FROM students;"
+              ],
+              "answer": "SELECT COUNT(*) FROM students;",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Which query lists products ordered from highest to lowest price?",
+              "choices": [
+                "SELECT * FROM products GROUP BY price DESC;",
+                "SELECT * FROM products ORDER BY price ASC;",
+                "SELECT * FROM products SORT BY price DESC;",
+                "SELECT * FROM products ORDER BY price DESC;"
+              ],
+              "answer": "SELECT * FROM products ORDER BY price DESC;",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "SELECT dept, AVG(salary) FROM employees\nGROUP BY dept HAVING AVG(salary) > 30000;\nWhat does this query return?",
+              "choices": [
+                "Departments having over 30000 employees in total",
+                "Departments with average salary over 30000",
+                "The overall average salary above 30000",
+                "Each employee earning more than 30000"
+              ],
+              "answer": "Departments with average salary over 30000",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "The LIKE operator with the pattern 'A%' matches strings that start with the letter A.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "The COUNT(column_name) function includes NULL values of that column in its count.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "Which SQL operator tests whether a value falls within an inclusive range, as in price ___ 100 AND 500?",
+              "answer": "BETWEEN",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "SQL Joins",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which join returns only the rows that have matching values in both tables?",
+              "choices": [
+                "INNER JOIN",
+                "FULL OUTER JOIN",
+                "LEFT JOIN",
+                "CROSS JOIN"
+              ],
+              "answer": "INNER JOIN",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which join returns all rows from the left table and the matching rows from the right table, filling NULLs where no match exists?",
+              "choices": [
+                "INNER JOIN",
+                "RIGHT JOIN",
+                "SELF JOIN",
+                "LEFT JOIN"
+              ],
+              "answer": "LEFT JOIN",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A CROSS JOIN between a table with 4 rows and a table with 5 rows produces how many rows?",
+              "choices": [
+                "25",
+                "20",
+                "10",
+                "9"
+              ],
+              "answer": "20",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Which query lists every customer with their orders, including customers who have placed no orders?",
+              "choices": [
+                "SELECT c.name, o.id FROM orders o INNER JOIN customers c ON c.id = o.customer_id;",
+                "SELECT c.name, o.id FROM customers c INNER JOIN orders o ON c.id = o.customer_id;",
+                "SELECT c.name, o.id FROM customers c CROSS JOIN orders o;",
+                "SELECT c.name, o.id FROM customers c LEFT JOIN orders o ON c.id = o.customer_id;"
+              ],
+              "answer": "SELECT c.name, o.id FROM customers c LEFT JOIN orders o ON c.id = o.customer_id;",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "SELECT e.name, m.name FROM employees e\nJOIN employees m ON e.manager_id = m.id;\nWhat kind of join is this?",
+              "choices": [
+                "Natural join",
+                "Cross join",
+                "Self join",
+                "Full outer join"
+              ],
+              "answer": "Self join",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "A RIGHT JOIN returns only the rows from the right table that have a match in the left table.",
+              "answer": "False",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Placing a condition on the right table in the WHERE clause of a LEFT JOIN can remove the unmatched left rows from the result.",
+              "answer": "True",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "identification",
+              "q": "What is the name for a column that references the primary key of another table and is commonly used in join conditions?",
+              "answer": "Foreign key",
+              "difficulty": "average",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Transactions and Concurrency Control",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which SQL command permanently saves all changes made in the current transaction?",
+              "choices": [
+                "SAVE",
+                "COMMIT",
+                "SAVEPOINT",
+                "ROLLBACK"
+              ],
+              "answer": "COMMIT",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "In the ACID properties of transactions, what does the letter A stand for?",
+              "choices": [
+                "Availability",
+                "Atomicity",
+                "Authorization",
+                "Accuracy"
+              ],
+              "answer": "Atomicity",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which ACID property ensures that committed changes survive a system crash or power failure?",
+              "choices": [
+                "Consistency",
+                "Isolation",
+                "Durability",
+                "Atomicity"
+              ],
+              "answer": "Durability",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A bank transfer debits Account A, but an error occurs before Account B is credited. Which command should undo the debit?",
+              "choices": [
+                "GRANT",
+                "ROLLBACK",
+                "TRUNCATE",
+                "COMMIT"
+              ],
+              "answer": "ROLLBACK",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Transaction T1 reads a row that T2 has modified but not yet committed, and T2 later rolls back. What concurrency problem is this?",
+              "choices": [
+                "Dirty read",
+                "Lost update",
+                "Phantom read",
+                "Deadlock"
+              ],
+              "answer": "Dirty read",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "A SAVEPOINT lets a transaction roll back to a specific point without undoing the entire transaction.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "The READ UNCOMMITTED isolation level prevents dirty reads.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What is the strictest standard SQL transaction isolation level?",
+              "answer": "Serializable",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "Web Development",
+      "lessons": [
+        {
+          "name": "HTML Document Structure",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which HTML element contains the main visible content of a web page?",
+              "choices": [
+                "<title>",
+                "<body>",
+                "<meta>",
+                "<head>"
+              ],
+              "answer": "<body>",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which HTML tag is used to create a hyperlink?",
+              "choices": [
+                "<link>",
+                "<href>",
+                "<a>",
+                "<nav>"
+              ],
+              "answer": "<a>",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which attribute of the <img> tag provides alternative text for screen readers and for when the image fails to load?",
+              "choices": [
+                "name",
+                "src",
+                "title",
+                "alt"
+              ],
+              "answer": "alt",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Which element is the most appropriate semantic choice for wrapping a site's main navigation links?",
+              "choices": [
+                "<nav>",
+                "<span>",
+                "<div>",
+                "<section>"
+              ],
+              "answer": "<nav>",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "A login form must send a password to the server without showing it in the URL. Which form method should be used?",
+              "choices": [
+                "POST",
+                "PUT",
+                "GET",
+                "HEAD"
+              ],
+              "answer": "POST",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "The <!DOCTYPE html> declaration tells the browser that the document uses HTML5.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "tf",
+              "q": "The <th> element is used to define a regular data cell in an HTML table.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "Which HTML attribute must have a value that is unique within the entire page?",
+              "answer": "id",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "CSS Layout and Styling",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which CSS property changes the text color of an element?",
+              "choices": [
+                "text-color",
+                "foreground",
+                "font-color",
+                "color"
+              ],
+              "answer": "color",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "In the CSS box model, which area lies between the content and the border?",
+              "choices": [
+                "Margin",
+                "Outline",
+                "Padding",
+                "Spacing"
+              ],
+              "answer": "Padding",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Which declaration centers flex items horizontally along the main axis of a row flex container?",
+              "choices": [
+                "text-align: middle;",
+                "justify-content: center;",
+                "align-content: baseline;",
+                "align-items: center;"
+              ],
+              "answer": "justify-content: center;",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Which of these CSS selectors has the highest specificity?",
+              "choices": [
+                "#header",
+                "header",
+                ".header",
+                "*"
+              ],
+              "answer": "#header",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "An element is given position: absolute. Relative to what is it positioned?",
+              "choices": [
+                "The nearest positioned ancestor",
+                "The browser viewport only",
+                "The previous sibling element",
+                "Its normal position in the flow"
+              ],
+              "answer": "The nearest positioned ancestor",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "A CSS class selector starts with a period, such as .button.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Setting box-sizing: border-box makes an element's width exclude its padding and border.",
+              "answer": "False",
+              "difficulty": "difficult",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What CSS feature uses the @media rule to apply styles based on conditions such as screen width?",
+              "answer": "Media queries",
+              "difficulty": "average",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "JavaScript DOM Manipulation",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which JavaScript method selects a single element by its id attribute?",
+              "choices": [
+                "document.getElementById()",
+                "document.querySelectorAll()",
+                "document.getElementsByName()",
+                "document.getElementsByTagName()"
+              ],
+              "answer": "document.getElementById()",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which JavaScript keyword declares a block-scoped variable that cannot be reassigned?",
+              "choices": [
+                "static",
+                "const",
+                "var",
+                "let"
+              ],
+              "answer": "const",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which line changes the text inside an element stored in the variable msg?",
+              "choices": [
+                "msg.style = 'Hello';",
+                "msg.setAttribute('Hello', true);",
+                "msg.textContent = 'Hello';",
+                "msg.value('Hello');"
+              ],
+              "answer": "msg.textContent = 'Hello';",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Which method attaches a click handler to a button without overwriting handlers already attached?",
+              "choices": [
+                "button.attachClick()",
+                "button.registerEventHandler()",
+                "button.onclick()",
+                "button.addEventListener()"
+              ],
+              "answer": "button.addEventListener()",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A script in <head> calls document.getElementById('box') and gets null, though the element exists in the body. What is the most likely cause?",
+              "choices": [
+                "The element was not parsed yet",
+                "getElementById works only on forms",
+                "The element lacks a class attribute",
+                "Ids are not case-sensitive"
+              ],
+              "answer": "The element was not parsed yet",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "The === operator in JavaScript compares both value and type.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Assigning text typed by users directly to element.innerHTML is a safe way to prevent cross-site scripting.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What is the acronym for the tree-shaped programming interface that represents an HTML page for JavaScript?",
+              "answer": "DOM",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "System Analysis and Design",
+      "lessons": [
+        {
+          "name": "System Development Life Cycle",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which activity determines whether a proposed system is technically, economically, and operationally possible?",
+              "choices": [
+                "Maintenance",
+                "Implementation and deployment",
+                "Testing",
+                "Feasibility study"
+              ],
+              "answer": "Feasibility study",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which SDLC model completes each phase fully before moving to the next, in a linear sequence?",
+              "choices": [
+                "Spiral",
+                "Waterfall",
+                "Prototyping",
+                "Agile Scrum"
+              ],
+              "answer": "Waterfall",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which SDLC model emphasizes risk analysis in repeated cycles of development?",
+              "choices": [
+                "Big Bang model",
+                "Spiral model",
+                "V-model",
+                "Waterfall model"
+              ],
+              "answer": "Spiral model",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A company runs its old and new payroll systems at the same time until it trusts the new one. What conversion strategy is this?",
+              "choices": [
+                "Direct cutover",
+                "Parallel",
+                "Phased",
+                "Pilot"
+              ],
+              "answer": "Parallel",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "The government changes a tax law, so the payroll system must be modified to follow the new rule. Which type of maintenance is this?",
+              "choices": [
+                "Corrective",
+                "Perfective",
+                "Adaptive",
+                "Preventive"
+              ],
+              "answer": "Adaptive",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "In the SDLC, the maintenance phase begins after the system has been put into operation.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "In the Waterfall model, returning to an earlier phase is cheap and is encouraged.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What acronym names the development approach, popularized by James Martin, that builds systems quickly using prototypes and user feedback?",
+              "answer": "RAD",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Requirements Gathering Techniques",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which fact-finding technique involves asking stakeholders questions face to face?",
+              "choices": [
+                "Sampling",
+                "Document review",
+                "Observation",
+                "Interview"
+              ],
+              "answer": "Interview",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which of the following is an example of a non-functional requirement?",
+              "choices": [
+                "The system must load any page within 2 seconds.",
+                "The system must let users register an account.",
+                "The system must compute student GWA.",
+                "The system must generate a monthly sales report."
+              ],
+              "answer": "The system must load any page within 2 seconds.",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "Which technique is best for collecting opinions from hundreds of users spread across different campuses?",
+              "choices": [
+                "Observation",
+                "Interview",
+                "Joint application design",
+                "Questionnaire"
+              ],
+              "answer": "Questionnaire",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "An analyst watches cashiers at work to see how they actually process sales. Which technique is this?",
+              "choices": [
+                "Questionnaire",
+                "Prototyping",
+                "Interview",
+                "Observation"
+              ],
+              "answer": "Observation",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Stakeholders cannot describe what they want until they see a working model of the screens. Which technique fits best?",
+              "choices": [
+                "Prototyping",
+                "Questionnaire",
+                "Sampling",
+                "Document analysis"
+              ],
+              "answer": "Prototyping",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "A functional requirement describes what the system should do.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "tf",
+              "q": "Joint Application Development (JAD) gathers requirements by interviewing each user separately over several weeks.",
+              "answer": "False",
+              "difficulty": "difficult",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What term refers to any person or group that has an interest in or is affected by a proposed system?",
+              "answer": "Stakeholder",
+              "difficulty": "average",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Data Flow Diagrams",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "In a data flow diagram, what does an arrow represent?",
+              "choices": [
+                "A data store",
+                "An external entity",
+                "A data flow",
+                "A process"
+              ],
+              "answer": "A data flow",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which DFD element represents a person or organization outside the system that sends or receives data?",
+              "choices": [
+                "External entity",
+                "Data store",
+                "Bidirectional data flow",
+                "Process"
+              ],
+              "answer": "External entity",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "What is the highest-level DFD that shows the entire system as a single process?",
+              "choices": [
+                "Level 1 diagram",
+                "Structure chart",
+                "Level 2 diagram",
+                "Context diagram"
+              ],
+              "answer": "Context diagram",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "What is the DFD rule that the inputs and outputs of a parent process must match those of its child diagram?",
+              "choices": [
+                "Balancing",
+                "Leveling",
+                "Partitioning",
+                "Normalizing"
+              ],
+              "answer": "Balancing",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A DFD shows a data flow going directly from one data store to another with no process between them. What is wrong?",
+              "choices": [
+                "Data must pass through a process",
+                "Data stores cannot have names",
+                "Nothing; this is allowed",
+                "Data flows between stores must be dashed"
+              ],
+              "answer": "Data must pass through a process",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "In a DFD, a process transforms incoming data into outgoing data.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "A data flow diagram shows the order and timing in which processes execute.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What is the name of a DFD process that has inputs but no outputs, a common diagram error?",
+              "answer": "Black hole",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "Mobile Application Development",
+      "lessons": [
+        {
+          "name": "Android Activity Lifecycle",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which callback method is called first when an Android activity is created?",
+              "choices": [
+                "onStart()",
+                "onResume()",
+                "onCreate()",
+                "onRestart()"
+              ],
+              "answer": "onCreate()",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which file declares an Android app's components, such as activities, and the permissions it requires?",
+              "choices": [
+                "strings.xml",
+                "build.gradle",
+                "AndroidManifest.xml",
+                "activity_main_layout.xml"
+              ],
+              "answer": "AndroidManifest.xml",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which callback runs just before an activity starts interacting with the user?",
+              "choices": [
+                "onStop()",
+                "onDestroy()",
+                "onResume()",
+                "onPause()"
+              ],
+              "answer": "onResume()",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A user presses the Home button while using an app. Which callbacks are called on the visible activity, in order?",
+              "choices": [
+                "onResume() then onPause()",
+                "onPause() then onStop()",
+                "onStop() then onDestroy()",
+                "onDestroy() only"
+              ],
+              "answer": "onPause() then onStop()",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "By default, what happens to the current activity when the device is rotated from portrait to landscape?",
+              "choices": [
+                "It keeps running with no callbacks",
+                "Only onPause() and onResume() run",
+                "The whole app process is killed",
+                "It is destroyed and recreated"
+              ],
+              "answer": "It is destroyed and recreated",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "An Intent can be used to start another activity in Android.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "The onDestroy() method is guaranteed to be called before the system kills an app process to free memory.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What Android component performs long-running work in the background without a user interface, such as playing music?",
+              "answer": "Service",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Mobile User Interface Layouts",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which Android layout arranges its children in a single row or a single column?",
+              "choices": [
+                "TableLayout",
+                "LinearLayout",
+                "ConstraintLayout",
+                "FrameLayout"
+              ],
+              "answer": "LinearLayout",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which Android view displays read-only text to the user?",
+              "choices": [
+                "TextView",
+                "EditText",
+                "ImageView",
+                "Button"
+              ],
+              "answer": "TextView",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "What does setting layout_width to match_parent do for an Android view?",
+              "choices": [
+                "Fills the parent's width",
+                "Wraps the view tightly around its content",
+                "Centers the view within its parent",
+                "Sets the width to zero pixels"
+              ],
+              "answer": "Fills the parent's width",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "A screen must show a scrolling list of 1,000 contacts efficiently by reusing row views. Which component should be used?",
+              "choices": [
+                "LinearLayout",
+                "RecyclerView",
+                "FrameLayout",
+                "ScrollView with 1,000 TextViews"
+              ],
+              "answer": "RecyclerView",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "Which unit should be used for text sizes in Android so that they respect the user's font size setting?",
+              "choices": [
+                "dp",
+                "px",
+                "pt",
+                "sp"
+              ],
+              "answer": "sp",
+              "difficulty": "difficult",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "Using dp units helps views keep a consistent physical size across screens with different pixel densities.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "In ConstraintLayout, a view with no constraints keeps its design-time position when the app runs on a device.",
+              "answer": "False",
+              "difficulty": "difficult",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "Which Android widget is used to accept text typed by the user?",
+              "answer": "EditText",
+              "difficulty": "average",
+              "bloom": "remember"
+            }
+          ]
+        },
+        {
+          "name": "Mobile Data Storage",
+          "questions": [
+            {
+              "type": "mcq",
+              "q": "Which Android API stores small amounts of key-value data, such as user settings?",
+              "choices": [
+                "ContentProvider component",
+                "Room database",
+                "SharedPreferences",
+                "SQLite database"
+              ],
+              "answer": "SharedPreferences",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Which lightweight relational database engine is built into Android?",
+              "choices": [
+                "PostgreSQL",
+                "Oracle",
+                "MySQL",
+                "SQLite"
+              ],
+              "answer": "SQLite",
+              "difficulty": "easy",
+              "bloom": "remember"
+            },
+            {
+              "type": "mcq",
+              "q": "Room is an Android Jetpack library that provides an abstraction layer over which database?",
+              "choices": [
+                "MongoDB",
+                "Firebase",
+                "Realm",
+                "SQLite"
+              ],
+              "answer": "SQLite",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "mcq",
+              "q": "An app must keep a user's notes available offline and query them by date. Which storage option fits best?",
+              "choices": [
+                "Intent extras",
+                "Clipboard",
+                "Local SQLite database",
+                "SharedPreferences key-value file"
+              ],
+              "answer": "Local SQLite database",
+              "difficulty": "average",
+              "bloom": "apply"
+            },
+            {
+              "type": "mcq",
+              "q": "In Room, which annotation marks the interface whose methods define the database queries?",
+              "choices": [
+                "@Query",
+                "@Dao",
+                "@Entity",
+                "@Database"
+              ],
+              "answer": "@Dao",
+              "difficulty": "difficult",
+              "bloom": "analyze"
+            },
+            {
+              "type": "tf",
+              "q": "Data saved in an app's internal storage is removed when the app is uninstalled.",
+              "answer": "True",
+              "difficulty": "easy",
+              "bloom": "understand"
+            },
+            {
+              "type": "tf",
+              "q": "SharedPreferences is the best choice for storing large tables of related records.",
+              "answer": "False",
+              "difficulty": "average",
+              "bloom": "understand"
+            },
+            {
+              "type": "identification",
+              "q": "What Android component lets an app share its data with other apps through a URI-based interface?",
+              "answer": "Content provider",
+              "difficulty": "difficult",
+              "bloom": "remember"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

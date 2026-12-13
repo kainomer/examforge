@@ -1,0 +1,1394 @@
+{
+ "subjects": [
+  {
+   "subject": "Discrete Mathematics",
+   "lessons": [
+    {
+     "name": "Propositional Logic",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which logical connective is false only when the first proposition is true and the second is false?",
+       "choices": [
+        "Conjunction",
+        "Conditional",
+        "Disjunction",
+        "Biconditional"
+       ],
+       "answer": "Conditional",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "By De Morgan's law, what is the negation of p ∧ q?",
+       "choices": [
+        "¬p ∧ ¬q",
+        "p ∨ q",
+        "¬p ∧ q",
+        "¬p ∨ ¬q"
+       ],
+       "answer": "¬p ∨ ¬q",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "If p is true and q is false, what is the truth value of (p → q) ∨ ¬p?",
+       "choices": [
+        "False",
+        "True",
+        "Cannot be determined",
+        "Both true and false"
+       ],
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the contrapositive of \"If it rains, then the ground is wet\"?",
+       "choices": [
+        "If the ground is wet, then it rains",
+        "If it does not rain, then the ground is not wet",
+        "If the ground is not wet, then it does not rain",
+        "It rains and the ground is not wet"
+       ],
+       "answer": "If the ground is not wet, then it does not rain",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which of the following compound propositions is a tautology?",
+       "choices": [
+        "p ∧ ¬p",
+        "p → ¬p",
+        "p ∨ ¬p",
+        "p ↔ ¬p"
+       ],
+       "answer": "p ∨ ¬p",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "A conjunction p ∧ q is true only when both p and q are true.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "The converse of a conditional statement is logically equivalent to the original statement.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes a compound proposition that is false for every possible assignment of truth values?",
+       "answer": "Contradiction",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Combinatorics",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "In how many ways can 5 different books be arranged in a row on a shelf?",
+       "choices": [
+        "120",
+        "25",
+        "60",
+        "720"
+       ],
+       "answer": "120",
+       "difficulty": "easy",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Which principle states that if n + 1 objects are placed into n boxes, at least one box holds two or more objects?",
+       "choices": [
+        "Multiplication principle",
+        "Addition principle",
+        "Inclusion-exclusion principle",
+        "Pigeonhole principle"
+       ],
+       "answer": "Pigeonhole principle",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the value of the combination C(6, 2)?",
+       "choices": [
+        "12",
+        "15",
+        "30",
+        "36"
+       ],
+       "answer": "15",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A code has 2 letters (A to Z) followed by 2 digits (0 to 9), with repetition allowed. How many codes are possible?",
+       "choices": [
+        "6,760",
+        "67,600",
+        "58,500",
+        "456,976"
+       ],
+       "answer": "67,600",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "From 5 men and 4 women, how many 3-person committees contain exactly 2 women?",
+       "choices": [
+        "60",
+        "84",
+        "20",
+        "30"
+       ],
+       "answer": "30",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "A permutation counts arrangements in which the order of the selected items matters.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "The number of 2-element subsets of a 5-element set is 20.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What is the value of the permutation P(7, 3)?",
+       "answer": "210",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    },
+    {
+     "name": "Graph Theory",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "In graph theory, what is the degree of a vertex?",
+       "choices": [
+        "Number of edges incident to it",
+        "The number of vertices in the graph",
+        "The length of the longest path from it",
+        "The number of loops in the graph"
+       ],
+       "answer": "Number of edges incident to it",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A simple graph in which every pair of distinct vertices is joined by exactly one edge is called a what?",
+       "choices": [
+        "Bipartite graph",
+        "Tree",
+        "Complete graph",
+        "Planar graph"
+       ],
+       "answer": "Complete graph",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A simple graph has vertices with degrees 3, 3, 2, 2 and 2. How many edges does it have?",
+       "choices": [
+        "5",
+        "12",
+        "6",
+        "24"
+       ],
+       "answer": "6",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "How many edges does a tree with 10 vertices have?",
+       "choices": [
+        "9",
+        "10",
+        "11",
+        "45"
+       ],
+       "answer": "9",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A connected graph has an Euler circuit if and only if which condition holds?",
+       "choices": [
+        "Every vertex has odd degree",
+        "Exactly two vertices have odd degree",
+        "It has at least one cycle of length three",
+        "Every vertex has even degree"
+       ],
+       "answer": "Every vertex has even degree",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "In an undirected graph, the sum of the vertex degrees equals twice the number of edges.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "The complete graph K5 has 20 edges.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "How many edges does the complete graph K6 have?",
+       "answer": "15",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Computer Organization",
+   "lessons": [
+    {
+     "name": "Number Systems and Data Representation",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What is the decimal value of the binary number 1101?",
+       "choices": [
+        "9",
+        "11",
+        "13",
+        "15"
+       ],
+       "answer": "13",
+       "difficulty": "easy",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "How many bits make up one byte?",
+       "choices": [
+        "4",
+        "8",
+        "16",
+        "32"
+       ],
+       "answer": "8",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the hexadecimal equivalent of the binary number 11010110?",
+       "choices": [
+        "6D",
+        "C6",
+        "B6",
+        "D6"
+       ],
+       "answer": "D6",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the 8-bit two's complement representation of -5?",
+       "choices": [
+        "11111011",
+        "11111010",
+        "10000101",
+        "00000101"
+       ],
+       "answer": "11111011",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the decimal equivalent of the octal number 157?",
+       "choices": [
+        "157",
+        "95",
+        "111",
+        "127"
+       ],
+       "answer": "111",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "The hexadecimal digit F represents the decimal value 15.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "In 8-bit unsigned binary, the largest value that can be stored is 256.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What is the binary representation of the decimal number 45?",
+       "answer": "101101",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    },
+    {
+     "name": "CPU Architecture and Instruction Cycle",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which CPU component performs arithmetic and logical operations?",
+       "choices": [
+        "Control Unit",
+        "Program Counter",
+        "ALU",
+        "Cache"
+       ],
+       "answer": "ALU",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which register holds the memory address of the next instruction to be fetched?",
+       "choices": [
+        "Program Counter",
+        "Instruction Register",
+        "Accumulator",
+        "Memory Data Register"
+       ],
+       "answer": "Program Counter",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the correct order of the basic instruction cycle?",
+       "choices": [
+        "Decode, fetch, execute",
+        "Execute, fetch, decode",
+        "Fetch, execute, store, decode",
+        "Fetch, decode, execute"
+       ],
+       "answer": "Fetch, decode, execute",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which computer architecture uses separate memories and buses for instructions and data?",
+       "choices": [
+        "Von Neumann architecture",
+        "Harvard architecture",
+        "Stack architecture",
+        "Accumulator architecture"
+       ],
+       "answer": "Harvard architecture",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A processor runs at a clock rate of 2 GHz. What is the duration of one clock cycle?",
+       "choices": [
+        "2 ns",
+        "0.5 ns",
+        "0.2 ns",
+        "5 ns"
+       ],
+       "answer": "0.5 ns",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "In the von Neumann architecture, instructions and data share the same memory.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "RISC processors typically use a large set of complex, variable-length instructions.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What technique overlaps the fetch, decode and execute stages of several instructions to improve throughput?",
+       "answer": "Pipelining",
+       "difficulty": "difficult",
+       "bloom": "understand"
+      }
+     ]
+    },
+    {
+     "name": "Memory Hierarchy",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which of these is the fastest storage in the memory hierarchy?",
+       "choices": [
+        "Main memory (RAM)",
+        "Solid-state drive",
+        "L3 cache",
+        "CPU registers"
+       ],
+       "answer": "CPU registers",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which type of memory loses its contents when the power is turned off?",
+       "choices": [
+        "RAM",
+        "ROM",
+        "Flash memory",
+        "Hard disk"
+       ],
+       "answer": "RAM",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is it called when the CPU finds the requested data in the cache?",
+       "choices": [
+        "Cache miss",
+        "Page fault",
+        "Cache hit",
+        "Write-back"
+       ],
+       "answer": "Cache hit",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A cache has a hit rate of 90%. Out of 500 memory accesses, how many are cache misses?",
+       "choices": [
+        "450",
+        "90",
+        "50",
+        "10"
+       ],
+       "answer": "50",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Cache hit time is 2 ns, the miss penalty is 50 ns and the hit rate is 0.9. Using hit time + miss rate x miss penalty, what is the average access time?",
+       "choices": [
+        "7 ns",
+        "6.8 ns",
+        "45.2 ns",
+        "52 ns"
+       ],
+       "answer": "7 ns",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "Secondary storage such as a hard disk is non-volatile.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "Moving down the memory hierarchy, storage becomes faster and more expensive per bit.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What kind of locality says that addresses near a recently accessed location are likely to be accessed soon?",
+       "answer": "Spatial locality",
+       "difficulty": "difficult",
+       "bloom": "understand"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Human-Computer Interaction",
+   "lessons": [
+    {
+     "name": "Usability Heuristics",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Who proposed the widely used set of 10 usability heuristics for user interface design?",
+       "choices": [
+        "Don Norman",
+        "Ben Shneiderman",
+        "Alan Cooper",
+        "Jakob Nielsen"
+       ],
+       "answer": "Jakob Nielsen",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A progress bar shown during a file upload best supports which usability heuristic?",
+       "choices": [
+        "Aesthetic and minimalist design",
+        "Visibility of system status",
+        "Recognition rather than recall",
+        "Help and documentation"
+       ],
+       "answer": "Visibility of system status",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "An app asks \"Are you sure you want to delete this file?\" before deleting. Which heuristic does this apply?",
+       "choices": [
+        "Flexibility and efficiency of use",
+        "Error prevention",
+        "Match between system and the real world",
+        "Consistency and standards"
+       ],
+       "answer": "Error prevention",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "Using a trash can icon for deleting files mainly reflects which usability heuristic?",
+       "choices": [
+        "Help users recognize, diagnose, and recover from errors",
+        "Error prevention",
+        "User control and freedom",
+        "Match between system and the real world"
+       ],
+       "answer": "Match between system and the real world",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Users complain that they must memorize a code shown on one screen to type it on the next. Which heuristic is violated?",
+       "choices": [
+        "Recognition rather than recall",
+        "Visibility of system status",
+        "Aesthetic and minimalist design",
+        "Help and documentation"
+       ],
+       "answer": "Recognition rather than recall",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Providing an Undo command supports the heuristic of user control and freedom.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "Heuristic evaluation requires recruiting a large number of end users to perform tasks.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What usability inspection method has experts judge an interface against a set of recognized usability principles?",
+       "answer": "Heuristic evaluation",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "User-Centered Design and Prototyping",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What type of prototype is typically a quick paper sketch with little visual detail?",
+       "choices": [
+        "High-fidelity prototype",
+        "Functional prototype",
+        "Low-fidelity prototype",
+        "Production prototype"
+       ],
+       "answer": "Low-fidelity prototype",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the main focus of user-centered design?",
+       "choices": [
+        "Minimizing the number of developers needed",
+        "Using the latest programming frameworks",
+        "Designing around users' needs and goals",
+        "Reducing the size of the source code"
+       ],
+       "answer": "Designing around users' needs and goals",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A fictional character built from user research to represent a target user group is called a what?",
+       "choices": [
+        "Persona",
+        "Scenario",
+        "Storyboard",
+        "Use case"
+       ],
+       "answer": "Persona",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A design team wants to observe users doing their jobs in their actual workplace. Which method fits best?",
+       "choices": [
+        "A/B testing",
+        "Card sorting",
+        "Heuristic evaluation",
+        "Contextual inquiry"
+       ],
+       "answer": "Contextual inquiry",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "A team needs to organize a website's menu based on how users naturally group its content. Which method is most appropriate?",
+       "choices": [
+        "Eye tracking",
+        "Card sorting",
+        "Load testing",
+        "Cognitive walkthrough"
+       ],
+       "answer": "Card sorting",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "In user-centered design, the design process is iterative.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "High-fidelity prototypes are usually cheaper and faster to change than paper prototypes.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What usability testing technique asks participants to verbalize their thoughts while performing tasks?",
+       "answer": "Think-aloud protocol",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Human Cognition and Perception",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "According to George Miller, short-term memory can hold about how many items?",
+       "choices": [
+        "3 plus or minus 1",
+        "7 plus or minus 2",
+        "12 plus or minus 4",
+        "20 plus or minus 5"
+       ],
+       "answer": "7 plus or minus 2",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Writing a phone number as 0917-555-1234 instead of 09175551234 makes it easier to remember. Which technique is this?",
+       "choices": [
+        "Affordance",
+        "Mapping",
+        "Closure",
+        "Chunking"
+       ],
+       "answer": "Chunking",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Fitts's Law predicts that the time needed to point to a target depends on what?",
+       "choices": [
+        "Its distance and size",
+        "Its color and contrast",
+        "The number of menu items",
+        "The user's typing speed"
+       ],
+       "answer": "Its distance and size",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which Gestalt principle explains why items placed close together are perceived as a group?",
+       "choices": [
+        "Similarity",
+        "Continuity",
+        "Proximity",
+        "Closure"
+       ],
+       "answer": "Proximity",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A menu with more options takes users longer to choose from. Which law describes this relationship?",
+       "choices": [
+        "Fitts's Law",
+        "Moore's Law",
+        "Hick's Law",
+        "Miller's Law"
+       ],
+       "answer": "Hick's Law",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "In HCI, an affordance is a property of an object that suggests how it can be used.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "According to Fitts's Law, smaller and farther targets are faster to click.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What term describes the relationship between controls and their effects, such as stove knobs laid out like the burners?",
+       "answer": "Mapping",
+       "difficulty": "difficult",
+       "bloom": "understand"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Networking 1",
+   "lessons": [
+    {
+     "name": "OSI Reference Model",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which OSI layer is responsible for logical addressing and routing?",
+       "choices": [
+        "Network layer",
+        "Data link layer",
+        "Transport layer",
+        "Session layer"
+       ],
+       "answer": "Network layer",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the protocol data unit at the transport layer when TCP is used?",
+       "choices": [
+        "Frame",
+        "Packet",
+        "Bitstream",
+        "Segment"
+       ],
+       "answer": "Segment",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "At which OSI layer are MAC addresses used?",
+       "choices": [
+        "Network",
+        "Data link",
+        "Physical",
+        "Transport"
+       ],
+       "answer": "Data link",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which TCP/IP model layer corresponds to the OSI session, presentation and application layers?",
+       "choices": [
+        "Transport",
+        "Application",
+        "Internet",
+        "Network access"
+       ],
+       "answer": "Application",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A user can ping a server by its IP address but not by its hostname. Which service is most likely failing?",
+       "choices": [
+        "DHCP",
+        "FTP",
+        "SMTP",
+        "DNS"
+       ],
+       "answer": "DNS",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "The OSI reference model has seven layers.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "UDP provides connection-oriented, reliable delivery with acknowledgments.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What process adds headers to data as it moves down the OSI layers at the sending host?",
+       "answer": "Encapsulation",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "Network Media and Cabling",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which connector is commonly used on UTP Ethernet cables?",
+       "choices": [
+        "RJ-45",
+        "RJ-11",
+        "BNC",
+        "SC connector"
+       ],
+       "answer": "RJ-45",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which transmission medium uses pulses of light to carry data?",
+       "choices": [
+        "Coaxial cable",
+        "Unshielded twisted pair",
+        "Fiber-optic cable",
+        "Shielded twisted pair"
+       ],
+       "answer": "Fiber-optic cable",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which cable type connects two PCs directly when their network cards do not support Auto-MDIX?",
+       "choices": [
+        "Straight-through cable",
+        "Rollover cable",
+        "Crossover cable",
+        "Console cable"
+       ],
+       "answer": "Crossover cable",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the maximum segment length of Cat5e UTP cable for Gigabit Ethernet (1000BASE-T)?",
+       "choices": [
+        "100 meters",
+        "185 meters",
+        "500 meters",
+        "2 kilometers"
+       ],
+       "answer": "100 meters",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A link between two buildings 2 km apart runs near heavy electrical equipment. Which medium is the best choice?",
+       "choices": [
+        "Cat6 UTP",
+        "Coaxial cable",
+        "Shielded twisted pair",
+        "Single-mode fiber"
+       ],
+       "answer": "Single-mode fiber",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "Fiber-optic cable is immune to electromagnetic interference.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "A rollover cable is used to connect a PC's Ethernet port to a switch port.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What is the term for the loss of signal strength over distance in a transmission medium?",
+       "answer": "Attenuation",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "IPv4 Addressing and Subnetting",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What is the default subnet mask of a Class C network?",
+       "choices": [
+        "255.255.0.0",
+        "255.255.255.0",
+        "255.0.0.0",
+        "255.255.255.255"
+       ],
+       "answer": "255.255.255.0",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which of the following is a private IPv4 address?",
+       "choices": [
+        "172.32.1.1",
+        "192.168.10.5",
+        "8.8.8.8",
+        "200.100.50.25"
+       ],
+       "answer": "192.168.10.5",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "How many usable host addresses are in a /26 subnet?",
+       "choices": [
+        "64",
+        "30",
+        "126",
+        "62"
+       ],
+       "answer": "62",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the network address of the host 192.168.1.130/25?",
+       "choices": [
+        "192.168.1.128",
+        "192.168.1.0",
+        "192.168.1.255",
+        "192.168.1.129"
+       ],
+       "answer": "192.168.1.128",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the broadcast address of the subnet that contains host 10.0.5.77/28?",
+       "choices": [
+        "10.0.5.80",
+        "10.0.5.63",
+        "10.0.5.79",
+        "10.0.5.255"
+       ],
+       "answer": "10.0.5.79",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      },
+      {
+       "type": "tf",
+       "q": "An IPv4 address is 32 bits long.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "The subnet mask 255.255.255.224 is equivalent to the prefix /28.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "apply"
+      },
+      {
+       "type": "identification",
+       "q": "What is the dotted-decimal subnet mask for the prefix /20?",
+       "answer": "255.255.240.0",
+       "difficulty": "difficult",
+       "bloom": "apply"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "Networking 2",
+   "lessons": [
+    {
+     "name": "Static and Dynamic Routing",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which Cisco IOS command displays the routing table of a router?",
+       "choices": [
+        "show running-config",
+        "show ip interface brief",
+        "show ip route",
+        "show vlan"
+       ],
+       "answer": "show ip route",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A route that is manually configured by a network administrator is called what?",
+       "choices": [
+        "Static route",
+        "Dynamic route",
+        "Connected route",
+        "Learned route"
+       ],
+       "answer": "Static route",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which metric does RIP use to select the best path to a network?",
+       "choices": [
+        "Bandwidth",
+        "Delay",
+        "Cost based on link speed",
+        "Hop count"
+       ],
+       "answer": "Hop count",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the default administrative distance of OSPF on Cisco routers?",
+       "choices": [
+        "90",
+        "110",
+        "120",
+        "1"
+       ],
+       "answer": "110",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "A Cisco router learns a route to 10.1.1.0/24 from both RIP and OSPF. Which route is installed in the routing table by default?",
+       "choices": [
+        "The RIP route",
+        "The OSPF route",
+        "Both routes, load-balanced",
+        "Neither route until manually chosen"
+       ],
+       "answer": "The OSPF route",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "OSPF is a link-state routing protocol.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "RIP allows a maximum of 30 hops before a network is considered unreachable.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "identification",
+       "q": "What type of route, written as 0.0.0.0/0, is used when no more specific match exists in the routing table?",
+       "answer": "Default route",
+       "difficulty": "difficult",
+       "bloom": "understand"
+      }
+     ]
+    },
+    {
+     "name": "VLANs and Inter-VLAN Routing",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "What does the acronym VLAN stand for?",
+       "choices": [
+        "Variable Link Access Network",
+        "Virtual Line Access Node",
+        "Verified Local Access Network",
+        "Virtual Local Area Network"
+       ],
+       "answer": "Virtual Local Area Network",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is a main benefit of dividing a switched network into VLANs?",
+       "choices": [
+        "Smaller broadcast domains",
+        "Faster CPU speeds on hosts",
+        "Elimination of IP addressing",
+        "Longer cable distances"
+       ],
+       "answer": "Smaller broadcast domains",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which IEEE standard defines VLAN tagging on trunk links?",
+       "choices": [
+        "IEEE 802.3",
+        "IEEE 802.11",
+        "IEEE 802.1Q",
+        "IEEE 802.1X"
+       ],
+       "answer": "IEEE 802.1Q",
+       "difficulty": "average",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which switch port mode carries traffic for multiple VLANs between switches?",
+       "choices": [
+        "Access",
+        "Voice",
+        "Trunk",
+        "Monitor"
+       ],
+       "answer": "Trunk",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Hosts in VLAN 10 and VLAN 20 on the same switch cannot communicate. What is needed to allow traffic between them?",
+       "choices": [
+        "A Layer 3 device for routing",
+        "A second Layer 2 switch",
+        "Placing both VLANs on the same access port",
+        "A hub between the hosts"
+       ],
+       "answer": "A Layer 3 device for routing",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "On Cisco switches, VLAN 1 is the default VLAN.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "tf",
+       "q": "Different VLANs on the same switch share a single broadcast domain.",
+       "answer": "False",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "What inter-VLAN routing method uses one router interface divided into subinterfaces over a trunk link?",
+       "answer": "Router-on-a-stick",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    },
+    {
+     "name": "DHCP and NAT",
+     "questions": [
+      {
+       "type": "mcq",
+       "q": "Which protocol automatically assigns IP addresses to hosts on a network?",
+       "choices": [
+        "DNS",
+        "ARP",
+        "SNMP",
+        "DHCP"
+       ],
+       "answer": "DHCP",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "Which UDP port does a DHCP server listen on?",
+       "choices": [
+        "68",
+        "67",
+        "53",
+        "69"
+       ],
+       "answer": "67",
+       "difficulty": "easy",
+       "bloom": "remember"
+      },
+      {
+       "type": "mcq",
+       "q": "What is the correct order of messages in the DHCP lease process?",
+       "choices": [
+        "Request, Offer, Discover, Acknowledge",
+        "Discover, Offer, Request, Acknowledge",
+        "Offer, Discover, Acknowledge, Request",
+        "Discover, Request, Offer, Acknowledge"
+       ],
+       "answer": "Discover, Offer, Request, Acknowledge",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "Which NAT type maps many private addresses to one public address using port numbers?",
+       "choices": [
+        "Static NAT",
+        "Dynamic NAT pool",
+        "Bidirectional static NAT",
+        "PAT (NAT overload)"
+       ],
+       "answer": "PAT (NAT overload)",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "mcq",
+       "q": "A Windows PC shows the IP address 169.254.12.7. What does this most likely indicate?",
+       "choices": [
+        "It failed to get an address from DHCP",
+        "It received a valid public address",
+        "It was assigned an address by the ISP's NAT router",
+        "Its DNS server is unreachable"
+       ],
+       "answer": "It failed to get an address from DHCP",
+       "difficulty": "difficult",
+       "bloom": "analyze"
+      },
+      {
+       "type": "tf",
+       "q": "NAT helps conserve public IPv4 addresses.",
+       "answer": "True",
+       "difficulty": "easy",
+       "bloom": "understand"
+      },
+      {
+       "type": "tf",
+       "q": "A DHCP relay agent is needed when the DHCP server is on a different subnet from its clients.",
+       "answer": "True",
+       "difficulty": "average",
+       "bloom": "understand"
+      },
+      {
+       "type": "identification",
+       "q": "In Cisco NAT terminology, what is the private IP address of an inside host called?",
+       "answer": "Inside local",
+       "difficulty": "difficult",
+       "bloom": "remember"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

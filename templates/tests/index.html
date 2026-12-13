@@ -9,17 +9,53 @@
   </div>
   <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.generate') }}">{{ icon('generate') }} Generate test</a></div>
 </div>
+<form class="card filter-bar" method="get" aria-label="Find a test">
+  <div class="fb-top">
+    <div class="fb-search">{{ icon('search') }}<input name="q" type="search" value="{{ f.q or '' }}" placeholder="Search by test or blueprint title" aria-label="Search tests"></div>
+    <div class="fb-actions">
+    <button class="btn btn-primary" type="submit">{{ icon('filter') }} Apply filters</button>
+    {% if filtered or sort != 'newest' %}<a class="btn btn-ghost" href="{{ url_for('pages.tests') }}">Clear</a>{% endif %}
+  </div>
+  </div>
+  <div class="fb-row">
+    <label class="fb-field"><span>Blueprint</span>
+      <select name="tos_id"><option value="">All blueprints</option>
+        {% for b in blueprints %}<option value="{{ b.id }}" {% if f.tos_id == b.id %}selected{% endif %}>{{ b.title }}</option>{% endfor %}
+      </select></label>
+    <label class="fb-field"><span>Mode</span>
+      <select name="mode"><option value="">Any</option>
+        <option value="shuffle" {% if f.mode == 'shuffle' %}selected{% endif %}>Shuffled</option>
+        <option value="unique" {% if f.mode == 'unique' %}selected{% endif %}>Different items</option>
+      </select></label>
+    {% if authors %}
+    <label class="fb-field"><span>Made by</span>
+      <select name="by"><option value="">Anyone</option>
+        {% for u in authors %}<option value="{{ u.id }}" {% if f.created_by == u.id %}selected{% endif %}>{{ u.full_name }}</option>{% endfor %}
+      </select></label>
+    {% endif %}
+    <label class="fb-field"><span>From</span><input type="date" name="from" value="{{ f.date_from or '' }}"></label>
+    <label class="fb-field"><span>To</span><input type="date" name="to" value="{{ f.date_to or '' }}"></label>
+    <label class="fb-field"><span>Sort by</span>
+      <select name="sort">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A to Z</option>
+        <option value="items" {% if sort == 'items' %}selected{% endif %}>Most items</option>
+      </select></label>
+  </div>
+</form>
+<p class="fb-count">{{ total }} test{{ 's' if total != 1 }}{{ (' matches your filters' if total == 1 else ' match your filters') if filtered }}{% if pages > 1 %} &middot; page {{ page }} of {{ pages }}{% endif %}</p>
 {% if tests %}
 <div class="table-wrap"><table>
-  <thead><tr><th>Title</th><th class="num">Items</th><th class="num">Sets</th><th class="hide-sm">Mode</th><th class="hide-sm">By</th><th class="hide-sm">Created</th><th class="actions-col">Actions</th></tr></thead>
+  <thead><tr><th>Title</th><th class="num">Items</th><th>Sets</th><th class="hide-sm">Mode</th><th class="hide-sm">By</th><th class="hide-sm">Created</th><th class="actions-col">Actions</th></tr></thead>
   <tbody>
   {% for t in tests %}
   <tr data-row>
-    <td><a href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ t.title }}</a><br><span class="small muted">{{ t.tos_title or 'Blueprint deleted' }} &middot; seed {{ t.seed }}</span></td>
+    <td><a href="{{ url_for('pages.test_detail', test_id=t.id) }}">{{ t.title }}</a><br><span class="small muted">{% if not t.tos_title %}Blueprint deleted &middot; {% elif t.tos_title != t.title %}From {{ t.tos_title }} &middot; {% endif %}seed {{ t.seed }}</span></td>
     <td class="num">{{ t.item_count }}</td>
-    <td class="num">{{ 'ABCDE'[:t.num_sets]|join(', ') }}</td>
+    <td class="nowrap"><span class="u-sets" title="{{ t.num_sets }} set{{ 's' if t.num_sets != 1 }}">{% for s in 'ABCDE'[:t.num_sets] %}<span class="u-set">{{ s }}</span>{% endfor %}</span></td>
     <td class="hide-sm small">{{ 'Shuffled' if t.mode == 'shuffle' else 'Different items' }}</td>
-    <td class="hide-sm small">{{ t.created_by_name or '' }}</td>
+    <td class="hide-sm small nowrap">{{ t.created_by_name or "" }}</td>
     <td class="hide-sm nowrap small">{{ t.created_at|dt }}</td>
     <td class="actions-col nowrap">
       <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.test_detail', test_id=t.id) }}">Open</a>
@@ -29,7 +65,19 @@
   {% endfor %}
   </tbody>
 </table></div>
+{% if pages > 1 %}
+{% set args = request.args.to_dict() %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}{% set _ = args.update({'page': page - 1}) %}<a class="btn btn-sm" href="{{ url_for('pages.tests', **args) }}">&larr; Previous</a>{% endif %}
+  <span class="small muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}{% set _ = args.update({'page': page + 1}) %}<a class="btn btn-sm" href="{{ url_for('pages.tests', **args) }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+{% if filtered %}
+<div class="card empty">{{ icon('empty') }}<p>No test matches these filters.</p><a class="btn" href="{{ url_for('pages.tests') }}">Clear filters</a></div>
 {% else %}
 <div class="card empty">{{ icon('empty') }}<p>No tests yet.</p><a class="btn btn-primary" href="{{ url_for('pages.generate') }}">Generate your first test</a></div>
+{% endif %}
 {% endif %}
 {% endblock %}

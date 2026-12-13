@@ -205,6 +205,9 @@ def seed(conn, seed_value: int = 42) -> dict:
     users = seed_users(conn, rng)
     seed_topics(conn)
     seed_items(conn, users, rng)
+    from scripts import catalog
+    catalog.load(conn, user=users["chair"][0])  # the BSIT subjects with ready questions
+    catalog.make_blueprints(conn, users["chair"][0])
     seed_tos_and_tests(conn, users, rng)
     return table_counts(conn)
 

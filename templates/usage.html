@@ -1,40 +1,72 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon %}
-{% block title %}Usage history{% endblock %}
+{% block title %}Analytics{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Question usage history</h1>
+    <h1>Analytics: question usage</h1>
     <p>Every time a question appears in a generated test it is listed here. NexTest uses this to hold back questions used recently.</p>
   </div>
-  <div class="page-actions"><a class="btn" href="{{ url_for('pages.usage_csv') }}">{{ icon('download') }} Export CSV</a></div>
+  <div class="page-actions"><a class="btn" href="{{ url_for('pages.usage_csv') }}{{ ('?' ~ request.query_string.decode()) if request.query_string }}">{{ icon('download') }} Export CSV</a></div>
 </div>
 <div class="grid grid-detail">
   <div>
-    <form class="card" method="get" style="padding:14px;margin-bottom:14px;display:flex;gap:10px;align-items:end;flex-wrap:wrap">
-      <div class="field" style="flex:1;min-width:160px"><label for="item_id">Filter by item ID</label><input id="item_id" name="item_id" type="number" min="1" value="{{ item_id or '' }}" placeholder="Example: 42"></div>
-      <button class="btn" type="submit">Filter</button>
-      {% if item_id %}<a class="btn btn-ghost" href="{{ url_for('pages.usage') }}">Clear</a>{% endif %}
+    <form class="card filter-bar" method="get" aria-label="Filter usage history">
+      <div class="fb-top">
+        <div class="fb-search">{{ icon('search') }}<input name="q" type="search" value="{{ f.q or (('#' ~ f.item_id) if f.item_id else '') }}" placeholder="Search question text, test title, or #ID" aria-label="Search"></div>
+        <div class="fb-actions">
+        <button class="btn btn-primary" type="submit">{{ icon('filter') }} Apply filters</button>
+        {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('pages.usage') }}">Clear</a>{% endif %}
+      </div>
+      </div>
+      <div class="fb-row usage-fields">
+        <label class="fb-field"><span>Lesson</span>
+          <select name="topic_id"><option value="">All lessons</option>
+            {% for grp in subject_groups %}<optgroup label="{{ grp.subject }}">{% for u in grp.units %}<option value="{{ u.unit.id }}" {% if f.topic_id == u.unit.id %}selected{% endif %}>{{ u.unit.name }}{{ ' (all lessons)' if u.lessons }}</option>{% for t in u.lessons %}<option value="{{ t.id }}" {% if f.topic_id == t.id %}selected{% endif %}> {{ t.name }}</option>{% endfor %}{% endfor %}</optgroup>{% endfor %}
+          </select></label>
+        <label class="fb-field"><span>Difficulty</span>
+          <select name="difficulty"><option value="">Any</option>
+            {% for d in difficulties %}<option value="{{ d }}" {% if f.difficulty == d %}selected{% endif %}>{{ d|capitalize }}</option>{% endfor %}
+          </select></label>
+        <label class="fb-field"><span>From</span><input type="date" name="from" value="{{ f.date_from or '' }}"></label>
+        <label class="fb-field"><span>To</span><input type="date" name="to" value="{{ f.date_to or '' }}"></label>
+        <label class="fb-field"><span>Test</span>
+          <select name="state"><option value="">All</option>
+            <option value="live" {% if f.test_state == 'live' %}selected{% endif %}>Still saved</option>
+            <option value="deleted" {% if f.test_state == 'deleted' %}selected{% endif %}>Deleted</option>
+          </select></label>
+      </div>
     </form>
     {% if rows %}
-    <div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th>Item</th><th>Difficulty</th><th class="hide-sm">Topic</th><th>Test</th><th class="hide-sm">Sets</th></tr></thead>
+    <div class="usage-sum">
+      <div><b>{{ rows|length }}</b><span>times used</span></div>
+      <div><b>{{ rows|map(attribute='item_id')|unique|list|length }}</b><span>different questions</span></div>
+      <div><b>{{ rows|selectattr('test_id')|map(attribute='test_id')|unique|list|length }}</b><span>tests</span></div>
+      <p class="small muted">{{ 'Matching your filters' if filtered else 'Latest first' }}{{ ' (only the newest 300 are shown)' if rows|length >= 300 }}.</p>
+    </div>
+    <div class="table-wrap"><table class="usage-table">
+      <thead><tr><th>Date</th><th>Question</th><th>Difficulty</th><th class="hide-sm">Test</th></tr></thead>
       <tbody>{% for r in rows %}
-        <tr><td class="nowrap small">{{ r.used_at|dt }}</td>
-        <td><a href="{{ url_for('pages.item_detail', item_id=r.item_id) }}">#{{ r.item_id }}</a></td>
+        <tr>
+        <td class="nowrap"><span class="u-date">{{ r.used_at|dt('%b %d, %Y') }}</span><span class="u-sub">{{ r.used_at|dt('%I:%M %p') }}</span></td>
+        <td class="u-q"><a href="{{ url_for('pages.item_detail', item_id=r.item_id) }}" class="u-id">#{{ r.item_id }}</a>
+          <span class="u-stem" title="{{ r.stem }}">{{ r.stem }}</span><span class="u-sub">{{ r.topic_name }}</span></td>
         <td><span class="badge b-{{ r.difficulty }}">{{ r.difficulty|capitalize }}</span></td>
-        <td class="hide-sm small">{{ r.topic_name }}</td>
-        <td class="small">{% if r.test_id %}<a href="{{ url_for('pages.test_detail', test_id=r.test_id) }}">{{ r.test_title }}</a>{% else %}<span class="muted">Deleted test</span>{% endif %}</td>
-        <td class="hide-sm small">{{ r.set_label }}</td></tr>
+        <td class="hide-sm u-test">{% if r.test_id %}<a href="{{ url_for('pages.test_detail', test_id=r.test_id) }}" title="{{ r.test_title }}">{{ r.test_title }}</a>{% else %}<span class="muted">Deleted test</span>{% endif %}
+          {% if r.set_label %}<span class="u-sets">{% for s in r.set_label.split(',') %}<span class="u-set">{{ s.strip() }}</span>{% endfor %}</span>{% endif %}</td></tr>
       {% endfor %}</tbody>
     </table></div>
-    <p class="small muted" style="margin-top:8px">Showing the latest {{ rows|length }} records.</p>
-    {% else %}<div class="card empty">{{ icon('empty') }}<p>No usage recorded{{ ' for this item' if item_id }}.</p></div>{% endif %}
+    {% else %}<div class="card empty">{{ icon('empty') }}<p>{{ 'Nothing matches these filters.' if filtered else 'No usage recorded yet.' }}</p></div>{% endif %}
   </div>
-  <aside class="card" style="align-self:start">
-    <h2>Most exposed items</h2>
-    <p class="small muted">Consider retiring or rewriting items that appear too often.</p>
-    <ol style="padding-left:18px;margin:0">{% for i in most_used %}<li style="margin-bottom:8px"><a href="{{ url_for('pages.item_detail', item_id=i.id) }}">#{{ i.id }}</a> used {{ i.times_used }}&times;<br><span class="small muted">{{ i.topic_name }} &middot; last {{ i.last_used_at|dt }}</span></li>{% endfor %}</ol>
+  <aside class="card usage-top">
+    <h2>Most used questions</h2>
+    <p class="small muted">Questions that come out too often are easy to memorize. Think about rewriting them.</p>
+    {% if most_used %}<ol class="top-list">{% for i in most_used %}
+      <li><span class="top-rank">{{ loop.index }}</span>
+        <div class="top-body"><a href="{{ url_for('pages.item_detail', item_id=i.id) }}" class="top-stem" title="{{ i.stem }}">#{{ i.id }} &middot; {{ i.stem }}</a>
+          <span class="u-sub">{{ i.topic_name }} &middot; last {{ i.last_used_at|dt('%b %d') }}</span></div>
+        <span class="top-count" title="Used in {{ i.times_used }} tests">{{ i.times_used }}&times;</span></li>
+    {% endfor %}</ol>{% else %}<p class="small muted">No question has been used yet.</p>{% endif %}
   </aside>
 </div>
 {% endblock %}

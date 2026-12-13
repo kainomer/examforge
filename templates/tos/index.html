@@ -6,16 +6,35 @@
 <div class="page-head">
   <div>
     <h1>Test blueprints <span class="muted h-sub">(TOS)</span></h1>
-    <p>A blueprint (table of specifications) sets how many questions come from each lesson and at each difficulty. Program chair templates are shared with every instructor.</p>
+    <p>A blueprint (table of specifications) sets how many questions come from each lesson and at each difficulty. Program chair templates are shared with every instructor. On a shared template, <b>Edit</b> opens your own copy.</p>
   </div>
   <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">{{ icon('plus') }} New blueprint</a></div>
 </div>
+{% if show_quick %}
+<div class="alert alert-info quick-note"><span>These were made by <b>Quick test</b> on the Generate test page. Making the same Quick test again reuses its blueprint.</span>
+  <a class="btn btn-sm" href="{{ url_for('pages.tos_list') }}">&larr; Back to blueprints</a></div>
+{% elif quick_count %}
+<p class="small muted quick-note">{{ quick_count }} blueprint{{ 's' if quick_count != 1 }} made by Quick test {{ 'is' if quick_count == 1 else 'are' }} hidden. <a href="{{ url_for('pages.tos_list', quick=1) }}">Show them</a></p>
+{% endif %}
 {% if tos_list %}
+<form class="card tos-filter" role="search" aria-label="Filter blueprints" onsubmit="return false">
+  <div class="field grow"><label for="tf-q">Search</label><input id="tf-q" type="search" placeholder="Words in the title or a lesson" autocomplete="off"></div>
+  <div class="field"><label for="tf-subject">Subject</label>
+    <select id="tf-subject"><option value="">All subjects</option>{% for s, n in filter_subjects %}<option value="{{ s }}">{{ s }} ({{ n if n else 'none yet' }})</option>{% endfor %}</select></div>
+  <div class="field"><label for="tf-type">Type</label>
+    <select id="tf-type"><option value="">Any</option><option value="template">Template</option><option value="own">Own</option></select></div>
+  <div class="field"><label for="tf-owner">Owner</label>
+    <select id="tf-owner"><option value="">Anyone</option><option value="__me">Only mine</option>{% for o in filter_owners %}<option value="{{ o }}">{{ o }}</option>{% endfor %}</select></div>
+  <button class="btn btn-sm" type="button" id="tf-clear">Clear</button>
+</form>
+<p class="small muted" id="tf-count" aria-live="polite"></p>
 <div class="table-wrap"><table>
   <thead><tr><th>Title</th><th>Type</th><th class="num">Questions</th><th class="hide-sm">Difficulty split</th><th class="hide-sm">Owner</th><th class="actions-col">Actions</th></tr></thead>
   <tbody>
   {% for t in tos_list %}
-  <tr data-row>
+  <tr data-row data-tos data-title="{{ (t.title ~ ' ' ~ (t.lesson_names|join(' ')))|lower }}"
+      data-subjects="{{ t.subjects|join('|') }}" data-type="{{ 'template' if t.is_template else 'own' }}"
+      data-owner="{{ t.owner_name or '' }}" data-mine="{{ '1' if t.owner_id == current_user.id else '0' }}">
     <td><a href="{{ url_for('pages.tos_detail', tos_id=t.id) }}">{{ t.title }}</a><br><span class="small muted">{{ t.topic_weights|length }} lesson{{ 's' if t.topic_weights|length != 1 }}</span></td>
     <td class="nowrap">{% if t.is_template %}<span class="badge b-template">Template</span>{% else %}<span class="badge b-own" title="Made by an instructor for their own tests">Own</span>{% endif %}</td>
     <td class="num">{{ t.total_items }}</td>
@@ -30,13 +49,51 @@
       {% if current_user.can_manage_templates() or t.owner_id == current_user.id %}
       <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.tos_edit', tos_id=t.id) }}">Edit</a>
       <button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/tos/{{ t.id }}" data-title="Delete this blueprint?" data-message="Tests already generated from it are kept.">Delete</button>
+      {% else %}
+      {# Shared template: editing makes your own copy; only its owner or the program chair can delete it. #}
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.tos_new', copy=t.id) }}" title="This is a shared template. Edit opens your own copy to change.">Edit</a>
+      <span class="btn btn-sm btn-ghost btn-locked" role="button" aria-disabled="true" tabindex="0" title="Only {{ t.owner_name or 'its owner' }} or the program chair can delete this shared template.">{{ icon('lock') }} Delete</span>
       {% endif %}
     </td>
   </tr>
   {% endfor %}
   </tbody>
 </table></div>
+<div class="card empty" id="tf-none" hidden><p>No blueprint matches these filters.</p>
+  <p class="small muted" id="tf-none-subject" hidden>This subject has no blueprint yet.
+    <a class="btn btn-sm btn-primary" id="tf-new" href="{{ url_for('pages.tos_new') }}">Create a blueprint for it</a>
+    or <a href="{{ url_for('pages.generate') }}">make a Quick test</a> without one.</p></div>
 {% else %}
 <div class="card empty">{{ icon('empty') }}<p>No test blueprints yet.</p><a class="btn btn-primary" href="{{ url_for('pages.tos_new') }}">Create one</a></div>
 {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const q = document.getElementById('tf-q');
+  if (!q) return;
+  const subject = document.getElementById('tf-subject'), type = document.getElementById('tf-type'), owner = document.getElementById('tf-owner');
+  const rows = document.querySelectorAll('[data-tos]'), count = document.getElementById('tf-count');
+  const table = document.querySelector('.table-wrap'), none = document.getElementById('tf-none');
+  function apply() {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    rows.forEach(function (r) {
+      const ok = words.every(function (w) { return r.dataset.title.indexOf(w) !== -1; })
+        && (!subject.value || r.dataset.subjects.split('|').indexOf(subject.value) !== -1)
+        && (!type.value || r.dataset.type === type.value)
+        && (!owner.value || (owner.value === '__me' ? r.dataset.mine === '1' : r.dataset.owner === owner.value));
+      r.hidden = !ok; if (ok) shown++;
+    });
+    count.textContent = 'Showing ' + shown + ' of ' + rows.length + ' blueprints';
+    table.hidden = !shown; none.hidden = !!shown;
+    const forSubject = !shown && subject.value && !q.value.trim() && !type.value && !owner.value;
+    document.getElementById('tf-none-subject').hidden = !forSubject;
+    if (forSubject) document.getElementById('tf-new').href = '{{ url_for('pages.tos_new') }}?subject=' + encodeURIComponent(subject.value);
+  }
+  [q, subject, type, owner].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', apply); });
+  document.getElementById('tf-clear').addEventListener('click', function () { q.value = ''; subject.value = type.value = owner.value = ''; apply(); q.focus(); });
+  apply();
+})();
+</script>
 {% endblock %}

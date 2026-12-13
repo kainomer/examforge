@@ -7,19 +7,27 @@
     <p>Each subject has units, and each unit has lessons. Every question belongs to a lesson. A blueprint can take questions from one lesson or from a whole unit.</p>
   </div>
 </div>
-<div class="grid grid-detail">
+<div class="card topic-filter">
+  <div class="field"><label for="subject-pick">Subject</label>
+    <select id="subject-pick"><option value="">All subjects ({{ subjects|length }})</option>
+      {% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+  <div class="field grow"><label for="lesson-find">Find a lesson</label>
+    <input id="lesson-find" type="search" placeholder="Type part of a lesson name" autocomplete="off"></div>
+  <p class="small muted" id="topic-count"></p>
+</div>
+<div class="grid {{ 'grid-detail' if current_user.can_review() else '' }}">
   <div class="stack">
     {% for unit in tree %}
-    <section class="card">
+    <section class="card" data-unit data-subject="{{ unit.subject or '' }}">
       <div class="card-head">
-        <h2>{{ unit.name }}</h2>
+        <h2>{{ unit.name }}{% if unit.subject and unit.subject != unit.name %} <span class="small muted unit-subject">{{ unit.subject }}</span>{% endif %}</h2>
         <span class="small muted">{{ unit.subtree_approved }} approved of {{ unit.subtree_items }} items</span>
       </div>
       {% if unit.children %}
       <div class="table-wrap"><table>
         <thead><tr><th>Lesson</th><th class="num">Approved</th><th class="num">All items</th><th class="right">Browse</th></tr></thead>
         <tbody>{% for c in unit.children %}
-          <tr><td>{{ c.name }}</td><td class="num">{{ c.approved_count }}</td><td class="num">{{ c.item_count }}</td>
+          <tr data-lesson="{{ c.name|lower }}"><td>{{ c.name }}</td><td class="num">{{ c.approved_count }}</td><td class="num">{{ c.item_count }}</td>
           <td class="right"><a class="btn btn-sm btn-ghost" href="{{ url_for('pages.items') }}?topic_id={{ c.id }}">Items</a></td></tr>
         {% endfor %}</tbody>
       </table></div>
@@ -46,4 +54,27 @@
   </aside>
   {% endif %}
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const pick = document.getElementById('subject-pick'), find = document.getElementById('lesson-find');
+  const units = document.querySelectorAll('[data-unit]'), count = document.getElementById('topic-count');
+  function apply() {
+    const subject = pick.value, words = find.value.trim().toLowerCase();
+    let shown = 0;
+    units.forEach(function (u) {
+      let match = !subject || u.dataset.subject === subject;
+      const rows = u.querySelectorAll('[data-lesson]');
+      let anyRow = !rows.length;
+      rows.forEach(function (r) { const ok = !words || r.dataset.lesson.indexOf(words) !== -1; r.hidden = !ok; if (ok) anyRow = true; });
+      if (words && !rows.length) anyRow = u.querySelector('h2').textContent.toLowerCase().indexOf(words) !== -1;
+      u.hidden = !(match && anyRow);
+      if (!u.hidden) shown++;
+    });
+    count.textContent = 'Showing ' + shown + ' of ' + units.length + ' units';
+  }
+  pick.addEventListener('change', apply); find.addEventListener('input', apply); apply();
+})();
+</script>
 {% endblock %}

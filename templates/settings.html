@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p>Your account details and how NexTest looks on this computer.</p>
+  </div>
+</div>
+
+<section class="card set-profile" aria-label="Your profile">
+  <span class="set-avatar" aria-hidden="true">{{ current_user.initials }}</span>
+  <div class="set-who">
+    <h2>{{ current_user.full_name }}</h2>
+    <div class="set-chips">
+      <span class="set-chip">{{ icon('users') }} {{ current_user.role_label }}</span>
+      {% if current_user.department %}<span class="set-chip">{{ icon('topics') }} {{ current_user.department }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="set-stats">
+    <a class="set-stat" href="{{ url_for('pages.items', mine=1) }}"><b>{{ summary.my_items }}</b><span>Questions written</span></a>
+    <a class="set-stat" href="{{ url_for('pages.tests') }}"><b>{{ summary.my_tests }}</b><span>Tests generated</span></a>
+  </div>
+</section>
+
+<div class="set-grid">
+  <section class="card set-card" aria-labelledby="acct-title">
+    <h2 id="acct-title"><span class="nt-h-icon">{{ icon('users') }}</span> Account details</h2>
+    <ul class="set-rows">
+      <li><span>Full name</span><b>{{ current_user.full_name }}</b></li>
+      <li><span>Username</span><b>{{ current_user.username }}</b></li>
+      <li><span>Email</span><b>{{ current_user.email }}</b></li>
+      <li><span>Department</span><b>{{ current_user.department or '—' }}</b></li>
+      <li><span>Role</span><b>{{ current_user.role_label }}</b></li>
+    </ul>
+    <p class="set-note">{{ icon('info') }} To change your name, email or role, ask the program chair.</p>
+  </section>
+
+  <section class="card set-card" aria-labelledby="look-title">
+    <h2 id="look-title"><span class="nt-h-icon">{{ icon('moon') }}</span> Appearance</h2>
+    <p class="muted">Pick how NexTest looks. It is remembered on this browser.</p>
+    <div class="set-themes" role="group" aria-label="Theme">
+      <button type="button" class="set-theme" data-set-theme="light">
+        <span class="st-preview st-day" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="st-label">{{ icon('sun') }} Day mode</span>
+      </button>
+      <button type="button" class="set-theme" data-set-theme="dark">
+        <span class="st-preview st-night" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="st-label">{{ icon('moon') }} Night mode</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<section class="card set-signout" aria-labelledby="out-title">
+  <div>
+    <h2 id="out-title"><span class="nt-h-icon">{{ icon('logout') }}</span> Sign out</h2>
+    <p class="muted">Sign out when you are done, especially on a shared computer.</p>
+  </div>
+  <form method="post" action="{{ url_for('pages.logout') }}" data-confirm-signout>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn set-out-btn" type="submit">{{ icon('logout') }} Sign out</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  function mark() {
+    var now = document.documentElement.getAttribute('data-theme') || 'light';
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setTheme === now)); });
+  }
+  document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if ((document.documentElement.getAttribute('data-theme') || 'light') !== b.dataset.setTheme) {
+        document.querySelector('[data-theme-toggle]').click();  // reuse the normal toggle so it is remembered
+      }
+      mark();
+    });
+  });
+  mark();
+})();
+</script>
+{% endblock %}

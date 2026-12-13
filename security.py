@@ -55,7 +55,6 @@ def login_required(view):
         if g.get("user") is None:
             if wants_json():
                 return jsonify({"error": "Sign in first."}), 401
-            flash("Please sign in to continue.", "info")
             return redirect(url_for("pages.login", next=request.full_path.rstrip("?")))
         return view(*args, **kwargs)
     return wrapper

@@ -18,7 +18,8 @@ LETTERS = string.ascii_uppercase  # "ABCD..."
 
 MIN_STEM, MAX_STEM = 10, 600
 _SPACE_RE = re.compile(r"\s+")
-_PUNCT_RE = re.compile(r"[^\w\s]")
+_END_PUNCT_RE = re.compile(r"[.,;:!?]+(?=\s|$)")
+_SYMBOL_RE = re.compile(r"([^\w\s])")
 
 
 def tidy_stem(stem) -> str:
@@ -43,13 +44,17 @@ def tidy_stem(stem) -> str:
 
 
 def normalize_stem(stem: str) -> str:
-    """Lowercase, strip punctuation and collapse spaces.
+    """Build the duplicate key for a question.
 
-    Two items whose stems normalize to the same key are treated as
-    duplicates by the Clean stage (stored in a set for O(1) lookup).
+    Case, spacing and sentence punctuation at the end of words are ignored,
+    so "What is a set?" and "what  is a SET" match. Symbols inside code are
+    kept, so print(7 // 2) and print(7 % 2), or x[1:] and x[:1], stay
+    different questions. Two items with the same key are duplicates
+    (checked by the Clean stage with a set, O(1) lookup).
     """
-    text = (stem or "").lower()
-    text = _PUNCT_RE.sub(" ", text)
+    text = (stem or "").lower().replace('"', "'")
+    text = _END_PUNCT_RE.sub(" ", text)
+    text = _SYMBOL_RE.sub(r" \1 ", text)
     return _SPACE_RE.sub(" ", text).strip()
 
 

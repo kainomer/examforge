@@ -14,7 +14,7 @@ from pipeline.run import STAGE_NAMES, latest_run, list_runs, run_pipeline
 from security import chair_required, login_required, safe_next
 from services import (export_service, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
-from services import question_file
+from services import question_file, quick_test, upload_preview
 from services.trivia import client_from_config
 
 pages_bp = Blueprint("pages", __name__)
@@ -48,6 +48,7 @@ def login():
         else:
             session.clear()
             session["user_id"] = user.id
+            flash(f"Welcome back, {user.full_name}. You are signed in.", "success")
             return redirect(safe_next(request.args.get("next", "")))
     return render_template("auth/login.html", error=error, username=username)
 
@@ -91,7 +92,10 @@ def dashboard():
     return render_template(
         "dashboard.html", summary=stats_service.summary(conn, g.user),
         by_difficulty=stats_service.by_difficulty(conn), by_type=stats_service.by_type(conn),
-        monthly=stats_service.monthly_activity(conn), activity=stats_service.recent_activity(conn, 6))
+        monthly=stats_service.monthly_activity(conn), ranges=stats_service.activity_ranges(conn),
+        subjects=stats_service.questions_by_subject(conn),
+        recent_tests=test_service.list_tests(conn, g.user, limit=3),
+        next_steps=stats_service.next_steps(conn, g.user))
 
 
 # ---- item bank -----------------------------------------------------------
@@ -99,8 +103,10 @@ def dashboard():
 @login_required
 def items():
     conn = get_db()
+    pending = conn.execute("SELECT COUNT(*) FROM items WHERE status = 'pending'").fetchone()[0]
     return render_template("items/index.html", topics=topic_service.list_topics(conn),
-                           difficulties=DIFFICULTIES, item_types=ITEM_TYPES)
+                           subject_groups=topic_service.subject_groups(conn),
+                           difficulties=DIFFICULTIES, item_types=ITEM_TYPES, pending_count=pending)
 
 
 def _item_form(item=None, errors=None, form=None):
@@ -192,7 +198,23 @@ def topics():
 @pages_bp.route("/tos")
 @login_required
 def tos_list():
-    return render_template("tos/index.html", tos_list=tos_service.list_tos(get_db(), g.user))
+    every = tos_service.list_tos(get_db(), g.user)
+    quick = [t for t in every if quick_test.is_quick(t)]
+    show_quick = request.args.get("quick") == "1"
+    shown = quick if show_quick else [t for t in every if not quick_test.is_quick(t)]
+    # The subject of each blueprint, for the filter: its own subject, else its lessons' subjects.
+    topic_rows = {r["id"]: r for r in get_db().execute("SELECT id, name, subject FROM topics")}
+    subject_of = {i: r["subject"] for i, r in topic_rows.items()}
+    for t in shown:
+        t["lesson_names"] = [topic_rows[int(w["topic_id"])]["name"] for w in t["topic_weights"]
+                             if int(w["topic_id"]) in topic_rows]
+        names = {t["subject"]} if t.get("subject") else {subject_of.get(int(w["topic_id"])) for w in t["topic_weights"]}
+        t["subjects"] = sorted(n for n in names if n)
+    return render_template("tos/index.html", show_quick=show_quick, quick_count=len(quick), tos_list=shown,
+                           filter_subjects=[(n, sum(1 for t in shown if n in t["subjects"]))
+                                            for n in sorted(set(topic_service.subjects(get_db()))
+                                                            | {n for t in shown for n in t["subjects"]})],
+                           filter_owners=sorted({t["owner_name"] for t in shown if t.get("owner_name")}))
 
 
 def _tos_form(tos=None, error=None, form=None):
@@ -274,10 +296,13 @@ def tos_edit(tos_id):
 @login_required
 def generate():
     conn = get_db()
-    tos_list = tos_service.list_tos(conn, g.user)
+    tos_list = [t for t in tos_service.list_tos(conn, g.user) if not quick_test.is_quick(t)]
     subjects = sorted(set(topic_service.subjects(conn)) | {t["subject"] for t in tos_list if t["subject"]})
     return render_template("tests/generate.html", tos_list=tos_list, subjects=subjects,
                            subject_counts=topic_service.subject_counts(conn),
+                           topic_groups=topic_service.topic_groups(conn),
+                           lesson_counts=quick_test.lesson_counts(conn),
+                           start_mode="blueprint" if request.args.get("tos_id") else "quick",
                            selected=request.args.get("tos_id", type=int),
                            default_exclude=current_app.config["DEFAULT_EXCLUDE_DAYS"])
 
@@ -285,7 +310,30 @@ def generate():
 @pages_bp.route("/tests")
 @login_required
 def tests():
-    return render_template("tests/index.html", tests=test_service.list_tests(get_db(), g.user))
+    conn = get_db()
+    a = request.args
+    f = {
+        "q": a.get("q", "").strip() or None,
+        "mode": a.get("mode") if a.get("mode") in ("shuffle", "unique") else None,
+        "tos_id": a.get("tos_id", type=int),
+        "created_by": a.get("by", type=int) if g.user.can_review() else None,
+        "date_from": a.get("from", "") or None,
+        "date_to": a.get("to", "") or None,
+    }
+    sort = a.get("sort", "newest")
+    per_page = 20
+    total = test_service.count_tests(conn, g.user, **f)
+    pages = max(1, -(-total // per_page))
+    page = min(max(1, a.get("page", 1, type=int)), pages)
+    rows = test_service.list_tests(conn, g.user, limit=per_page, offset=(page - 1) * per_page, sort=sort, **f)
+    authors = []
+    if g.user.can_review():
+        authors = [dict(r) for r in conn.execute(
+            """SELECT DISTINCT u.id, u.full_name FROM tests t JOIN users u ON u.id = t.created_by
+               ORDER BY u.full_name""").fetchall()]
+    return render_template("tests/index.html", tests=rows, f=f, sort=sort, total=total,
+                           page=page, pages=pages, filtered=any(v for v in f.values()),
+                           blueprints=tos_service.list_tos(conn, g.user), authors=authors)
 
 
 @pages_bp.route("/tests/<int:test_id>")
@@ -315,19 +363,47 @@ def test_pdf(test_id, label):
 
 
 # ---- usage history -------------------------------------------------------
+@pages_bp.route("/settings")
+@login_required
+def settings():
+    """Account details, day/night mode and sign out."""
+    conn = get_db()
+    return render_template("settings.html", summary=stats_service.summary(conn, g.user))
+
+
+def _usage_filters():
+    """Read the Analytics filters from the address bar; blank ones are left out."""
+    a = request.args
+    diff = a.get("difficulty", "")
+    state = a.get("state", "")
+    return {
+        "q": a.get("q", "").strip() or None,
+        "item_id": a.get("item_id", type=int),
+        "topic_id": a.get("topic_id", type=int),
+        "difficulty": diff if diff in DIFFICULTIES else None,
+        "date_from": a.get("from", "") or None,
+        "date_to": a.get("to", "") or None,
+        "test_state": state if state in ("live", "deleted") else None,
+    }
+
+
 @pages_bp.route("/usage")
 @login_required
 def usage():
-    item_id = request.args.get("item_id", type=int)
-    rows = test_service.usage_log(get_db(), limit=300, item_id=item_id)
-    return render_template("usage.html", rows=rows, item_id=item_id,
-                           most_used=stats_service.most_used(get_db(), 10))
+    conn = get_db()
+    f = _usage_filters()
+    rows = test_service.usage_log(conn, limit=300, **f)
+    return render_template("usage.html", rows=rows, f=f, item_id=f["item_id"],
+                           filtered=any(v for v in f.values()),
+                           topics=topic_service.list_topics(conn), difficulties=DIFFICULTIES,
+                           subject_groups=topic_service.subject_groups(conn),
+                           most_used=stats_service.most_used(conn, 10))
 
 
 @pages_bp.route("/usage.csv")
 @login_required
 def usage_csv():
-    rows = test_service.usage_log(get_db(), limit=5000)
+    rows = test_service.usage_log(get_db(), limit=5000, **_usage_filters())
     return Response(export_service.usage_csv(rows), mimetype="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="item-usage-history.csv"'})
 
@@ -358,9 +434,7 @@ def import_items():
                 flash("The file must be UTF-8 text (save it as CSV UTF-8).", "error")
                 return redirect(url_for("pages.import_items"))
         elif source == "file":
-            stage = _question_file_stage(conn)
-            if stage is None:
-                return redirect(url_for("pages.import_items"))
+            return _question_file_preview(conn)
         elif source == "trivia":
             amount = request.form.get("amount", type=int) or 10
             if not 1 <= amount <= 50:
@@ -374,12 +448,21 @@ def import_items():
             failed = next(s for s in summary["stages"] if s["status"] == "failed")
             flash(f"The questions could not be added: {failed['message']}", "error")
             return redirect(url_for("pages.import_items"))
+        saved = summary["records_out"]
+        if saved:
+            flash(f"{saved} question{'s' if saved != 1 else ''} added to the bank.", "success")
         return redirect(url_for("pages.import_done", run_id=summary["run_id"]))
+    return _render_import(conn)
+
+
+def _render_import(conn, keep=None):
+    """The Add questions page. `keep` refills the form (typed text, lesson, options) after a problem."""
     return render_template("import.html", topic_groups=topic_service.topic_groups(conn),
                            subjects=topic_service.subjects(conn),
                            difficulties=DIFFICULTIES, blooms=BLOOM_LEVELS,
                            accept=question_file.ACCEPT_ATTR,
-                           preset_subject=request.args.get("subject", "").strip())
+                           bank_size=conn.execute("SELECT COUNT(*) FROM items").fetchone()[0],
+                           preset_subject=request.args.get("subject", "").strip(), keep=keep or {})
 
 
 @pages_bp.route("/import/done/<int:run_id>")
@@ -390,13 +473,47 @@ def import_done(run_id):
     run = run_detail(get_db(), run_id)
     if run is None:
         abort(404)
-    return render_template("import_done.html", run=run)
+    waiting = _run_pending_ids(get_db(), run) if g.user.can_review() else []
+    return render_template("import_done.html", run=run, waiting=waiting)
 
 
-def _question_file_stage(conn):
+def _run_pending_ids(conn, run) -> list:
+    """Questions from this upload that still wait for review: made by the same person,
+    from the same source, while the upload was running. The window is a little wider
+    because SQLite's clock can lag Python's by a few milliseconds on Windows."""
+    return [r[0] for r in conn.execute(
+        """SELECT id FROM items WHERE status = 'pending' AND author_id = ? AND source = ?
+           AND created_at BETWEEN datetime(?, '-2 seconds') AND datetime(?, '+2 seconds')""",
+        (run["triggered_by"], run["source"], run["started_at"], run["finished_at"]))]
+
+
+@pages_bp.route("/import/done/<int:run_id>/approve", methods=["POST"])
+@chair_required
+def import_approve_all(run_id):
+    """Program chair: approve every question from this upload in one step."""
+    from pipeline.run import run_detail
+    conn = get_db()
+    run = run_detail(conn, run_id)
+    if run is None:
+        abort(404)
+    ids, approved = _run_pending_ids(conn, run), 0
+    for start in range(0, len(ids), 200):  # approve_many takes at most 200 at a time
+        approved += item_service.approve_many(conn, ids[start:start + 200], g.user)
+    flash(f"{approved} question{'s' if approved != 1 else ''} approved. They can now be used in tests.", "success")
+    return redirect(url_for("pages.import_done", run_id=run_id))
+
+
+def _form_keep(form) -> dict:
+    """What the user chose on the Add questions form, to refill it after a problem."""
+    return {key: form.get(key, "") for key in ("pasted", "topic_id", "new_subject", "new_lesson", "new_unit",
+                                                "difficulty", "bloom", "split_headings", "make_mcq")}
+
+
+def _question_file_preview(conn):
     """Read questions from an uploaded Word, PowerPoint, PDF, Excel or text file, or from text
-    typed or pasted on the page. Flashes the reason and returns None when nothing can be used."""
+    typed or pasted on the page, then show what will be saved. Nothing is saved yet."""
     form = request.form
+    keep = _form_keep(form)
     upload = request.files.get("file")
     pasted = (form.get("pasted") or "").strip()
     if upload is not None and upload.filename:
@@ -405,33 +522,138 @@ def _question_file_stage(conn):
         filename, data = "typed.txt", pasted.encode("utf-8")
     else:
         flash("Choose a file, or type or paste your questions.", "error")
-        return None
+        return _render_import(conn, keep)
     if not form.get("topic_id"):
         flash("Choose the topic for these questions.", "error")
-        return None
-    new_topic = None
+        return _render_import(conn, keep)
     try:
         if form.get("topic_id") == "new":
-            # Another subject: the subject and lesson are created only when the file is readable.
-            new_topic = topic_service.check_new_topic(form.get("new_subject"), form.get("new_lesson"),
-                                                      form.get("new_unit"))
-            topic_name = new_topic["lesson_name"]
+            # Another subject: the subject and lesson are created only when the user presses Save.
+            plan = topic_service.check_new_topic(form.get("new_subject"), form.get("new_lesson"),
+                                                 form.get("new_unit"))
+            topic = {"new": plan, "name": plan["lesson_name"], "subject": plan["subject"]}
         else:
-            topic_name = topic_service.get_topic(conn, int(form.get("topic_id")))["name"]
-        rows = question_file.read_question_file(filename, data, topic_name,
+            row = topic_service.get_topic(conn, int(form.get("topic_id")))
+            topic = {"id": row["id"], "name": row["name"], "subject": row["subject"]}
+        rows = question_file.read_question_file(filename, data, topic["name"],
                                                 form.get("difficulty", "average"), form.get("bloom", "remember"))
     except ExamForgeError as exc:
-        flash(exc.message, "error")
-        return None
+        flash(exc.message + ("" if pasted else " Choose the file again after fixing it."), "error")
+        return _render_import(conn, keep)
     except ValueError:
         flash("Choose the topic for these questions.", "error")
+        return _render_import(conn, keep)
+    made_mcq = question_file.make_multiple_choice(rows) if form.get("make_mcq") else 0
+    token = upload_preview.save(current_app.config["CACHE_DIR"], {
+        "rows": rows, "topic": topic, "keep": keep, "filename": filename, "made_mcq": made_mcq,
+        "split_headings": bool(form.get("split_headings")), "from_notes": question_file.made_from_notes(rows),
+        "user_id": g.user.id})
+    session["upload_token"] = token
+    return redirect(url_for("pages.import_preview"))
+
+
+def _pending_upload():
+    data = upload_preview.load(current_app.config["CACHE_DIR"], session.get("upload_token", ""))
+    if not data or data.get("user_id") != g.user.id:
         return None
-    if new_topic:
-        topic_service.save_new_topic(conn, new_topic)
-    if question_file.made_from_notes(rows):
+    return data
+
+
+@pages_bp.route("/import/preview")
+@login_required
+def import_preview():
+    """Step between reading the file and saving: ready, need fixing, copies, new lessons."""
+    data = _pending_upload()
+    if data is None:
+        flash("That upload is no longer waiting. Add the questions again.", "info")
+        return redirect(url_for("pages.import_items"))
+    report = upload_preview.check(get_db(), data["rows"])
+    lessons = question_file.headings(data["rows"]) if data["split_headings"] else []
+    counts = {k: sum(1 for r in report if r["status"] == k) for k in ("ready", "fix", "copy", "exists")}
+    return render_template("import_preview.html", data=data, report=report, counts=counts, lessons=lessons)
+
+
+@pages_bp.route("/import/preview/fix", methods=["POST"])
+@login_required
+def import_preview_fix():
+    """Fix or remove one question right on the preview page; the list is checked again."""
+    cfg = current_app.config
+    data = _pending_upload()
+    if data is None:
+        flash("That upload is no longer waiting. Add the questions again.", "info")
+        return redirect(url_for("pages.import_items"))
+    try:
+        row_no = int(request.form.get("row", ""))
+    except ValueError:
+        return redirect(url_for("pages.import_preview"))
+    if request.form.get("action") == "remove":
+        upload_preview.remove_row(data, row_no)
+        flash(f"Question #{row_no} removed from this upload.", "info")
+        anchor = ""
+    else:
+        upload_preview.edit_row(data, row_no, request.form.get("stem", ""), request.form.get("answer", ""),
+                                request.form.get("choices", ""))
+        status = next((r for r in upload_preview.check(get_db(), data["rows"]) if r["row"]["_row"] == row_no), None)
+        if status and status["status"] == "ready":
+            flash(f"Question #{row_no} is fixed and ready to save.", "success")
+        elif status:
+            flash(f"Question #{row_no} still needs fixing: {status['reason']}", "error")
+        anchor = f"row-{row_no}"
+    upload_preview.update(cfg["CACHE_DIR"], session.get("upload_token", ""), data)
+    return redirect(url_for("pages.import_preview", _anchor=anchor or None))
+
+
+@pages_bp.route("/import/back")
+@login_required
+def import_back():
+    """Back to the form with the typed text and choices still filled in."""
+    data = _pending_upload()
+    if data is None:
+        return redirect(url_for("pages.import_items"))
+    if data["filename"] != "typed.txt":
+        flash("Choose your file again after fixing it.", "info")
+    return _render_import(get_db(), data["keep"])
+
+
+@pages_bp.route("/import/save", methods=["POST"])
+@login_required
+def import_save():
+    """Save the previewed upload through the normal six-stage pipeline."""
+    conn, cfg = get_db(), current_app.config
+    data = _pending_upload()
+    if data is None:
+        flash("That upload is no longer waiting. Add the questions again.", "info")
+        return redirect(url_for("pages.import_items"))
+    topic, rows = data["topic"], data["rows"]
+    if topic.get("new"):
+        topic["id"] = topic_service.save_new_topic(conn, topic["new"])
+    if data["split_headings"]:
+        base = topic_service.get_topic(conn, topic["id"])
+        unit_id = base["parent_id"] or base["id"]
+        made = {}
+        for name in question_file.headings(rows):
+            try:
+                topic_service.get_or_create_topic(conn, name, base["subject"], unit_id)
+                made[name] = name
+            except ExamForgeError:
+                continue  # an odd heading keeps the chosen lesson
+        for row in rows:
+            if row.get("_heading") in made:
+                row["topic"] = made[row["_heading"]]
+    summary = run_pipeline(conn, ListAcquire(rows), cfg["PROCESSED_DIR"], cfg["LOG_DIR"], user=g.user,
+                           source="file")
+    upload_preview.discard(cfg["CACHE_DIR"], session.pop("upload_token", ""))
+    if summary["status"] == "failed":
+        failed = next(s for s in summary["stages"] if s["status"] == "failed")
+        flash(f"The questions could not be added: {failed['message']}", "error")
+        return redirect(url_for("pages.import_items"))
+    saved = summary["records_out"]
+    if saved:
+        flash(f"{saved} question{'s' if saved != 1 else ''} added to the bank.", "success")
+    if data["from_notes"]:
         flash(f"Your file had no written questions, so NexTest made {len(rows)} from its \"Term: description\" "
               "lines. Each answer is the term from your file. Check them in the review queue before use.", "info")
-    return ListAcquire(rows)
+    return redirect(url_for("pages.import_done", run_id=summary["run_id"]))
 
 
 @pages_bp.route("/templates/questions.<kind>")

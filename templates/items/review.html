@@ -76,10 +76,11 @@
       '<span class="badge plain b-type">' + typeLabel[it.item_type] + '</span></div>' +
       '<span class="small muted">' + EF.escape(it.topic_name) + ' &middot; by ' + EF.escape(it.author_name || 'Imported') + '</span></div>' +
       '<div class="stem">' + EF.escape(parts[0]) + '</div>' + code + answer + flag +
-      '<div class="field" style="margin-top:12px"><label for="note-' + it.id + '">Note to the author (required when rejecting)</label>' +
+      '<div class="field reject-box" data-note-box hidden><label for="note-' + it.id + '">Why are you rejecting it? The author will see this.</label>' +
       '<input id="note-' + it.id + '" type="text" data-note maxlength="300" placeholder="Example: two choices can be argued as correct"></div>' +
       '<div class="error-text" data-error hidden></div>' +
       '<div class="form-actions"><a class="btn btn-sm btn-ghost" href="/items/' + it.id + '/edit">Edit first</a>' +
+      '<button class="btn btn-sm btn-ghost" data-cancel-reject hidden>Cancel</button>' +
       '<button class="btn btn-sm btn-danger" data-review="rejected">Reject</button>' +
       '<button class="btn btn-sm btn-success" data-review="approved">Approve</button></div></article>';
   }
@@ -132,12 +133,27 @@
     }
   });
 
+  // The reason box shows only after pressing Reject; pressing Reject again (now "Send rejection") sends it.
+  function showReject(article, open) {
+    const box = article.querySelector('[data-note-box]'), btn = article.querySelector('[data-review="rejected"]');
+    box.hidden = !open;
+    article.querySelector('[data-cancel-reject]').hidden = !open;
+    btn.textContent = open ? 'Send rejection' : 'Reject';
+    article.querySelector('[data-error]').hidden = true;
+    if (open) article.querySelector('[data-note]').focus();
+  }
   queue.addEventListener('click', async function (event) {
+    const cancel = event.target.closest('[data-cancel-reject]');
+    if (cancel) { showReject(cancel.closest('article'), false); return; }
     const button = event.target.closest('[data-review]');
     if (!button) return;
     const article = button.closest('article');
     const id = article.dataset.id;
-    const note = article.querySelector('[data-note]').value.trim();
+    if (button.dataset.review === 'rejected' && article.querySelector('[data-note-box]').hidden) {
+      showReject(article, true);
+      return;
+    }
+    const note = button.dataset.review === 'rejected' ? article.querySelector('[data-note]').value.trim() : '';
     const error = article.querySelector('[data-error]');
     error.hidden = true;
     if (button.dataset.review === 'rejected' && note.length < 5) {

@@ -15,6 +15,10 @@ already use for quizzes:
     3. What keyword starts a function definition?
     Answer: def
 
+    4. What is a stack? (Last In, First Out data structure)
+
+The answer may also sit in brackets right after the question mark, as in 4.
+
 A question with choices is multiple choice, an answer of True or False makes it
 true or false, and anything else is identification. "Difficulty:" and "Bloom:"
 lines under a question override the defaults chosen on the upload form.
@@ -81,7 +85,16 @@ def read_question_file(filename: str, data: bytes, topic: str, difficulty: str =
         text = _document_text(data, ext)
         rows = parse_questions(text, defaults)
         if not any(r["answer"] for r in rows):
-            rows = questions_from_notes(text, defaults) or rows  # lecture notes: make the questions
+            if looks_like_notes(rows, text):
+                rows = questions_from_notes(text, defaults) or rows  # lecture notes: make the questions
+            elif any(not r.get("_problem") for r in rows):
+                # Written questions with no answers: say so instead of inventing questions from them.
+                first = next(r for r in rows if not r.get("_problem"))
+                raise ValidationError(
+                    f"{sum(1 for r in rows if not r.get('_problem'))} question(s) were found, but none has an "
+                    f"answer (the first is \"{first['stem'][:70]}\"). Add an \"Answer:\" line under each "
+                    "question, or put the answer in brackets after the question mark, for example "
+                    "\"1. What is a stack? (Last In, First Out data structure)\". Nothing was saved.")
     if not rows:
         raise ValidationError("No questions were found. Number each question (1. 2. 3.), put choices "
                               "on their own lines (a. b. c.) and add an \"Answer:\" line, or upload notes "
@@ -91,6 +104,17 @@ def read_question_file(filename: str, data: bytes, topic: str, difficulty: str =
                               "your notes as \"Term: description\" lines (for example \"WSDL: describes what "
                               "a web service offers\") so NexTest can make the questions and answers.")
     return rows
+
+
+def looks_like_notes(rows: list, text: str) -> bool:
+    """Lecture notes ("Term: description" lines), not a list of written questions.
+
+    Numbered lines that ask something ("?") are questions, so they are never turned into
+    "Which term matches..." questions; neither is a list where most lines are not notes."""
+    questions = [r for r in rows if not r.get("_problem")]
+    if any("?" in r["stem"] for r in rows):  # includes lines that look like questions but had a problem
+        return False
+    return len(note_pairs(text)) >= 0.8 * len(questions)
 
 
 def made_from_notes(rows: list) -> bool:
@@ -154,9 +178,21 @@ def _xml_lines(xml: bytes, para_tag: str, text_tag: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
+_HEADING_COUNT_RE = re.compile(r"\s*[\u2013\u2014:-]?\s*\(?\d+\s*(?:questions?|items?)\)?\s*$", re.I)
+
+
+def clean_heading(line: str) -> str:
+    """ "OOP Concepts \u2014 20 Questions" -> "OOP Concepts"."""
+    name = _HEADING_COUNT_RE.sub("", line).strip(" \t-\u2013\u2014:#*")
+    return " ".join(name.split())
+
+
 def parse_questions(text: str, defaults: dict) -> list:
-    """Parse the numbered question format described at the top of this module."""
-    rows, current = [], None
+    """Parse the numbered question format described at the top of this module.
+
+    A plain line between questions (no number, no question mark), such as
+    "OOP Concepts \u2014 20 Questions", is kept as the heading of the questions below it."""
+    rows, current, heading = [], None, ""
     for raw in (text or "").splitlines():
         line = raw.strip()
         if not line:
@@ -172,12 +208,51 @@ def parse_questions(text: str, defaults: dict) -> list:
             current["choices"].append(choice.group(2).strip())
             continue
         question = _QUESTION_RE.match(line)
-        if question:
-            current = {"number": int(question.group(1)), "stem": question.group(2).strip(), "choices": []}
+        if not question and split_inline_answer(line)[1]:
+            # "What is a stack? (LIFO)" with no number in front (numbers are often lost when a
+            # list is copied from a web page): the question and its answer are both there.
+            stem, answer = split_inline_answer(line)
+            current = {"number": len(rows) + 1, "stem": stem, "answer": answer, "inline": True,
+                       "choices": [], "heading": heading}
             rows.append(current)
+            continue
+        if not question and "?" in line and (current is None or current.get("answer") or current["choices"]
+                                             or current["stem"].rstrip().endswith("?")):
+            # Looks like a question but has no number, so it would be silently lost: report it.
+            rows.append({"stem": line, "choices": [], "_problem":
+                         "Not read as a question: put a number in front (1. 2. 3.) and add its answer."})
+            current = rows[-1]
+            continue
+        if question:
+            current = {"number": int(question.group(1)), "stem": question.group(2).strip(), "choices": [],
+                       "heading": heading}
+            stem, answer = split_inline_answer(current["stem"])
+            if answer:
+                current["stem"], current["answer"], current["inline"] = stem, answer, True
+            rows.append(current)
+        elif ("?" not in line and 2 < len(clean_heading(line)) <= 80
+              and (current is None or "answer" in current or current["choices"]
+                   or current["stem"].rstrip().endswith("?") or _HEADING_COUNT_RE.search(line))):
+            heading = clean_heading(line)  # a section title for the questions that follow
         elif current is not None and not current["choices"] and "answer" not in current:
             current["stem"] += " " + line  # a question that wraps onto the next line
     return [_row(q, defaults, index) for index, q in enumerate(rows, start=1)]
+
+
+def split_inline_answer(text: str) -> tuple:
+    """ "What is a stack? (Last In, First Out data structure)" -> (question, answer).
+
+    The answer is everything inside the brackets that follow the first "? (", so an
+    answer with its own brackets, such as "(First In, First Out (FIFO))", stays whole.
+    Returns (text, "") when the line has no answer in brackets."""
+    text = text.strip()
+    at = text.find("? (")
+    if at == -1 or not text.endswith(")"):
+        return text, ""
+    answer = text[at + 3:-1].strip()
+    if answer.count("(") != answer.count(")") or not answer:
+        return text, ""
+    return text[:at + 1], answer
 
 
 def _row(q: dict, defaults: dict, index: int) -> dict:
@@ -193,11 +268,38 @@ def _row(q: dict, defaults: dict, index: int) -> dict:
         item_type, answer = "tf", _TRUE_FALSE[answer.lower()]
     else:
         item_type = "identification"
-    return {"item_type": item_type, "topic": q.get("topic") or defaults["topic"], "stem": q["stem"],
+    extra = {"_problem": q["_problem"]} if q.get("_problem") else {}
+    if q.get("heading"):
+        extra["_heading"] = q["heading"]
+    if q.get("inline") and not choices:
+        extra["_inline"] = True
+    return {**extra, "item_type": item_type, "topic": q.get("topic") or defaults["topic"], "stem": q["stem"],
             "choices": "|".join(choices), "answer": answer,
             "difficulty": (q.get("difficulty") or defaults["difficulty"]).lower(),
             "bloom": (q.get("bloom") or defaults["bloom"]).lower(), "points": q.get("points") or "1",
             "source": "file", "_row": index}
+
+
+def make_multiple_choice(rows: list) -> int:
+    """Turn questions whose answer was written in brackets into multiple choice.
+
+    The wrong choices are three other answers from the same upload, so nothing is made
+    up. Needs at least four such questions. Returns how many were changed."""
+    pool = [r for r in rows if r.get("_inline") and r["item_type"] == "identification" and r["answer"]]
+    answers = list(dict.fromkeys(r["answer"] for r in pool))
+    if len(answers) < 4:
+        return 0
+    for r in pool:
+        rng = random.Random(r["stem"].lower())  # same file, same choices
+        choices = rng.sample([a for a in answers if a != r["answer"]], 3) + [r["answer"]]
+        rng.shuffle(choices)
+        r["item_type"], r["choices"] = "mcq", "|".join(choices)
+    return len(pool)
+
+
+def headings(rows: list) -> list:
+    """Section titles found in the file, in order, each once."""
+    return list(dict.fromkeys(r["_heading"] for r in rows if r.get("_heading")))
 
 
 # ---- questions made from lecture notes -----------------------------------------

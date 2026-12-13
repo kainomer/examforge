@@ -55,18 +55,23 @@ class CleanStage(PipelineStage):
     description = "Standardize values and remove duplicates with sets"
 
     def run(self, records, ctx):
-        seen_keys = set()
+        seen_keys = {}   # stem key -> row number of the first copy (dict keeps the set lookup speed)
         cleaned = []
         for row in records:
-            item = clean_row(row)
+            try:
+                item = clean_row(row)
+            except (KeyError, TypeError, ValueError):  # skip one odd row, keep the rest
+                ctx.reject(self.name, row, "This row has a value NexTest could not read.")
+                continue
             key = normalize_stem(item["stem"])
             if key in ctx.existing_keys:
                 ctx.reject(self.name, row, "Duplicate: this question is already in the bank.")
                 continue
             if key in seen_keys:
-                ctx.reject(self.name, row, "Duplicate: the same question appears earlier in this file.")
+                ctx.reject(self.name, row, "Duplicate: the same question appears earlier in this file"
+                                           f" (row {seen_keys[key]}).")
                 continue
-            seen_keys.add(key)
+            seen_keys[key] = row.get("_row", 0)
             item["stem_key"] = key
             cleaned.append(item)
         return cleaned

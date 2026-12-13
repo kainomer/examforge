@@ -7,6 +7,7 @@
 <div class="page-head">
   <div>
     <h1>{{ test.title }}</h1>
+    <p class="saved-tag">{{ icon('check') }}<span>Saved in <a href="{{ url_for('pages.tests') }}">{{ 'Generated Tests' if current_user.can_review() else 'My Tests' }}</a> &middot; {{ test.created_at|dt('%b %d, %Y %I:%M %p') }}. It stays there until you delete it.</span></p>
     <p>{{ test.item_count }} questions &middot; {{ test.total_points }} points &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }} ({{ 'same questions, shuffled' if test.mode == 'shuffle' else 'different questions per set' }}) &middot; seed {{ test.seed }} &middot; {{ test.created_at|dt('%b %d, %Y %H:%M') }}</p>
   </div>
   <div class="page-actions">
@@ -14,6 +15,10 @@
   </div>
 </div>
 
+<div class="check-bar">
+  <p><b>Check the questions:</b> the right answer is shown in green (the right choice, or the answer under the question). Something wrong? Click the item number (for example #12) to fix that question.</p>
+  <label class="check"><input type="checkbox" id="show-answers" checked> Show answers</label>
+</div>
 <div class="tabs" role="tablist" aria-label="Test sets">
   {% for s in test.sets %}
   <button class="tab" role="tab" id="tab-{{ s.label }}" aria-controls="panel-{{ s.label }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">Set {{ s.label }}</button>
@@ -35,7 +40,8 @@
       <ol>
       {% for e in part['items'] %}
         <li class="q"><span class="q-no">{{ e.no }}.</span>{{ stem_block(e.stem) }}
-          {% if e.item_type == 'mcq' %}<div class="q-choices">{% for c in e.choices %}<div><strong>{{ letters[loop.index0] }}.</strong> {{ c }}</div>{% endfor %}</div>{% endif %}
+          {% if e.item_type == 'mcq' %}<div class="q-choices">{% for c in e.choices %}<div class="{{ 'q-right' if letters[loop.index0] == e.answer }}"><strong>{{ letters[loop.index0] }}.</strong> {{ c }}</div>{% endfor %}</div>{% endif %}
+          {% if e.answer is defined and e.item_type != 'mcq' %}<div class="q-answer">{{ icon('check') }} Answer: <b>{{ e.answer }}</b></div>{% endif %}
           <div class="small muted" style="margin-top:4px">Item <a href="{{ url_for('pages.item_detail', item_id=e.item_id) }}">#{{ e.item_id }}</a> &middot; {{ e.difficulty }} &middot; {{ e.points }} pt{{ 's' if e.points != 1 }}</div>
         </li>
       {% endfor %}
@@ -49,4 +55,15 @@
   </div>
 </section>
 {% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const box = document.getElementById('show-answers');
+  if (!box) return;
+  const apply = function () { document.body.classList.toggle('hide-answers', !box.checked); localStorage.setItem('ef-show-answers', box.checked ? '1' : '0'); };
+  box.checked = localStorage.getItem('ef-show-answers') !== '0';
+  box.addEventListener('change', apply); apply();
+})();
+</script>
 {% endblock %}

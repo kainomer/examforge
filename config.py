@@ -18,6 +18,8 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
     DATABASE_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "data" / "examforge.db"))
     DATA_DIR = BASE_DIR / "data"
+    # Times are saved in UTC; pages show them in this offset (Philippines = UTC+8, no daylight saving).
+    DISPLAY_UTC_OFFSET_HOURS = float(os.getenv("DISPLAY_UTC_OFFSET_HOURS", "8"))
     RAW_DIR = BASE_DIR / "data" / "raw"
     PROCESSED_DIR = BASE_DIR / "data" / "processed"
     CACHE_DIR = BASE_DIR / "data" / "cache"
@@ -32,6 +34,7 @@ class Config:
     DEFAULT_EXCLUDE_DAYS = int(os.getenv("DEFAULT_EXCLUDE_DAYS", "30"))
     MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB = 2 * 1024 ** 2 (CSV imports)
     AUTO_SEED = os.getenv("AUTO_SEED", "1") == "1"
+    AUTO_CATALOG = os.getenv("AUTO_CATALOG", "1") == "1"  # add new ready-made subjects on start
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -46,4 +49,5 @@ class TestConfig(Config):
 
     TESTING = True
     AUTO_SEED = False
+    AUTO_CATALOG = False
     SECRET_KEY = "test-secret"

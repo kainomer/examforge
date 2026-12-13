@@ -26,7 +26,13 @@
   <div class="done-actions">
     {% if saved %}
       {% if current_user.can_review() %}
-      <a class="btn btn-primary btn-lg" href="{{ url_for('pages.review') }}">{{ icon('review') }} Review them now</a>
+      {% if waiting %}
+      <form method="post" action="{{ url_for('pages.import_approve_all', run_id=run.id) }}" data-confirm-approve>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-primary btn-lg" type="submit">{{ icon('check') }} Approve all {{ waiting|length }}</button>
+      </form>
+      {% endif %}
+      <a class="btn {{ '' if waiting else 'btn-primary btn-lg' }}" href="{{ url_for('pages.review') }}">{{ icon('review') }} Review them one by one</a>
       {% else %}
       <a class="btn btn-primary btn-lg" href="{{ url_for('pages.items', status='pending', mine='1') }}">{{ icon('bank') }} See my new questions</a>
       {% endif %}
@@ -36,27 +42,64 @@
 </section>
 
 {% if run.errors %}
-<section class="card">
-  <h2>Skipped questions</h2>
-  <p class="small muted">Fix these in your file and upload it again. Questions that were saved will not be added twice.</p>
+{# Sort skipped rows: ones the user must fix, and copies that need nothing because one copy is saved. #}
+{% set skipped_rows = run.errors|map(attribute='row_number')|list %}
+{% set ns = namespace(fix=[], ok=[]) %}
+{% for e in run.errors %}
+  {% set r = e.reason %}
+  {% set first = (r.split('(row ')[1].split(')')[0])|int if '(row ' in r else 0 %}
+  {% if 'already in the bank' in r %}
+    {% set ns.ok = ns.ok + [(e, 'Already in the question bank', 'The bank has this question from an earlier upload, so it is used from there.')] %}
+  {% elif 'earlier in this file' in r and not first %}{# uploads made before the row number was recorded #}
+    {% set ns.ok = ns.ok + [(e, 'Appears twice in this file', 'An earlier copy in this file was saved, so this one was not added again.')] %}
+  {% elif 'earlier in this file' in r and first not in skipped_rows %}
+    {% set ns.ok = ns.ok + [(e, 'Same question as row #' ~ first, 'Row #' ~ first ~ ' was saved, so this copy was not added again.')] %}
+  {% elif 'earlier in this file' in r %}
+    {% set ns.fix = ns.fix + [(e, 'Same question as row #' ~ first, 'Row #' ~ first ~ ' was skipped too. Fix that row; this copy is not needed.')] %}
+  {% else %}
+    {% if r.startswith('Not read') %}{% set plain = 'Not read as a question (no number in front)' %}{% set how = 'Put a number in front, like "5.", and add its answer, then upload again.' %}
+    {% elif 'answer' in r|lower and 'missing' in r|lower %}{% set plain = 'No answer was given' %}{% set how = 'Add an "Answer:" line under the question, or put the answer in brackets after the question mark: "What is a stack? (Last In, First Out)".' %}
+    {% elif 'stem' in r|lower and 'missing' in r|lower %}{% set plain = 'The question text is empty' %}{% set how = 'Type the question, or delete this row.' %}
+    {% elif 'choices' in r and 'at least' in r %}{% set plain = 'Not enough choices' %}{% set how = 'Multiple choice needs at least 3 choices (a. b. c.).' %}
+    {% elif 'separated by |' in r %}{% set plain = r|replace(' separated by |', '') %}{% set how = 'Fix it in the file, then upload the file again.' %}
+    {% else %}{% set plain = r %}{% set how = 'Fix it in the file, then upload the file again.' %}{% endif %}
+    {% set ns.fix = ns.fix + [(e, plain, how)] %}
+  {% endif %}
+{% endfor %}
+
+{% if ns.fix %}
+<section class="card skip-card">
+  <h2><span class="skip-badge bad">{{ ns.fix|length }}</span> Need fixing</h2>
+  <p class="small muted">Fix these in your file and upload it again. Questions already saved will not be added twice.</p>
   <ul class="skip-list">
-    {% for e in run.errors %}
-    {% set r = e.reason %}
-    {% if 'already in the bank' in r %}{% set plain = 'Already in the question bank' %}
-    {% elif 'earlier in this file' in r %}{% set plain = 'Appears twice in this file' %}
-    {% elif 'answer' in r|lower and 'missing' in r|lower %}{% set plain = 'No answer was given (add an "Answer:" line)' %}
-    {% elif 'stem' in r|lower and 'missing' in r|lower %}{% set plain = 'The question text is empty' %}
-    {% elif 'choices' in r and 'at least' in r %}{% set plain = 'Multiple choice needs at least 3 choices (a. b. c.)' %}
-    {% elif 'separated by |' in r %}{% set plain = r|replace(' separated by |', '') %}
-    {% else %}{% set plain = r %}{% endif %}
+    {% for e, plain, how in ns.fix %}
     <li>
       <span class="skip-no">#{{ e.row_number }}</span>
       <div><div class="skip-q">{{ e.raw.stem or '(no question text)' }}</div>
-        <div class="skip-why">{{ icon('help') }} {{ plain }}</div></div>
+        <div class="skip-why">{{ icon('help') }} {{ plain }}</div>
+        <div class="skip-how">{{ how }}</div></div>
     </li>
     {% endfor %}
   </ul>
 </section>
+{% endif %}
+
+{% if ns.ok %}
+<section class="card skip-card">
+  <h2><span class="skip-badge ok">{{ ns.ok|length }}</span> No action needed</h2>
+  <p class="small muted">These are copies. One copy of each question is already in the bank, so nothing was lost.</p>
+  <ul class="skip-list skip-list-ok">
+    {% for e, plain, how in ns.ok %}
+    <li>
+      <span class="skip-no">#{{ e.row_number }}</span>
+      <div><div class="skip-q">{{ e.raw.stem or '(no question text)' }}</div>
+        <div class="skip-why">{{ icon('check') }} {{ plain }}</div>
+        <div class="skip-how">{{ how }}</div></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endif %}
 <p class="small muted done-tech">For the technical view of this upload, see <a href="{{ url_for('pages.pipeline_page', run=run.id) }}">how it was processed</a>.</p>
 {% endblock %}

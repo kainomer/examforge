@@ -14,8 +14,23 @@
   </div>
 </div>
 
+<form class="card trivia-strip" method="post" action="{{ url_for('pages.import_items') }}" novalidate data-busy-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="source" value="trivia">
+  <div class="trivia-text">
+    <h3>{{ 'No questions yet?' if not bank_size else 'Want sample questions to practice with?' }}</h3>
+    <p class="small muted">Get free sample computer science questions from Open Trivia DB to try the system.</p>
+  </div>
+  <div class="trivia-fields">
+    <div class="field"><label for="amount">How many</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
+    <div class="field"><label for="t-difficulty">Difficulty</label>
+      <select id="t-difficulty" name="difficulty"><option value="">Any</option>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">Get sample questions</button>
+  </div>
+</form>
+
 <div class="upload-layout">
-  <form class="card upload-card" method="post" enctype="multipart/form-data" novalidate data-busy-form>
+  <form class="card upload-card" method="post" action="{{ url_for('pages.import_items') }}" enctype="multipart/form-data" novalidate data-busy-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="source" value="file">
     <div class="upload-head">
@@ -67,14 +82,14 @@
         </div>
         <div class="up-type" data-panel="type" hidden>
           <label class="sr-only" for="pasted">Questions</label>
-          <textarea id="pasted" name="pasted" rows="11" spellcheck="true" placeholder="1. Which function returns the length of a list?&#10;a. len()&#10;b. size()&#10;c. count()&#10;Answer: a&#10;&#10;2. A list can hold mixed types.&#10;Answer: True"></textarea>
-          <p class="small muted">Same format as the file: number each question, put choices on their own lines, end with <code>Answer:</code>. You can paste straight from Word or Google Docs.</p>
+          <textarea id="pasted" name="pasted" rows="11" spellcheck="true" placeholder="1. Which function returns the length of a list?&#10;a. len()&#10;b. size()&#10;c. count()&#10;Answer: a&#10;&#10;2. A list can hold mixed types.&#10;Answer: True">{{ keep.pasted or '' }}</textarea>
+          <p class="small muted">Same format as the file: number each question, put choices on their own lines, end with <code>Answer:</code>, or put the answer in brackets after the question mark. You can paste straight from Word or Google Docs.</p>
         </div>
         <label class="dropzone" for="file" data-panel="file">
           {{ icon('import') }}
           <span class="dz-main" data-file-name>Click to choose a file, or drag it here</span>
-          <span class="file-chips" aria-hidden="true">
-            <span class="chip chip-word">DOCX</span><span class="chip chip-ppt">PPTX</span><span class="chip chip-pdf">PDF</span><span class="chip chip-xls">XLSX</span><span class="chip chip-txt">TXT</span>
+          <span class="file-chips">
+            <span class="chip chip-word" data-ftype="docx" title="Word">DOCX</span><span class="chip chip-ppt" data-ftype="pptx" title="PowerPoint">PPTX</span><span class="chip chip-pdf" data-ftype="pdf" title="PDF">PDF</span><span class="chip chip-xls" data-ftype="xlsx" title="Excel">XLSX</span><span class="chip chip-txt" data-ftype="txt" title="Text">TXT</span>
           </span>
           <input id="file" name="file" type="file" accept="{{ accept }}" required>
         </label>
@@ -84,7 +99,7 @@
     <section class="up-step">
       <div class="up-step-head">
         <span class="up-num">3</span>
-        <div><h3>Set the level <span class="up-optional">Optional</span></h3>
+        <div><h3>Level and options <span class="up-optional">Optional</span></h3>
           <p class="small muted">Used for questions that have no <code>Difficulty:</code> or <code>Bloom:</code> line of their own.</p></div>
       </div>
       <div class="up-step-body upload-fields">
@@ -97,11 +112,17 @@
           <select id="bloom" name="bloom">{% for b in blooms %}<option value="{{ b }}">{{ b|capitalize }}</option>{% endfor %}</select>
         </div>
       </div>
+      <div class="up-step-body up-options">
+        <label class="check"><input type="checkbox" name="split_headings" value="1" {% if keep.split_headings %}checked{% endif %}>
+          <span><b>Make each heading its own lesson</b><br><span class="small muted">A title line such as "OOP Concepts &mdash; 20 Questions" becomes the lesson "OOP Concepts", in the same unit as the lesson chosen in step 1.</span></span></label>
+        <label class="check"><input type="checkbox" name="make_mcq" value="1" {% if keep.make_mcq %}checked{% endif %}>
+          <span><b>Turn answers in brackets into multiple choice</b><br><span class="small muted">For lines like "What is a stack? (Last In, First Out)". The wrong choices are other answers from the same file, so nothing is made up.</span></span></label>
+      </div>
     </section>
 
     <div class="upload-foot">
-      <p class="small muted">{{ icon('review') }} New questions wait in the review queue until the program chair approves them.</p>
-      <button class="btn btn-primary btn-lg" type="submit">{{ icon('import') }} Import questions</button>
+      <p class="small muted">{{ icon('review') }} Nothing is saved yet: you will see which questions are ready and which need fixing first.</p>
+      <button class="btn btn-primary btn-lg" type="submit">{{ icon('review') }} Check questions</button>
     </div>
   </form>
 
@@ -149,20 +170,6 @@ Answer: def</pre>
   </aside>
 </div>
 
-<form class="card trivia-strip" method="post" novalidate data-busy-form>
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="hidden" name="source" value="trivia">
-  <div class="trivia-text">
-    <h3>No questions yet?</h3>
-    <p class="small muted">Get free sample computer science questions from Open Trivia DB to try the system.</p>
-  </div>
-  <div class="trivia-fields">
-    <div class="field"><label for="amount">How many</label><input id="amount" name="amount" type="number" min="1" max="50" value="10"></div>
-    <div class="field"><label for="t-difficulty">Difficulty</label>
-      <select id="t-difficulty" name="difficulty"><option value="">Any</option>{% for d in difficulties %}<option value="{{ d }}">{{ d|capitalize }}</option>{% endfor %}</select></div>
-    <button class="btn" type="submit">Get sample questions</button>
-  </div>
-</form>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -173,7 +180,7 @@ document.querySelectorAll('[data-busy-form]').forEach(function (form) {
     if (typed && !typed.closest('[hidden]')) {
       if (!typed.value.trim()) { e.preventDefault(); EF.toast('Type or paste your questions first.', 'error'); typed.focus(); return; }
     } else if (file && !file.files.length) { e.preventDefault(); EF.toast('Choose a file first.', 'error'); file.focus(); return; }
-    EF.busy(form.querySelector('button[type=submit]'), true, 'Importing...');
+    EF.busy(form.querySelector('button[type=submit]'), true, 'Checking...');
   });
 });
 
@@ -231,6 +238,24 @@ modeBtns.forEach(function (btn) {
 });
 document.getElementById('pasted').disabled = true;
 
+// After a problem or "Go back and fix": the typed text, lesson and level are filled in again.
+(function () {
+  const keep = {{ keep|tojson }};
+  if (!keep || !Object.keys(keep).length) return;
+  if (keep.pasted) {
+    document.querySelector('.up-mode [data-mode="type"]').click();
+    document.getElementById('pasted').value = keep.pasted;
+  }
+  if (keep.topic_id === 'new') {
+    newBtn.click();
+    ['subject', 'lesson', 'unit'].forEach(function (k) { document.getElementById('new-' + k).value = keep['new_' + k] || ''; });
+  } else if (keep.topic_id) {
+    topicSel.value = keep.topic_id;
+  }
+  if (keep.difficulty) document.getElementById('difficulty').value = keep.difficulty;
+  if (keep.bloom) document.getElementById('bloom').value = keep.bloom;
+})();
+
 // Coming from "Add questions for this subject" on Generate test: pick that subject
 const presetSubject = {{ preset_subject|tojson }};
 if (presetSubject) {
@@ -244,5 +269,17 @@ if (presetSubject) {
     document.getElementById('new-lesson').focus();
   }
 }
+
+// Came from Question Bank > Import > Word / PDF / Excel...: open the file picker on that type.
+(function () {
+  const names = { docx: 'Word', pptx: 'PowerPoint', pdf: 'PDF', xlsx: 'Excel', txt: 'text' };
+  const want = new URLSearchParams(location.search).get('type');
+  const input = document.getElementById('file');
+  if (!input || !names[want]) return;
+  input.setAttribute('accept', '.' + want + (want === 'xlsx' ? ',.xls,.csv' : want === 'docx' ? ',.doc' : want === 'pptx' ? ',.ppt' : ''));
+  const label = document.querySelector('[data-file-name]');
+  if (label && !input.files.length) label.textContent = 'Click to choose a ' + names[want] + ' file, or drag it here';
+  document.querySelectorAll('[data-ftype]').forEach(function (c) { c.classList.toggle('chip-on', c.dataset.ftype === want); c.classList.toggle('chip-off', c.dataset.ftype !== want); });
+})();
 </script>
 {% endblock %}

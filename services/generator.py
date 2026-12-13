@@ -4,8 +4,9 @@ Steps:
 1. Turn the TOS into cells (topic x difficulty x count).
 2. For every cell, build the pool of approved items in the topic subtree.
 3. Skip items used in the last N days (a set lookup) unless reuse is allowed.
-4. Pick items at random with a seeded Random, so the same seed rebuilds the
-   same test.
+4. Pick items at random with a seeded Random. Candidates are sorted by id
+   first, so the same seed and the same item bank rebuild the same test even
+   after saving changes the items' last-used dates.
 5. Build Sets A, B, C...: "shuffle" mode keeps the same items in a new order
    with shuffled choices; "unique" mode gives each set different items.
 6. Save the test, its sets, the answer keys and the item usage history.
@@ -56,7 +57,8 @@ def select_for_cells(cells, pools, recent_ids, rng, allow_reuse=False, exclude_i
     chosen, shortages = [], []
     for index, cell in enumerate(cells):
         pool = [it for it in pools.get(index, []) if it.id not in taken]
-        fresh = [it for it in pool if it.id not in recent_ids]
+        # Sort by id so the pick depends only on the seed, not on usage dates.
+        fresh = sorted((it for it in pool if it.id not in recent_ids), key=lambda it: it.id)
         need = cell["count"]
         picked = rng.sample(fresh, need) if len(fresh) >= need else list(fresh)
         if len(picked) < need and allow_reuse:
@@ -98,8 +100,15 @@ def generate(conn, tos_id, user, title="", num_sets=3, mode="shuffle",
         raise ValidationError("Mode must be shuffle or unique.")
 
     tos = tos_service.get_tos(conn, int(tos_id))
+    tos_service.check_no_overlap(conn, tos)  # blueprints saved before this check
     cells = tos.compute_cells()
-    seed = int(seed) if seed not in (None, "") else secrets.randbelow(900000) + 100000
+    if seed in (None, ""):
+        seed = secrets.randbelow(900000) + 100000
+    else:
+        try:
+            seed = int(seed)
+        except (TypeError, ValueError):
+            raise ValidationError("Seed must be a whole number.") from None
     rng = random.Random(seed)
     mapping = topic_service.children_map(conn)
     pools = {i: load_pool(conn, cell, mapping) for i, cell in enumerate(cells)}
