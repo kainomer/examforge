@@ -121,7 +121,8 @@ def items_index():
     result = item_service.list_items(
         get_db(), topic_id=a.get("topic_id") or None, difficulty=a.get("difficulty") or None,
         status=a.get("status") or None, item_type=a.get("item_type") or None, q=a.get("q") or None,
-        author_id=g.user.id if a.get("mine") == "1" else None, sort=a.get("sort", "newest"),
+        author_id=g.user.id if a.get("mine") == "1" else (a.get("author_id") or None),
+        sort=a.get("sort", "newest"),
         page=a.get("page", 1), limit=a.get("limit", 20), subject=a.get("subject") or None)
     return jsonify(result)
 

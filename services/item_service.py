@@ -8,12 +8,14 @@ from services import topic_service
 
 ITEM_COLUMNS = """i.id, i.topic_id, i.author_id, i.item_type, i.stem, i.stem_key,
     i.choices_json, i.answer, i.difficulty, i.bloom, i.points, i.status, i.source,
-    i.review_note, i.reviewed_by, i.times_used, i.last_used_at, i.created_at,
+    i.review_note, i.reviewed_by, i.reviewed_at, i.times_used, i.last_used_at, i.created_at,
     i.updated_at, t.name AS topic_name, u.full_name AS author_name"""
 ITEM_FROM = """FROM items i JOIN topics t ON t.id = i.topic_id
     LEFT JOIN users u ON u.id = i.author_id"""
 SORTS = {"newest": "i.id DESC", "oldest": "i.id ASC", "most_used": "i.times_used DESC, i.id DESC",
-         "least_used": "i.times_used ASC, i.id ASC", "topic": "t.name, i.id"}
+         "least_used": "i.times_used ASC, i.id ASC", "topic": "t.name, i.id",
+         # Approved most recently first; questions approved when they were added count from then.
+         "recently_approved": "COALESCE(i.reviewed_at, i.created_at) DESC, i.id DESC"}
 
 
 def row_to_dict(row) -> dict:
@@ -184,7 +186,7 @@ def review_item(conn, item_id: int, status: str, note: str, reviewer) -> dict:
     get_item(conn, item_id)
     conn.execute(
         """UPDATE items SET status = ?, review_note = ?, reviewed_by = ?,
-               updated_at = datetime('now') WHERE id = ?""",
+               reviewed_at = datetime('now'), updated_at = datetime('now') WHERE id = ?""",
         (status, note, reviewer.id, item_id))
     conn.commit()
     return get_item(conn, item_id)
@@ -205,7 +207,7 @@ def approve_many(conn, item_ids, reviewer) -> int:
         raise ValidationError("Approve at most 200 items at a time.")
     cur = conn.execute(
         f"""UPDATE items SET status = 'approved', review_note = '', reviewed_by = ?,
-               updated_at = datetime('now')
+               reviewed_at = datetime('now'), updated_at = datetime('now')
             WHERE status = 'pending' AND id IN ({','.join('?' * len(ids))})""", (reviewer.id, *ids))
     conn.commit()
     return cur.rowcount

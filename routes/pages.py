@@ -106,7 +106,10 @@ def items():
     pending = conn.execute("SELECT COUNT(*) FROM items WHERE status = 'pending'").fetchone()[0]
     return render_template("items/index.html", topics=topic_service.list_topics(conn),
                            subject_groups=topic_service.subject_groups(conn),
-                           difficulties=DIFFICULTIES, item_types=ITEM_TYPES, pending_count=pending)
+                           difficulties=DIFFICULTIES, item_types=ITEM_TYPES, pending_count=pending,
+                           authors=conn.execute(
+                               """SELECT u.id, u.full_name, COUNT(i.id) AS n FROM users u
+                                  JOIN items i ON i.author_id = u.id GROUP BY u.id ORDER BY u.full_name""").fetchall())
 
 
 def _item_form(item=None, errors=None, form=None):

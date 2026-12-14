@@ -114,3 +114,49 @@ class TestUsersSearch(AppTestCase):
         self.assertIn('id="uf-q"', page)
         self.assertIn('data-role="instructor"', page)
         self.assertIn("data-find=", page)
+
+
+class TestRecentlyApprovedAndAuthorFilter(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        from tests.helpers import make_items
+        from services import item_service
+        self.old = make_items(self.conn, self.topics["Lesson 1"], self.teacher2.id, per_level=1,
+                              status="pending", tag="old")
+        self.conn.execute("UPDATE items SET created_at = '2026-01-01 08:00:00' WHERE id IN (%s)"
+                          % ",".join(map(str, self.old)))
+        self.conn.commit()
+        item_service.approve_many(self.conn, self.old, self.chair)  # old questions, approved just now
+        self.conn.execute("UPDATE items SET reviewed_at = datetime('now', '+1 minute') WHERE id IN (%s)"
+                          % ",".join(map(str, self.old)))
+        self.conn.commit()
+        self.newer = make_items(self.conn, self.topics["Lesson 1"], self.teacher.id, per_level=1, tag="newer")
+
+    def test_approving_records_the_time(self):
+        row = self.conn.execute("SELECT reviewed_at FROM items WHERE id = ?", (self.old[0],)).fetchone()
+        self.assertIsNotNone(row["reviewed_at"])
+
+    def test_recently_approved_puts_just_approved_questions_first(self):
+        self.login("chair.one")
+        data = self.client.get("/api/items?status=approved&sort=recently_approved&limit=5").get_json()
+        self.assertIn(data["items"][0]["id"], self.old)
+        newest = self.client.get("/api/items?status=approved&sort=newest&limit=5").get_json()
+        self.assertNotIn(newest["items"][0]["id"], self.old)  # by date written they are not first
+
+    def test_written_by_filter_shows_one_persons_questions(self):
+        self.login("chair.one")
+        data = self.client.get(f"/api/items?author_id={self.teacher2.id}&limit=100").get_json()
+        self.assertTrue(data["items"])
+        self.assertTrue(all(it["author_id"] == self.teacher2.id for it in data["items"]))
+        page = self.client.get("/items").get_data(as_text=True)
+        self.assertIn('id="author_id"', page)
+        self.assertIn("Recently approved", page)
+
+    def test_old_database_gets_the_new_column(self):
+        import sqlite3
+        from db import init_schema
+        conn = sqlite3.connect(":memory:"); conn.row_factory = sqlite3.Row
+        init_schema(conn)
+        conn.execute("ALTER TABLE items DROP COLUMN reviewed_at")
+        init_schema(conn)
+        self.assertIn("reviewed_at", {r["name"] for r in conn.execute("PRAGMA table_info(items)")})
