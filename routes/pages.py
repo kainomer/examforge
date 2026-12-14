@@ -549,14 +549,39 @@ def _question_file_preview(conn):
         "split_headings": bool(form.get("split_headings")), "from_notes": question_file.made_from_notes(rows),
         "user_id": g.user.id})
     session["upload_token"] = token
-    return redirect(url_for("pages.import_preview"))
+    # Shown right away (no redirect), so the preview never depends on the file surviving
+    # until the next request: a free host can restart and wipe its disk at any time.
+    data = upload_preview.load(current_app.config["CACHE_DIR"], token)
+    return _show_preview(data)
 
 
 def _pending_upload():
-    data = upload_preview.load(current_app.config["CACHE_DIR"], session.get("upload_token", ""))
+    """The upload waiting for Save: the server's copy, or else the signed copy the
+    preview page sent back (used when the server restarted and lost its files)."""
+    cfg = current_app.config
+    data = upload_preview.load(cfg["CACHE_DIR"], session.get("upload_token", ""))
+    if not data:
+        data = upload_preview.unpack(cfg["SECRET_KEY"], request.form.get("draft", ""))
+        if data and data.get("user_id") == g.user.id:
+            session["upload_token"] = upload_preview.save(cfg["CACHE_DIR"], data)
     if not data or data.get("user_id") != g.user.id:
         return None
     return data
+
+
+def _show_preview(data, scroll_to=None):
+    report = upload_preview.check(get_db(), data["rows"])
+    lessons = question_file.headings(data["rows"]) if data["split_headings"] else []
+    counts = {k: sum(1 for r in report if r["status"] == k) for k in ("ready", "fix", "copy", "exists")}
+    return render_template("import_preview.html", data=data, report=report, counts=counts, lessons=lessons,
+                           draft=upload_preview.pack(current_app.config["SECRET_KEY"], data),
+                           scroll_to=scroll_to)
+
+
+def _upload_lost():
+    flash("Your questions were not found on the server (it may have restarted). "
+          "Nothing was saved. Please add them again.", "error")
+    return redirect(url_for("pages.import_items"))
 
 
 @pages_bp.route("/import/preview")
@@ -565,12 +590,8 @@ def import_preview():
     """Step between reading the file and saving: ready, need fixing, copies, new lessons."""
     data = _pending_upload()
     if data is None:
-        flash("That upload is no longer waiting. Add the questions again.", "info")
-        return redirect(url_for("pages.import_items"))
-    report = upload_preview.check(get_db(), data["rows"])
-    lessons = question_file.headings(data["rows"]) if data["split_headings"] else []
-    counts = {k: sum(1 for r in report if r["status"] == k) for k in ("ready", "fix", "copy", "exists")}
-    return render_template("import_preview.html", data=data, report=report, counts=counts, lessons=lessons)
+        return _upload_lost()
+    return _show_preview(data)
 
 
 @pages_bp.route("/import/preview/fix", methods=["POST"])
@@ -580,16 +601,15 @@ def import_preview_fix():
     cfg = current_app.config
     data = _pending_upload()
     if data is None:
-        flash("That upload is no longer waiting. Add the questions again.", "info")
-        return redirect(url_for("pages.import_items"))
+        return _upload_lost()
     try:
         row_no = int(request.form.get("row", ""))
     except ValueError:
-        return redirect(url_for("pages.import_preview"))
+        return _show_preview(data)
+    scroll_to = None
     if request.form.get("action") == "remove":
         upload_preview.remove_row(data, row_no)
         flash(f"Question #{row_no} removed from this upload.", "info")
-        anchor = ""
     else:
         upload_preview.edit_row(data, row_no, request.form.get("stem", ""), request.form.get("answer", ""),
                                 request.form.get("choices", ""))
@@ -598,18 +618,18 @@ def import_preview_fix():
             flash(f"Question #{row_no} is fixed and ready to save.", "success")
         elif status:
             flash(f"Question #{row_no} still needs fixing: {status['reason']}", "error")
-        anchor = f"row-{row_no}"
-    upload_preview.update(cfg["CACHE_DIR"], session.get("upload_token", ""), data)
-    return redirect(url_for("pages.import_preview", _anchor=anchor or None))
+        scroll_to = f"row-{row_no}"
+    session["upload_token"] = upload_preview.update(cfg["CACHE_DIR"], session.get("upload_token", ""), data)
+    return _show_preview(data, scroll_to)
 
 
-@pages_bp.route("/import/back")
+@pages_bp.route("/import/back", methods=["GET", "POST"])
 @login_required
 def import_back():
     """Back to the form with the typed text and choices still filled in."""
     data = _pending_upload()
     if data is None:
-        return redirect(url_for("pages.import_items"))
+        return _upload_lost()
     if data["filename"] != "typed.txt":
         flash("Choose your file again after fixing it.", "info")
     return _render_import(get_db(), data["keep"])
@@ -622,8 +642,7 @@ def import_save():
     conn, cfg = get_db(), current_app.config
     data = _pending_upload()
     if data is None:
-        flash("That upload is no longer waiting. Add the questions again.", "info")
-        return redirect(url_for("pages.import_items"))
+        return _upload_lost()
     topic, rows = data["topic"], data["rows"]
     if topic.get("new"):
         topic["id"] = topic_service.save_new_topic(conn, topic["new"])
