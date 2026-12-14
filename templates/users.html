@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error %}
+{% from "_macros.html" import field_error, icon %}
 {% block title %}Users{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -9,15 +9,24 @@
   </div>
 </div>
 <div class="grid grid-detail">
+  <div>
+  <form class="card user-filter" role="search" aria-label="Find a user" onsubmit="return false">
+    <div class="fb-search">{{ icon('search') }}<input id="uf-q" type="search" placeholder="Search name, username or email" autocomplete="off" aria-label="Search users"></div>
+    <select id="uf-role" aria-label="Role"><option value="">All roles</option><option value="chair">Program chairs</option><option value="instructor">Instructors</option></select>
+    <select id="uf-dept" aria-label="Department"><option value="">All departments</option>{% for d in users|map(attribute='department')|select|unique|sort %}<option>{{ d }}</option>{% endfor %}</select>
+  </form>
+  <p class="small muted" id="uf-count" aria-live="polite"></p>
   <div class="table-wrap"><table>
     <thead><tr><th>Name</th><th>Role</th><th class="hide-sm">Department</th><th class="num hide-sm">Items</th><th class="num hide-sm">Tests</th><th class="right">Actions</th></tr></thead>
     <tbody>{% for u in users %}
-      <tr data-row><td><strong>{{ u.full_name }}</strong><br><span class="small muted">{{ u.username }} &middot; {{ u.email }}</span></td>
+      <tr data-row data-user data-find="{{ (u.full_name ~ ' ' ~ u.username ~ ' ' ~ u.email)|lower }}" data-role="{{ u.role }}" data-dept="{{ u.department }}"><td><strong>{{ u.full_name }}</strong><br><span class="small muted">{{ u.username }} &middot; {{ u.email }}</span></td>
       <td><span class="badge b-{{ u.role }}">{{ 'Program chair' if u.role == 'chair' else 'Instructor' }}</span></td>
       <td class="hide-sm small">{{ u.department }}</td><td class="num hide-sm">{{ u.item_count }}</td><td class="num hide-sm">{{ u.test_count }}</td>
       <td class="right">{% if u.id != current_user.id %}<button class="btn btn-sm btn-ghost" style="color:var(--red)" data-delete="/api/users/{{ u.id }}" data-title="Delete {{ u.full_name }}?" data-message="Their items and tests stay in the bank without an author.">Delete</button>{% else %}<span class="small muted">You</span>{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table></div>
+  <div class="card empty" id="uf-none" hidden><p>No user matches your search.</p></div>
+  </div>
   <aside>
     <form class="card stack" method="post" novalidate style="position:sticky;top:20px">
       <h2>Create an account</h2>
@@ -33,4 +42,25 @@
     </form>
   </aside>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var q = document.getElementById('uf-q'), role = document.getElementById('uf-role'), dept = document.getElementById('uf-dept');
+  var rows = document.querySelectorAll('[data-user]'), count = document.getElementById('uf-count');
+  var table = q.closest('.grid').querySelector('.table-wrap'), none = document.getElementById('uf-none');
+  function apply() {
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    rows.forEach(function (r) {
+      var ok = words.every(function (w) { return r.dataset.find.indexOf(w) !== -1; })
+        && (!role.value || r.dataset.role === role.value) && (!dept.value || r.dataset.dept === dept.value);
+      r.hidden = !ok; if (ok) shown++;
+    });
+    count.textContent = 'Showing ' + shown + ' of ' + rows.length + ' users';
+    table.hidden = !shown; none.hidden = !!shown;
+  }
+  q.addEventListener('input', apply); role.addEventListener('change', apply); dept.addEventListener('change', apply);
+  apply();
+})();
+</script>
 {% endblock %}
