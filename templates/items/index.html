@@ -36,7 +36,9 @@
   <div class="field"><label for="status">Status</label>
     <select id="status" name="status"><option value="">Any</option><option value="approved" {% if current_user.can_review() %}selected{% endif %}>Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="retired">Retired</option></select></div>
   <div class="field"><label for="sort">Sort</label>
-    <select id="sort" name="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="most_used">Most used</option><option value="least_used">Least used</option><option value="topic">Topic</option></select></div>
+    <select id="sort" name="sort"><option value="newest">Newest</option><option value="recently_approved">Recently approved</option><option value="oldest">Oldest</option><option value="most_used">Most used</option><option value="least_used">Least used</option><option value="topic">Topic</option></select></div>
+  <div class="field"><label for="author_id">Written by</label>
+    <select id="author_id" name="author_id"><option value="">Anyone</option>{% for a in authors %}<option value="{{ a.id }}">{{ a.full_name }} ({{ a.n }})</option>{% endfor %}</select></div>
   <label class="check" style="grid-column:1/-1"><input type="checkbox" name="mine" value="1"> Only questions I wrote</label>
 </form>
 {% if current_user.can_review() and pending_count %}
@@ -85,6 +87,11 @@
     }
   }
 
+  function approvedOn(it) {
+    if (it.status !== 'approved' || !it.reviewed_at) return '';
+    const d = new Date(it.reviewed_at.replace(' ', 'T') + 'Z');
+    return isNaN(d) ? '' : ' \u00b7 approved ' + d.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
+  }
   function render(data) {
     if (!data.items.length) {
       rows.innerHTML = '<tr><td colspan="8"><div class="empty"><p>No questions match these filters.</p><a class="btn btn-sm" href="/items/new">Write a new question</a></div></td></tr>';
@@ -94,7 +101,7 @@
         const first = it.stem.replace(/\s+/g, ' ');
         return '<tr data-row>' +
           '<td class="num">' + it.id + '</td>' +
-          '<td><a class="stem-preview" href="/items/' + it.id + '">' + EF.escape(first) + '</a><span class="small muted">' + EF.escape(it.author_name || 'Imported') + '</span></td>' +
+          '<td><a class="stem-preview" href="/items/' + it.id + '">' + EF.escape(first) + '</a><span class="small muted">' + EF.escape(it.author_name || 'Imported') + approvedOn(it) + '</span></td>' +
           '<td class="hide-sm small">' + EF.escape(it.topic_name) + '</td>' +
           '<td><span class="badge b-' + it.difficulty + '">' + it.difficulty + '</span></td>' +
           '<td class="hide-sm small">' + typeLabel[it.item_type] + '</td>' +
@@ -121,7 +128,7 @@
   const preset = new URLSearchParams(location.search);
   // A search from the top bar looks through every question, whatever its status.
   if (preset.get('q') && !preset.get('status')) form.elements.status.value = '';
-  ['q', 'status', 'topic_id', 'difficulty'].forEach(function (k) { if (preset.get(k)) form.elements[k].value = preset.get(k); });
+  ['q', 'status', 'topic_id', 'difficulty', 'author_id', 'sort'].forEach(function (k) { if (preset.get(k)) form.elements[k].value = preset.get(k); });
   const bankNote = document.querySelector('[data-bank-note]');
   function syncNote() { if (bankNote) bankNote.hidden = form.elements.status.value !== 'approved'; }
   form.elements.status.addEventListener('change', syncNote); syncNote();

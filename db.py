@@ -136,8 +136,16 @@ def connect(path: str) -> sqlite3.Connection:
 
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    add_missing_columns(conn)
     refresh_stem_keys(conn)
     conn.commit()
+
+
+def add_missing_columns(conn: sqlite3.Connection) -> None:
+    """Columns added after the first release, so older databases keep working."""
+    columns = {r["name"] for r in conn.execute("PRAGMA table_info(items)")}
+    if "reviewed_at" not in columns:  # when the program chair approved or rejected it
+        conn.execute("ALTER TABLE items ADD COLUMN reviewed_at TEXT")
 
 
 def refresh_stem_keys(conn: sqlite3.Connection) -> int:
