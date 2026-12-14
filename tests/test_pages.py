@@ -105,3 +105,12 @@ class TestBankShowsApprovedForChair(AppTestCase):
         self.login()
         page = self.client.get("/items").get_data(as_text=True)
         self.assertNotIn('<option value="approved" selected>', page)
+
+
+class TestUsersSearch(AppTestCase):
+    def test_users_page_has_search_and_row_data(self):
+        self.login("chair.one")
+        page = self.client.get("/users").get_data(as_text=True)
+        self.assertIn('id="uf-q"', page)
+        self.assertIn('data-role="instructor"', page)
+        self.assertIn("data-find=", page)
