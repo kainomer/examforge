@@ -5,11 +5,18 @@ which questions are ready, which need fixing and why, which are copies, and whic
 headings will become lessons. The rows wait in a small JSON file under the cache
 folder (one per upload, named by a random token kept in the user's session) so the
 file does not have to be sent again. Save runs the normal six-stage pipeline on them.
+
+The preview page also carries a signed, compressed copy of the same data in its forms
+(pack / unpack). On a free host the disk is wiped whenever the server restarts, so if the
+JSON file is gone the copy from the page is used instead and nothing the user typed is lost.
+The signature (the app's SECRET_KEY) stops anyone from changing the copy by hand.
 """
 import json
 import secrets
 import time
 from pathlib import Path
+
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from models.exceptions import InvalidItemError
 from models.item import normalize_stem
@@ -37,6 +44,25 @@ def save(cache_dir, data: dict) -> str:
     token = secrets.token_urlsafe(16)
     (folder / f"{token}.json").write_text(json.dumps(data), encoding="utf-8")
     return token
+
+
+def _signer(secret: str) -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(secret, salt="upload-preview")
+
+
+def pack(secret: str, data: dict) -> str:
+    """A signed, compressed copy of the upload for the preview page's forms."""
+    return _signer(secret).dumps(data)
+
+
+def unpack(secret: str, blob: str):
+    """The upload from a page copy, or None if it is missing, changed or too old."""
+    if not blob:
+        return None
+    try:
+        return _signer(secret).loads(blob, max_age=KEEP_SECONDS)
+    except (BadSignature, ValueError):
+        return None
 
 
 def load(cache_dir, token: str):
@@ -78,11 +104,12 @@ def check(conn, rows: list) -> list:
     return report
 
 
-def update(cache_dir, token: str, data: dict) -> None:
-    """Write a changed upload back under the same token."""
+def update(cache_dir, token: str, data: dict) -> str:
+    """Write a changed upload back under the same token (a new one if the file is gone)."""
     if load(cache_dir, token) is None:
-        return
+        return save(cache_dir, data)
     (_folder(cache_dir) / f"{token}.json").write_text(json.dumps(data), encoding="utf-8")
+    return token
 
 
 def edit_row(data: dict, row_no: int, stem: str, answer: str, choices_text: str) -> dict:

@@ -2093,7 +2093,7 @@ body.hide-answers .q-choices .q-right { background: none; color: inherit; font-w
 .pv-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pv-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 760px) { .pv-form-row { grid-template-columns: 1fr; } }
-li:target { outline: 2px solid #2fb878; outline-offset: 2px; border-radius: 12px; }
+li:target, li.pv-flash { outline: 2px solid #2fb878; outline-offset: 2px; border-radius: 12px; }
 .pv-form label .muted { display: block; font-size: .76rem; min-height: 1.1em; }
 .pv-form textarea[name=stem] { min-height: 56px; }
 .pv-form textarea[name=choices] { min-height: 44px; }
@@ -2163,3 +2163,5 @@ td > .u-sets:only-child { margin-top: 0; }
 .u-q { width: 46%; }
 .u-test { max-width: 300px; }
 .u-test a { -webkit-line-clamp: 2; white-space: normal; line-height: 1.3; }
+.done-actions form { margin: 0; display: flex; }
+.done-actions form .btn { width: 100%; }

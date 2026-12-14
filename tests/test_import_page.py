@@ -131,8 +131,7 @@ class ImportHelpers:
 
     def save(self, res):
         """Uploads now stop at a preview; press Save like the user would."""
-        if res.status_code == 302 and "/import/preview" in res.headers.get("Location", ""):
-            self.client.get("/import/preview")
+        if res.status_code == 200 and b"Nothing is saved yet." in res.data:
             return self.form_post("/import/save", {})
         return res
 
@@ -338,8 +337,8 @@ class TestUploadPreview(ImportHelpers, AppTestCase):
     def test_preview_lists_ready_and_fix_and_saves_nothing(self):
         self.sign_in()
         res = self.post()
-        self.assertIn("/import/preview", res.headers["Location"])
-        page = self.client.get("/import/preview").get_data(as_text=True)
+        self.assertEqual(res.status_code, 200)  # the preview is shown right away, no redirect
+        page = res.get_data(as_text=True)
         self.assertIn("5 questions found. Nothing is saved yet.", page)
         self.assertIn("<b>4</b> ready", page)
         self.assertIn("No answer", page)
@@ -387,6 +386,46 @@ class TestUploadPreview(ImportHelpers, AppTestCase):
         with self.client.session_transaction() as sess:
             sess["upload_token"] = token
         self.form_post("/import/save", {})
+        self.assertEqual(self.count(), 0)
+
+    def draft_from(self, page):
+        import re
+        return re.search(r'name="draft" value="([^"]+)"', page).group(1)
+
+    def wipe_server_copies(self):
+        import shutil
+        shutil.rmtree(self.app.config["CACHE_DIR"] / "uploads", ignore_errors=True)
+
+    def test_save_still_works_after_the_server_lost_its_files(self):
+        """A free host wipes its disk on restart; the page's signed copy is used instead."""
+        self.sign_in()
+        draft = self.draft_from(self.post().get_data(as_text=True))
+        self.wipe_server_copies()
+        self.form_post("/import/save", {"draft": draft})
+        self.assertEqual(self.count(), 4)
+
+    def test_fix_and_back_still_work_after_the_server_lost_its_files(self):
+        self.sign_in()
+        draft = self.draft_from(self.post().get_data(as_text=True))
+        self.wipe_server_copies()
+        page = self.form_post("/import/back", {"draft": draft}).get_data(as_text=True)
+        self.assertIn("What is a queue?", page)
+
+    def test_a_changed_page_copy_is_refused(self):
+        self.sign_in()
+        draft = self.draft_from(self.post().get_data(as_text=True))
+        self.wipe_server_copies()
+        res = self.form_post("/import/save", {"draft": draft[:-3] + "abc"})
+        self.assertEqual(self.count(), 0)
+        self.assertIn("/import", res.headers["Location"])
+
+    def test_another_user_cannot_use_my_page_copy(self):
+        self.sign_in()
+        draft = self.draft_from(self.post().get_data(as_text=True))
+        self.wipe_server_copies()
+        self.client.post("/logout", data={"csrf_token": "form-token"})
+        self.sign_in("chair.one")
+        self.form_post("/import/save", {"draft": draft})
         self.assertEqual(self.count(), 0)
 
 
@@ -441,8 +480,8 @@ class TestFixOnPreview(ImportHelpers, AppTestCase):
         self.assertIn("Fix it here", page)
         res = self.form_post("/import/preview/fix", {"row": "2", "stem": "What is a queue?",
                                                      "answer": "First In, First Out data structure", "choices": ""})
-        self.assertIn("#row-2", res.headers["Location"])
-        page = self.client.get("/import/preview").get_data(as_text=True)
+        page = res.get_data(as_text=True)
+        self.assertIn('getElementById("row-2")', page)  # the page scrolls to the fixed question
         self.assertIn("<b>3</b> ready", page)
         self.form_post("/import/save", {})
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM items WHERE source = 'file'").fetchone()[0], 3)

@@ -24,9 +24,14 @@
   <div class="done-actions">
     <form method="post" action="{{ url_for('pages.import_save') }}" data-busy-save>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="draft" value="{{ draft }}">
       <button class="btn btn-primary btn-lg" type="submit" {% if not ready %}disabled{% endif %}>{{ icon('check') }} Save {{ ready }} question{{ 's' if ready != 1 }}</button>
     </form>
-    <a class="btn" href="{{ url_for('pages.import_back') }}">{{ icon('edit') }} Go back and fix</a>
+    <form method="post" action="{{ url_for('pages.import_back') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="draft" value="{{ draft }}">
+      <button class="btn" type="submit">{{ icon('edit') }} Go back and fix</button>
+    </form>
   </div>
 </section>
 
@@ -77,6 +82,7 @@
           <form method="post" action="{{ url_for('pages.import_preview_fix') }}" class="pv-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="row" value="{{ r.row._row }}">
+            <input type="hidden" name="draft" value="{{ draft }}">
             <label>Question<textarea name="stem" rows="2" required>{{ r.row.stem }}</textarea></label>
             <div class="pv-form-row">
               <label>Choices <span class="muted">(one per line; leave empty if none)</span>
@@ -101,6 +107,7 @@
 {% endfor %}
 {% endblock %}
 {% block scripts %}
+{% if scroll_to %}<script>(function () { var el = document.getElementById({{ scroll_to|tojson }}); if (el) { el.scrollIntoView({block: 'center'}); el.classList.add('pv-flash'); } })();</script>{% endif %}
 <script>
 document.querySelectorAll('[data-busy-save]').forEach(function (f) {
   f.addEventListener('submit', function () { EF.busy(f.querySelector('button'), true, 'Saving...'); });
