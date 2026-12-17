@@ -1,0 +1,70 @@
+{% from "_macros.html" import icon %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice sheet · {{ exam.name }}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #2b3a33; font-family: "Nunito", system-ui, sans-serif; }
+    .pr-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; padding: 16px; min-height: 100vh; box-sizing: border-box; }
+    .pr-sheets { display: grid; justify-items: center; gap: 16px; align-content: start; }
+    .pr-sheets svg { height: calc(100vh - 32px); width: auto; max-width: 100%; background: #fff; display: block; }
+    .pr-side { background: #fff; border-radius: 18px; padding: 18px; align-self: start; position: sticky; top: 16px; display: grid; gap: 14px; color: #13241c; }
+    .pr-side h1 { font-size: 1.15rem; margin: 0; }
+    .pr-side p { margin: 0; font-size: .88rem; line-height: 1.5; color: #4d5d55; }
+    .pr-side ol { margin: 0; padding-left: 20px; font-size: .88rem; line-height: 1.55; }
+    .pr-qr { display: grid; justify-items: center; gap: 4px; padding: 10px; border: 1px solid #dde8e2; border-radius: 14px; }
+    .pr-qr img { width: 140px; height: 140px; }
+    .pr-expect { padding: 12px; border-radius: 14px; background: #ecf7f1; border: 1px solid #bfe3cf; }
+    .pr-expect b.big { display: block; font-size: 1.6rem; color: #0f7a4c; line-height: 1.1; }
+    .pr-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pr-row .btn { flex: 1 1 auto; justify-content: center; }
+    .pr-warn { padding: 10px 12px; border-radius: 12px; background: #fff6e5; border: 1px solid #f2d39b; font-size: .82rem; color: #7a4b00; }
+    .pr-warn code { font-weight: 800; }
+    @media (max-width: 900px) { .pr-wrap { grid-template-columns: 1fr; } .pr-sheets svg { height: auto; width: 100%; } .pr-side { position: static; } }
+  </style>
+</head>
+<body>
+<div class="pr-wrap">
+  <main class="pr-sheets" aria-label="Practice answer sheet">
+    {% for svg in svgs %}{{ svg|safe }}{% endfor %}
+  </main>
+  <aside class="pr-side">
+    <div>
+      <h1>Try the scanner without printing</h1>
+      <p>This is a filled answer sheet for <b>{{ exam.name }}</b>. Scan it from this screen with your phone.</p>
+    </div>
+    <ol>
+      <li>Open the scanner on your phone (scan the code below).</li>
+      <li>Point the phone at this screen until the four corners turn green.</li>
+      <li>Check that the score matches the one below.</li>
+    </ol>
+    {% if phone_hint %}
+    <div class="pr-warn">Your phone cannot open <code>localhost</code>. On this laptop, open <a href="{{ phone_hint }}{{ request.full_path.rstrip('?') }}"><code>{{ phone_hint }}</code></a> (the https test server), then scan the code there.</div>
+    {% endif %}
+    <div class="pr-qr">
+      <img src="{{ url_for('exams.phone_qr', session_id=exam.id) }}" alt="QR code that opens the scanner on your phone">
+      <small>Opens the scanner on your phone</small>
+    </div>
+    <div class="pr-expect">
+      <small>This sheet is <b>Set {{ label }}</b>, class no. 99. The scanner should show:</small>
+      <b class="big">{{ right|round(1)|string|replace('.0', '') }} of {{ total|round(1)|string|replace('.0', '') }} points</b>
+      {% if written %}<small>plus {{ written }} handwritten answer{{ 's' if written != 1 }} for you to mark ({{ written_points|round(1)|string|replace('.0', '') }} points).</small>{% endif %}
+    </div>
+    <div class="pr-row">
+      <a class="btn btn-sm btn-primary" href="{{ url_for('exams.practice', session_id=exam.id) }}">{{ icon('generate') }} Another sheet</a>
+      {% for l in labels if labels|length > 1 %}<a class="btn btn-sm {{ 'btn-primary' if l == label }}" href="{{ url_for('exams.practice', session_id=exam.id, set=l) }}">Set {{ l }}</a>{% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('exams.practice_clear', session_id=exam.id) }}" class="pr-row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('exams.practice', session_id=exam.id, set=label, seed=seed) }}">
+      <button class="btn btn-sm" type="submit" {% if not practice_n %}disabled{% endif %}>{{ icon('trash') }} Remove practice results{% if practice_n %} ({{ practice_n }}){% endif %}</button>
+    </form>
+    <p class="small">Practice results show as "Practice sheet" in the Students tab. Remove them before you share the class results.</p>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('exams.detail', session_id=exam.id, tab='paper') }}">&larr; Back to the exam</a>
+  </aside>
+</div>
+</body>
+</html>

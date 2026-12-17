@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Scan papers{% endblock %}
+{% block content %}
+<div class="sh-hero">
+  <div>
+    <h1>Scan papers</h1>
+    <p class="muted">Check paper tests, quizzes and remedial quizzes with your phone camera, like ZipGrade. Pick the exam, then point the phone at each answer sheet.</p>
+  </div>
+  <ol class="sh-steps" aria-label="How it works">
+    <li><span class="pp-n">1</span> Pick the exam below</li>
+    <li><span class="pp-n">2</span> Open the scanner on your phone</li>
+    <li><span class="pp-n">3</span> Point at each sheet: the score shows</li>
+  </ol>
+</div>
+
+{% if exams %}
+<ul class="sh-list" aria-label="Your exams">
+  {% for e in exams %}
+  <li class="card sh-item">
+    <div class="sh-main">
+      <a class="sh-name" href="{{ url_for('exams.detail', session_id=e.id, tab='paper') }}">{{ e.name }}</a>
+      <span class="small muted">{% if e.remedial_of %}<span class="badge b-pending">Remedial</span> {% endif %}{{ e.test_title }} &middot; code <b>{{ e.code }}</b></span>
+    </div>
+    <div class="sh-stat"><b>{{ e.scanned or 0 }}</b><span>scanned</span></div>
+    {% if e.to_mark %}<a class="sh-mark" href="{{ url_for('exams.detail', session_id=e.id, tab='results') }}">{{ icon('edit') }} {{ e.to_mark }} to mark</a>{% else %}<span></span>{% endif %}
+    <div class="sh-actions">
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('exams.practice', session_id=e.id) }}" target="_blank" title="Try the scanner with a filled sheet on this screen">{{ icon('sparkle') }} Practice</a>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('exams.detail', session_id=e.id, tab='paper') }}#print">{{ icon('print') }} Print sheets</a>
+      <a class="btn btn-sm btn-primary" href="{{ url_for('exams.scanner', session_id=e.id) }}">{{ icon('play') }} Open scanner</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<p class="small muted sh-tip">{{ icon('info') }} On a computer? Open an exam's <b>Print sheets</b> page: it has a QR code that opens the scanner on your phone.</p>
+{% else %}
+<section class="card empty-state">
+  <h2>No exams yet</h2>
+  <p class="muted">An exam is a test given to a class. Open one of your tests, press <b>Give to students</b>, and create an exam. Then print its answer sheets and come back here to scan them.</p>
+  <a class="btn btn-primary" href="{{ url_for('pages.tests') }}">{{ icon('doc') }} Go to my tests</a>
+</section>
+{% endif %}
+{% endblock %}

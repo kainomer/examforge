@@ -1,0 +1,25 @@
+{% extends "take/_layout.html" %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block take %}
+<div class="card take-card stack">
+  <p class="small muted">Exam code {{ exam.code }}</p>
+  <h1>{{ exam.name }}</h1>
+  <p>{{ exam.test.item_count }} questions &middot; {{ exam.minutes }} minutes</p>
+  {% if not exam.online_open %}
+    <div class="alert alert-warn">This exam is not open yet. Wait for your instructor, then reload this page.</div>
+  {% else %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="stack" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="name">Full name</label><input id="name" type="text" name="name" value="{{ form.name or '' }}" autocomplete="name" required></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email or '' }}" autocomplete="email" required><div class="hint">Your instructor uses it to send your result. Use the same email if you need to come back.</div></div>
+    <div class="form-grid">
+      <div class="field"><label for="student_no">Student number</label><input id="student_no" type="text" name="student_no" value="{{ form.student_no or '' }}"></div>
+      <div class="field"><label for="section">Course and section</label><input id="section" type="text" name="section" value="{{ form.section or '' }}" placeholder="BSIT 3A"></div>
+    </div>
+    <p class="small muted">The timer starts when you press Start. Your name, email and answers are seen only by your instructor and the program chair.</p>
+    <button class="btn btn-primary btn-lg" type="submit">Start the exam</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

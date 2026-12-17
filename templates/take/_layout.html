@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set bare_page = true %}
+{# Student pages: no sign-in, no sidebar. A signed-in instructor trying the link sees the same page. #}
+{% block public %}
+<div class="take-page">
+  <header class="take-top"><span class="ef-logo-text"><b>Nex</b>Test</span><span class="small muted">Online exam</span></header>
+  <main id="main" class="take-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}<div class="alert alert-{{ 'error' if c == 'error' else 'info' }}">{{ m }}</div>{% endfor %}{% endwith %}
+    {% block take %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

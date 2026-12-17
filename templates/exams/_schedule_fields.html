@@ -1,0 +1,25 @@
+{# Consultation date, time and place, picked instead of typed. #}
+<fieldset class="sched" data-schedule>
+  <legend>Consultation schedule <span class="muted small">(optional)</span></legend>
+  <div class="sched-grid">
+    <div class="field"><label for="cs-date">Date</label>
+      <input id="cs-date" type="date" name="consult_date" value="{{ exam.consult_date }}" min="{{ today }}"></div>
+    <div class="field"><label for="cs-from">From</label>
+      <input id="cs-from" type="time" name="consult_from" value="{{ exam.consult_from }}" step="900"></div>
+    <div class="field"><label for="cs-to">To</label>
+      <input id="cs-to" type="time" name="consult_to" value="{{ exam.consult_to }}" step="900"></div>
+  </div>
+  <div class="sched-quick">
+    <div><span class="small muted">Day</span>
+      <button type="button" class="chip" data-day="1">Tomorrow</button><button type="button" class="chip" data-weekday="5">This Friday</button><button type="button" class="chip" data-weekday="1">Next Monday</button></div>
+    <div><span class="small muted">Time</span>
+      <button type="button" class="chip" data-time="09:00-10:00">9-10 AM</button><button type="button" class="chip" data-time="13:00-14:00">1-2 PM</button><button type="button" class="chip" data-time="15:00-16:00">3-4 PM</button></div>
+  </div>
+  <div class="field"><label for="cs-place">Place</label>
+    <input id="cs-place" type="text" name="consult_place" value="{{ exam.consult_place }}" maxlength="60" list="cs-places" placeholder="Pick or type a place">
+    <datalist id="cs-places">
+      <option value="Faculty room"><option value="Classroom"><option value="Online (Google Meet)"><option value="Online (Zoom)"><option value="Library">
+    </datalist></div>
+  <p class="sched-out small" aria-live="polite"><span class="muted">In the email:</span> <b data-sched-text>{{ exam.consult_when or 'no schedule' }}</b>
+    <button type="button" class="link-btn small" data-sched-clear {% if not exam.consult_date %}hidden{% endif %}>Remove schedule</button></p>
+</fieldset>

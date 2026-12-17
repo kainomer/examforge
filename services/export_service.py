@@ -40,7 +40,59 @@ class TestPaperPDF(FPDF):
         self.cell(0, 6, f"{self.footer_text}   Page {self.page_no()} of {{nb}}", align="C")
 
 
-def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
+def _school_head(pdf, width, prep) -> None:
+    """School, college and department at the top of a paper (only the parts that are filled in)."""
+    if not prep:
+        return
+    lines = [(prep.get("school"), "B", 11), (prep.get("college"), "", 10), (prep.get("department"), "", 9.5)]
+    shown = False
+    for text, style, size in lines:
+        if text:
+            pdf.set_font("Helvetica", style, size)
+            pdf.cell(width, 5, pdf_safe(text), align="C", new_x="LMARGIN", new_y="NEXT")
+            shown = True
+    if shown:
+        pdf.ln(3)
+
+
+def _prepared_by(pdf, width, prep) -> None:
+    """Signature block at the end: Prepared by, name over the line, position under it."""
+    if not prep or not prep.get("full_name"):
+        return
+    if pdf.get_y() > pdf.h - 60:
+        pdf.add_page()
+    pdf.ln(10)
+    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(width, 6, "Prepared by:", new_x="LMARGIN", new_y="NEXT")
+    if prep.get("signature"):
+        # the signature sits on the line, over the name, like a hand-signed paper
+        try:
+            from PIL import Image
+            img = Image.open(io.BytesIO(prep["signature"]))
+            h = 17.0
+            w = min(70.0, h * img.width / img.height)
+            h = w * img.height / img.width
+            top = pdf.get_y()
+            pdf.image(io.BytesIO(prep["signature"]), x=pdf.l_margin + (80 - w) / 2, y=top, w=w, h=h)
+            pdf.set_y(top + h + 0.5)
+        except Exception:  # noqa: BLE001 - a bad picture must not stop the paper
+            pdf.ln(8)
+    else:
+        pdf.ln(8)
+    pdf.set_font("Helvetica", "B", 10.5)
+    pdf.cell(80, 5, pdf_safe(prep["full_name"].upper()), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_draw_color(0, 0, 0)
+    y = pdf.get_y()
+    pdf.line(pdf.l_margin, y, pdf.l_margin + 80, y)
+    pdf.set_font("Helvetica", "", 9)
+    sub = ", ".join(filter(None, [prep.get("position"), prep.get("department")]))
+    if sub:
+        pdf.cell(80, 5, pdf_safe(sub), align="C", new_x="LMARGIN", new_y="NEXT")
+    if prep.get("college"):
+        pdf.cell(80, 5, pdf_safe(prep["college"]), align="C", new_x="LMARGIN", new_y="NEXT")
+
+
+def test_pdf(test: dict, test_set: dict, with_key: bool = False, prep: dict = None) -> bytes:
     title = pdf_safe(test["title"])
     label = test_set["label"]
     pdf = TestPaperPDF(f"NexTest  |  {title}  |  Set {label}",
@@ -49,6 +101,22 @@ def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
     pdf.add_page()
     width = pdf.w - pdf.l_margin - pdf.r_margin
 
+    if not with_key:
+        # a big SET box, so students shade the same set on the answer sheet
+        top = pdf.get_y()
+        bx = pdf.w - pdf.r_margin - 22
+        pdf.set_draw_color(0, 0, 0)
+        pdf.set_line_width(0.6)
+        pdf.rect(bx, top, 22, 15)
+        pdf.set_line_width(0.2)
+        pdf.set_xy(bx, top + 1.2)
+        pdf.set_font("Helvetica", "B", 7)
+        pdf.cell(22, 3, "SET", align="C")
+        pdf.set_xy(bx, top + 4.2)
+        pdf.set_font("Helvetica", "B", 20)
+        pdf.cell(22, 9, pdf_safe(label), align="C")
+        pdf.set_xy(pdf.l_margin, top)
+    _school_head(pdf, width, prep)
     pdf.set_font("Helvetica", "B", 15)
     pdf.multi_cell(width, 8, title + (" - Answer Key" if with_key else ""), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 10)
@@ -82,6 +150,7 @@ def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
         pdf.set_font("Helvetica", "B", 10)
         pdf.cell(cols[0][1] + cols[1][1], 7, "Total", align="R")
         pdf.cell(cols[2][1], 7, str(total), align="C", new_x="LMARGIN", new_y="NEXT")
+        _prepared_by(pdf, width, prep)
         return bytes(pdf.output())
 
     pdf.set_font("Helvetica", "", 10)
@@ -134,6 +203,7 @@ def test_pdf(test: dict, test_set: dict, with_key: bool = False) -> bytes:
                     pdf.set_x(pdf.l_margin + 12)
                     pdf.multi_cell(width - 12, 5.2, pdf_safe(f"{LETTERS[index]}. {choice}"), new_x="LMARGIN", new_y="NEXT")
             pdf.ln(1.5)
+    _prepared_by(pdf, width, prep)
     return bytes(pdf.output())
 
 

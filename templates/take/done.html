@@ -1,0 +1,21 @@
+{% extends "take/_layout.html" %}
+{% block title %}Submitted{% endblock %}
+{% block take %}
+<div class="card take-card stack" style="text-align:center">
+  <h1>Submitted</h1>
+  <p>Thank you, {{ sub.student_name }}. Your answers to <b>{{ exam.name }}</b> were saved.</p>
+  {% if exam.show_score %}
+    <div class="take-score"><strong>{{ sub.score|round(1)|replace('.0', '') }} / {{ sub.total|round(1)|replace('.0', '') }}</strong><span>{{ pct }}%</span></div>
+    {% if sub.to_check %}<p class="small muted">{{ sub.to_check }} answer{{ 's' if sub.to_check != 1 }} will be checked by your instructor, so your score may still go up.</p>{% endif %}
+  {% else %}
+    <p class="muted">Your instructor will share the results.</p>
+  {% endif %}
+  {% if sub.note %}<p class="small muted">{{ sub.note }}</p>{% endif %}
+  <p class="small muted">You can close this page.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('nextest-' + {{ exam.code|tojson }} + '-') === 0) localStorage.removeItem(k); }); } catch (e) {}
+</script>
+{% endblock %}

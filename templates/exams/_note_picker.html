@@ -1,0 +1,16 @@
+{# Pick a ready-made note or one you saved; save the current note for later. Needs: target (textarea id). #}
+<div class="note-picker" data-note-picker data-target="{{ target }}" data-save-url="{{ url_for('exams.save_note') }}">
+  <label class="sr-only" for="{{ target }}-pick">Use a ready-made note</label>
+  <select id="{{ target }}-pick" data-note-pick>
+    <option value="">Use a ready-made note...</option>
+    {% for t in note_templates %}<option data-body="{{ t.body }}" data-id="{{ t.id or '' }}">{{ t.name }}{{ ' (yours)' if t.id }}</option>{% endfor %}
+  </select>
+  <details class="note-save">
+    <summary class="small">Save this note for later</summary>
+    <div class="note-save-row">
+      <label class="sr-only" for="{{ target }}-name">Name for this note</label>
+      <input id="{{ target }}-name" type="text" maxlength="60" placeholder="Name, e.g. Midterm consultation" data-note-name>
+      <button class="btn btn-sm" type="button" data-note-save>Save</button>
+    </div>
+  </details>
+</div>

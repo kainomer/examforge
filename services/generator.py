@@ -86,7 +86,8 @@ def build_set(label, items, rng) -> TestSet:
 
 
 def generate(conn, tos_id, user, title="", num_sets=3, mode="shuffle",
-             exclude_days=30, allow_reuse=False, seed=None, save=True) -> GeneratedTest:
+             exclude_days=30, allow_reuse=False, seed=None, save=True, avoid_ids=None) -> GeneratedTest:
+    """avoid_ids: items never to pick (e.g. the exam a remedial quiz is for)."""
     try:
         num_sets = int(num_sets)
         exclude_days = int(exclude_days)
@@ -118,11 +119,11 @@ def generate(conn, tos_id, user, title="", num_sets=3, mode="shuffle",
     test = GeneratedTest(title, tos.id, user.id, mode, seed, exclude_days)
     labels = SET_LABELS[:num_sets]
     if mode == "shuffle":
-        items, shortages = select_for_cells(cells, pools, recent, rng, allow_reuse)
+        items, shortages = select_for_cells(cells, pools, recent, rng, allow_reuse, avoid_ids)
         _raise_if_short(conn, shortages)
         test.sets = [build_set(label, items, rng) for label in labels]
     else:
-        used = set()
+        used = set(avoid_ids or ())
         for label in labels:
             items, shortages = select_for_cells(cells, pools, recent, rng, allow_reuse, used)
             _raise_if_short(conn, shortages, label)

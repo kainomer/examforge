@@ -1,0 +1,14 @@
+{% extends "take/_layout.html" %}
+{% block title %}Join an exam{% endblock %}
+{% block take %}
+<div class="card take-card stack">
+  <h1>Join an exam</h1>
+  <p class="muted">Type the code your instructor gave you.</p>
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('exams.take') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="code">Exam code</label><input id="code" type="text" name="code" class="code-input" autocomplete="off" autocapitalize="characters" maxlength="10" required placeholder="K7P2QX"></div>
+    <button class="btn btn-primary btn-lg" type="submit">Continue</button>
+  </form>
+</div>
+{% endblock %}

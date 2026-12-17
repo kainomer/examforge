@@ -22,6 +22,16 @@
     .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 18px; margin-top: 3px; }
     table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
     th, td { border: 1px solid #555; padding: 4px 8px; text-align: center; }
+    .sheet { position: relative; }
+    .set-box { position: absolute; top: 16mm; right: 18mm; width: 22mm; border: 2px solid #000; text-align: center; line-height: 1; padding: 4px 0 6px; font-family: Arial, sans-serif; }
+    .set-box small { display: block; font-size: 7pt; font-weight: bold; } .set-box b { font-size: 22pt; }
+    @media print { .set-box { top: 0; right: 0; } }
+    .school { display: grid; justify-items: center; gap: 1px; margin-bottom: 10px; font-size: 10.5pt; }
+    .school b { font-size: 12pt; } .school small { font-size: 9.5pt; }
+    .prepared { margin-top: 28px; width: 80mm; font-size: 10pt; text-align: center; break-inside: avoid; }
+    .prepared > div:first-child { text-align: left; margin-bottom: 22px; }
+    .prepared .sig { display: block; height: 17mm; max-width: 70mm; margin: -18px auto 0; object-fit: contain; }
+    .prepared .sign { font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 2px; }
     .toolbar { max-width: 210mm; margin: 12px auto 0; display: flex; gap: 8px; font-family: system-ui, sans-serif; }
     .toolbar button, .toolbar a { padding: 8px 14px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; font-size: 14px; color: #000; text-decoration: none; }
     @media print { body { background: #fff; } .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; } .toolbar { display: none; } @page { size: A4; margin: 15mm; } }
@@ -31,6 +41,10 @@
 <body>
   <div class="toolbar"><button onclick="window.print()">Print</button><a href="{{ url_for('pages.test_detail', test_id=test.id) }}">Back to the test</a></div>
   <div class="sheet">
+    {% if not with_key %}<div class="set-box" aria-label="Set {{ set.label }}"><small>SET</small><b>{{ set.label }}</b></div>{% endif %}
+    {% if prep and (prep.school or prep.college or prep.department) %}
+    <div class="school">{% if prep.school %}<b>{{ prep.school }}</b>{% endif %}{% if prep.college %}<span>{{ prep.college }}</span>{% endif %}{% if prep.department %}<small>{{ prep.department }}</small>{% endif %}</div>
+    {% endif %}
     <h1>{{ test.title }}{{ ' Answer Key' if with_key }}</h1>
     <div class="sub">Set {{ set.label }} &middot; {{ set['items']|length }} items &middot; {{ set['items']|sum(attribute='points') }} points</div>
     {% if with_key %}
@@ -50,6 +64,10 @@
           </div></div>
         {% endfor %}
       {% endfor %}
+    {% endif %}
+    {% if prep and prep.full_name %}
+    <div class="prepared"><div>Prepared by:</div>{% if prep.signature %}<img class="sig" src="{{ url_for('pages.test_signature', test_id=test.id) }}" alt="Signature">{% endif %}<div class="sign">{{ prep.full_name|upper }}</div>
+      <div>{{ [prep.position, prep.department]|select|join(', ') }}</div>{% if prep.college %}<div>{{ prep.college }}</div>{% endif %}</div>
     {% endif %}
   </div>
 </body>

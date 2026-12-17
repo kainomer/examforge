@@ -29,6 +29,10 @@ class Config:
     OPENTDB_BASE_URL = os.getenv("OPENTDB_BASE_URL", "https://opentdb.com/api.php")
     OPENTDB_CACHE_HOURS = int(os.getenv("OPENTDB_CACHE_HOURS", "24"))
     HTTP_TIMEOUT = float(os.getenv("HTTP_TIMEOUT", "6"))
+    # Result emails to students go through Brevo (free plan). Without a key, emails are only previewed.
+    BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+    MAIL_FROM = os.getenv("MAIL_FROM", "")              # a sender address verified in Brevo
+    MAIL_FROM_NAME = os.getenv("MAIL_FROM_NAME", "NexTest")
 
     # Business rules
     DEFAULT_EXCLUDE_DAYS = int(os.getenv("DEFAULT_EXCLUDE_DAYS", "30"))
@@ -51,3 +55,5 @@ class TestConfig(Config):
     AUTO_SEED = False
     AUTO_CATALOG = False
     SECRET_KEY = "test-secret"
+    BREVO_API_KEY = ""           # tests never send real email
+    MAIL_FROM = ""

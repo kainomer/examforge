@@ -14,7 +14,7 @@ from pipeline.run import STAGE_NAMES, latest_run, list_runs, run_pipeline
 from security import chair_required, login_required, safe_next
 from services import (export_service, item_service, stats_service, test_service,
                       topic_service, tos_service, user_service)
-from services import question_file, quick_test, upload_preview
+from services import follow_up, question_file, quick_test, upload_preview
 from services.trivia import client_from_config
 
 pages_bp = Blueprint("pages", __name__)
@@ -95,7 +95,8 @@ def dashboard():
         monthly=stats_service.monthly_activity(conn), ranges=stats_service.activity_ranges(conn),
         subjects=stats_service.questions_by_subject(conn),
         recent_tests=test_service.list_tests(conn, g.user, limit=3),
-        next_steps=stats_service.next_steps(conn, g.user))
+        next_steps=stats_service.next_steps(conn, g.user),
+        follow_ups=follow_up.needing_follow_up(conn, g.user))
 
 
 # ---- item bank -----------------------------------------------------------
@@ -342,8 +343,10 @@ def tests():
 @pages_bp.route("/tests/<int:test_id>")
 @login_required
 def test_detail(test_id):
-    test = test_service.get_test(get_db(), test_id, g.user)
-    return render_template("tests/detail.html", test=test)
+    from services import exam_service
+    conn = get_db()
+    test = test_service.get_test(conn, test_id, g.user)
+    return render_template("tests/detail.html", test=test, exams=exam_service.list_sessions(conn, test_id))
 
 
 @pages_bp.route("/tests/<int:test_id>/print/<label>")
@@ -351,7 +354,8 @@ def test_detail(test_id):
 def test_print(test_id, label):
     found = test_service.get_set(get_db(), test_id, label, g.user)
     return render_template("tests/print.html", test=found["test"], set=found["set"],
-                           with_key=request.args.get("key") == "1")
+                           with_key=request.args.get("key") == "1",
+                           prep=user_service.print_info(get_db(), found["test"]["created_by"]))
 
 
 @pages_bp.route("/tests/<int:test_id>/pdf/<label>")
@@ -359,10 +363,20 @@ def test_print(test_id, label):
 def test_pdf(test_id, label):
     found = test_service.get_set(get_db(), test_id, label, g.user)
     with_key = request.args.get("key") == "1"
-    data = export_service.test_pdf(found["test"], found["set"], with_key)
+    prep = user_service.print_info(get_db(), found["test"]["created_by"])
+    data = export_service.test_pdf(found["test"], found["set"], with_key, prep)
     name = f"test-{test_id}-set-{found['set']['label']}{'-key' if with_key else ''}.pdf"
     return Response(data, mimetype="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@pages_bp.route("/tests/<int:test_id>/all-sets.zip")
+@login_required
+def test_zip(test_id):
+    from services import download_service
+    test = test_service.get_test(get_db(), test_id, g.user)          # also checks permission
+    return Response(download_service.papers_zip(test, user_service.print_info(get_db(), test["created_by"])), mimetype="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="test-{test_id}-all-sets.zip"'})
 
 
 # ---- usage history -------------------------------------------------------
@@ -371,7 +385,55 @@ def test_pdf(test_id, label):
 def settings():
     """Account details, day/night mode and sign out."""
     conn = get_db()
-    return render_template("settings.html", summary=stats_service.summary(conn, g.user))
+    return render_template("settings.html", summary=stats_service.summary(conn, g.user),
+                           prep=user_service.print_info(conn, g.user.id))
+
+
+@pages_bp.route("/settings/signature", methods=["POST"])
+@login_required
+def settings_signature():
+    try:
+        if request.form.get("remove") == "1":
+            user_service.save_signature(get_db(), g.user, None)
+            flash("Signature removed. Papers now show only the signature line.", "success")
+        else:
+            upload = request.files.get("signature")
+            user_service.save_signature(get_db(), g.user, upload.read() if upload else b"")
+            flash("Signature saved. It now prints above your name on your tests and answer keys.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("pages.settings") + "#print-info")
+
+
+def _png(data):
+    if not data:
+        abort(404)
+    return Response(data, mimetype="image/png", headers={"Cache-Control": "private, max-age=60"})
+
+
+@pages_bp.route("/settings/signature.png")
+@login_required
+def my_signature():
+    return _png(user_service.print_info(get_db(), g.user.id)["signature"])
+
+
+@pages_bp.route("/tests/<int:test_id>/signature.png")
+@login_required
+def test_signature(test_id):
+    test = test_service.get_test(get_db(), test_id, g.user)          # checks permission
+    return _png(user_service.print_info(get_db(), test["created_by"])["signature"])
+
+
+@pages_bp.route("/settings/print-info", methods=["POST"])
+@login_required
+def settings_print_info():
+    try:
+        user_service.update_print_info(get_db(), g.user, request.form)
+    except ValidationError as err:
+        flash(str(err), "error")
+    else:
+        flash("Saved. Your name, position, department and college now print on your tests and answer sheets.", "success")
+    return redirect(url_for("pages.settings") + "#print-info")
 
 
 def _usage_filters():
