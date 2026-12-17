@@ -127,7 +127,7 @@
   });
 
   // ---- confirm dialog (accessible <dialog>) ----
-  function confirmDialog(title, message, confirmLabel) {
+  function confirmDialog(title, message, confirmLabel, safe) {
     return new Promise(function (resolve) {
       const dialog = document.getElementById("confirm-dialog");
       if (!dialog || typeof dialog.showModal !== "function") {
@@ -138,6 +138,7 @@
       dialog.querySelector("[data-message]").textContent = message;
       const ok = dialog.querySelector("[data-ok]");
       ok.textContent = confirmLabel || "Delete";
+      ok.className = "btn " + (safe ? "btn-primary" : "btn-danger");   // green for "send", red for "delete"
       function done(value) {
         dialog.close();
         ok.removeEventListener("click", onOk);
@@ -317,6 +318,174 @@
     event.preventDefault();
     const ok = await confirmDialog("Sign out?", "You will need to enter your username and password again to come back.", "Sign out");
     if (ok) { form.dataset.confirmed = "1"; form.submit(); }
+  });
+
+  // Ready-made notes for result emails (templates/exams/_note_picker.html).
+  document.querySelectorAll("[data-note-picker]").forEach(function (box) {
+    const area = document.getElementById(box.dataset.target);
+    const pick = box.querySelector("[data-note-pick]");
+    pick.addEventListener("change", function () {
+      const opt = pick.selectedOptions[0];
+      if (!opt || !opt.dataset.body) return;
+      area.value = opt.dataset.body;
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    box.querySelector("[data-note-save]").addEventListener("click", async function () {
+      const name = box.querySelector("[data-note-name]");
+      const body = new FormData();
+      body.append("name", name.value); body.append("body", area.value);
+      try {
+        const data = await api("POST", box.dataset.saveUrl, body);
+        pick.innerHTML = '<option value="">Use a ready-made note...</option>';
+        data.templates.forEach(function (t) {
+          const o = document.createElement("option");
+          o.textContent = t.name + (t.id ? " (yours)" : ""); o.dataset.body = t.body;
+          pick.appendChild(o);
+        });
+        name.value = ""; box.querySelector("details").open = false;
+        toast("Note saved. Pick it from the list next time.", "success");
+      } catch (err) { toast(err.error || "Could not save the note.", "error"); }
+    });
+  });
+
+  // Consultation schedule pickers (templates/exams/_schedule_fields.html).
+  document.querySelectorAll("[data-schedule]").forEach(function (box) {
+    const date = box.querySelector("[name=consult_date]"), from = box.querySelector("[name=consult_from]"),
+          to = box.querySelector("[name=consult_to]"), place = box.querySelector("[name=consult_place]");
+    const out = box.querySelector("[data-sched-text]"), clear = box.querySelector("[data-sched-clear]");
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    const iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+    const clock = function (t) {
+      const p = t.split(":"); let h = +p[0]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+      return h + ":" + p[1] + " " + ap;
+    };
+    function text() {
+      if (!date.value) return "";
+      const d = new Date(date.value + "T00:00");
+      let s = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      if (from.value) s += ", " + clock(from.value) + (to.value ? " to " + clock(to.value) : "");
+      if (place.value.trim()) s += ", " + place.value.trim().replace(/\s+/g, " ");
+      return s;
+    }
+    function update() {
+      const s = text();
+      out.textContent = s || "no schedule";
+      clear.hidden = !date.value;
+      if (to.value && from.value && to.value <= from.value) to.setCustomValidity("End after the start time.");
+      else to.setCustomValidity("");
+      box.dispatchEvent(new CustomEvent("schedule", { bubbles: true, detail: s }));
+    }
+    box.querySelectorAll("[data-day],[data-weekday]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const d = new Date(); d.setHours(0, 0, 0, 0);
+        if (b.dataset.day) d.setDate(d.getDate() + (+b.dataset.day));
+        else { const want = +b.dataset.weekday; let add = (want - d.getDay() + 7) % 7; if (add === 0 || (want === 1 && add < 1)) add += 7; d.setDate(d.getDate() + add); }
+        date.value = iso(d); update();
+      });
+    });
+    box.querySelectorAll("[data-time]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const p = b.dataset.time.split("-"); from.value = p[0]; to.value = p[1];
+        if (!date.value) { const d = new Date(); d.setDate(d.getDate() + 1); date.value = iso(d); }
+        update();
+      });
+    });
+    clear.addEventListener("click", function () { date.value = from.value = to.value = place.value = ""; update(); });
+    [date, from, to, place].forEach(function (el) { el.addEventListener("input", update); el.addEventListener("change", update); });
+  });
+
+  // Result letters show the note and the schedule as they are typed (templates/exams/_letter.html).
+  document.querySelectorAll("[data-note-source]").forEach(function (area) {
+    area.addEventListener("input", function () {
+      document.querySelectorAll("[data-note-out]").forEach(function (m) { m.textContent = area.value.trim() || "(no note)"; });
+    });
+  });
+  document.addEventListener("schedule", function (e) {
+    document.querySelectorAll("[data-when-out]").forEach(function (m) { m.textContent = e.detail; });
+    document.querySelectorAll("[data-when-line]").forEach(function (m) { m.hidden = !e.detail; });
+  });
+  // "Fill in for everyone by score": show how many students fall in each range.
+  document.querySelectorAll("[data-rules]").forEach(function (form) {
+    const high = form.querySelector("[data-high]"), low = form.querySelector("[data-low]");
+    const over = form.querySelector("[data-overwrite]");
+    function count() {
+      const h = parseFloat(high.value), l = parseFloat(low.value);
+      form.querySelectorAll("[data-high-copy]").forEach(function (b) { b.textContent = isNaN(h) ? "?" : h; });
+      form.querySelectorAll("[data-low-copy]").forEach(function (b) { b.textContent = isNaN(l) ? "?" : l; });
+      const n = { high: 0, mid: 0, low: 0 };
+      document.querySelectorAll("tr[data-pct]").forEach(function (tr) {
+        if (tr.dataset.locked === "1" || (tr.dataset.chosen === "1" && !over.checked)) return;
+        const pct = parseFloat(tr.dataset.pct);
+        n[pct >= h ? "high" : (pct >= l ? "mid" : "low")] += 1;
+      });
+      Object.keys(n).forEach(function (k) {
+        const el = form.querySelector('[data-n="' + k + '"]');
+        el.textContent = n[k] + " student" + (n[k] === 1 ? "" : "s");
+        el.classList.toggle("zero", !n[k]);
+      });
+    }
+    [high, low, over].forEach(function (el) { el.addEventListener("input", count); el.addEventListener("change", count); });
+    count();
+  });
+  // Links that point at the "Start an exam" form put the cursor in its first box.
+  document.querySelectorAll("[data-focus-new]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      const box = document.querySelector(a.getAttribute("href"));
+      if (!box) return;
+      e.preventDefault();
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { box.focus({ preventScroll: true }); }, 350);
+    });
+  });
+  // Tabs of the Failed students next steps (one panel at a time).
+  document.querySelectorAll("[data-fu-tabs]").forEach(function (box) {
+    const tabs = Array.from(box.querySelectorAll("[data-fu-tab]"));
+    function show(key) {
+      tabs.forEach(function (t) {
+        const on = t.dataset.fuTab === key;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        document.getElementById("fu-p-" + t.dataset.fuTab).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { show(t.dataset.fuTab); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus(); show(next.dataset.fuTab);
+      });
+    });
+    if (location.hash === "#remedial") show("remedial");
+  });
+  // Switch which student's letter is shown.
+  document.querySelectorAll("[data-letter-tabs]").forEach(function (tabs) {
+    tabs.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-show-letter]");
+      if (!b) return;
+      tabs.querySelectorAll("[data-show-letter]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      document.querySelectorAll("[data-letter-for]").forEach(function (l) { l.hidden = l.dataset.letterFor !== b.dataset.showLetter; });
+    });
+  });
+
+  // Any form with data-confirm="question" asks first, in the page (data-confirm-title, data-confirm-ok optional).
+  document.addEventListener("submit", async function (event) {
+    const form = event.target;
+    const button = event.submitter;
+    // The question can sit on the form, or on just one of its buttons.
+    const src = button && button.dataset.confirm ? button.dataset : form.dataset;
+    if (!src || !src.confirm || form.dataset.confirmed) return;
+    event.preventDefault();
+    const ok = await confirmDialog(src.confirmTitle || "Are you sure?", src.confirm,
+                                   src.confirmOk || "Delete", src.confirmSafe === "1");
+    if (!ok) return;
+    form.dataset.confirmed = "1";
+    if (button && button.name) {        // keep the value of the button that was pressed
+      const keep = document.createElement("input");
+      keep.type = "hidden"; keep.name = button.name; keep.value = button.value;
+      form.appendChild(keep);
+    }
+    if (button && button.formAction && button.hasAttribute("formaction")) form.action = button.formAction;
+    form.submit();
   });
 
   window.EF = { api: api, toast: toast, toastNext: toastNext, confirm: confirmDialog, busy: busy, escape: escapeHtml };

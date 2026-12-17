@@ -7,37 +7,42 @@
 <title>NexTest System Architecture</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #efe6cf; --surface: #fbf6e8; --surface-2: #f4ecd7; --ink: #3b3226; --muted: #665844; --line: #e4d8bb;
-  --accent: #4a6c2b; --accent-soft: #e5edd2; --accent-ink: #fffbef; --wood: #7a4e27; --forest: #33502f;
-  --live: #3b6e27; --live-soft: #e3efd3; --inactive: #665844; --inactive-soft: #ece3cc;
-  --sim: #87520f; --sim-soft: #f9ecd2; --plan: #6e4f99; --plan-soft: #eee6f6;
-  --l-users: #7a4e27; --l-host: #2c6463; --l-front: #87520f; --l-back: #a3392a; --l-data: #6e4f99; --l-ext: #3b6e27;
-  --dots: rgba(120, 140, 80, .10);
-  color-scheme: light;
+  /* Same colours as the NexTest app (static/css/app.css). */
+  --bg: #eaf5ec; --surface: #ffffff; --surface-2: #f5f9f3; --ink: #1d2a23; --muted: #56645c; --line: #e2ebe3;
+  --accent: #0d7f55; --accent-soft: #e1f3e9; --accent-ink: #ffffff; --wood: #d9961a; --forest: #0f8659;
+  --live: #0d7f55; --live-soft: #e1f3e9; --inactive: #56645c; --inactive-soft: #eef2ef;
+  --sim: #8f5a00; --sim-soft: #fdf0d3; --plan: #6b4fa0; --plan-soft: #efe9f8;
+  --l-users: #0d7f55; --l-host: #1b7a8a; --l-front: #c07f0c; --l-back: #b0352a; --l-data: #6b4fa0; --l-ext: #2f8f4e;
+  --sky-1: #dff3e6; --sky-2: #fdf6e3; --focus: #e69a12;
+  --shadow: 0 1px 2px rgba(16, 70, 45, .05), 0 10px 30px rgba(16, 70, 45, .07);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #141c16; --surface: #1d2820; --surface-2: #233026; --ink: #efe7d2; --muted: #b2a88f; --line: #2f3e32;
-  --accent: #a8cf7c; --accent-soft: #2a3b25; --accent-ink: #15200f; --wood: #d9b48a; --forest: #17241a;
-  --live: #a8cf7c; --live-soft: #22351f; --inactive: #b2a88f; --inactive-soft: #2a352c;
-  --sim: #f0c06e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
-  --l-users: #d9b48a; --l-host: #7fd1c7; --l-front: #f0c06e; --l-back: #f0a08c; --l-data: #c6aef0; --l-ext: #a8cf7c;
-  --dots: rgba(180, 210, 140, .05);
-  color-scheme: dark; } }
+  --bg: #0e1713; --surface: #17231d; --surface-2: #1c2a23; --ink: #e8f1eb; --muted: #a7b8ae; --line: #26372e;
+  --accent: #5fd18f; --accent-soft: #1d3a2b; --accent-ink: #0b1f15; --wood: #f3c46e; --forest: #0f5c3f;
+  --live: #5fd18f; --live-soft: #1d3a2b; --inactive: #a7b8ae; --inactive-soft: #22302a;
+  --sim: #f3c46e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
+  --l-users: #5fd18f; --l-host: #7fd1c7; --l-front: #f3c46e; --l-back: #f2a093; --l-data: #c6aef0; --l-ext: #8fdcaa;
+  --sky-1: #12241b; --sky-2: #1b2a22; --focus: #f3c46e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .3);
+  color-scheme: dark;
+} }
 :root[data-theme="dark"] {
-  --bg: #141c16; --surface: #1d2820; --surface-2: #233026; --ink: #efe7d2; --muted: #b2a88f; --line: #2f3e32;
-  --accent: #a8cf7c; --accent-soft: #2a3b25; --accent-ink: #15200f; --wood: #d9b48a; --forest: #17241a;
-  --live: #a8cf7c; --live-soft: #22351f; --inactive: #b2a88f; --inactive-soft: #2a352c;
-  --sim: #f0c06e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
-  --l-users: #d9b48a; --l-host: #7fd1c7; --l-front: #f0c06e; --l-back: #f0a08c; --l-data: #c6aef0; --l-ext: #a8cf7c;
-  --dots: rgba(180, 210, 140, .05);
+  --bg: #0e1713; --surface: #17231d; --surface-2: #1c2a23; --ink: #e8f1eb; --muted: #a7b8ae; --line: #26372e;
+  --accent: #5fd18f; --accent-soft: #1d3a2b; --accent-ink: #0b1f15; --wood: #f3c46e; --forest: #0f5c3f;
+  --live: #5fd18f; --live-soft: #1d3a2b; --inactive: #a7b8ae; --inactive-soft: #22302a;
+  --sim: #f3c46e; --sim-soft: #3a2d16; --plan: #c6aef0; --plan-soft: #2c2540;
+  --l-users: #5fd18f; --l-host: #7fd1c7; --l-front: #f3c46e; --l-back: #f2a093; --l-data: #c6aef0; --l-ext: #8fdcaa;
+  --sky-1: #12241b; --sky-2: #1b2a22; --focus: #f3c46e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg) radial-gradient(var(--dots) 1.4px, transparent 1.6px) 0 0 / 22px 22px; color: var(--ink); font: 15.5px/1.6 "Nunito", system-ui, sans-serif; }
-h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.2; margin: 0 0 .4em; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, var(--sky-1) 0, var(--bg) 340px, var(--bg) 100%); color: var(--ink); font: 15.5px/1.6 "Nunito", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Nunito", system-ui, sans-serif; font-weight: 800; line-height: 1.2; margin: 0 0 .4em; letter-spacing: -.01em; }
+h1 span.brand-nex { color: var(--ink); } h1 span.brand-test { color: var(--accent); }
 h1 { font-size: 2.1rem; } h2 { font-size: 1.35rem; margin-top: 8px; } h3 { font-size: 1.02rem; }
 code { font-family: "IBM Plex Mono", monospace; font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
 a { color: var(--accent); }
@@ -47,10 +52,10 @@ header.top { display: flex; justify-content: space-between; gap: 16px; flex-wrap
 .title { display: flex; gap: 14px; align-items: flex-start; }
 .summary { max-width: 78ch; color: var(--muted); }
 .tools { display: flex; gap: 8px; }
-.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 8px 16px; font: 700 .86rem "Nunito", sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 2px 0 var(--line); }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 9px 16px; font: 700 .88rem "Nunito", sans-serif; cursor: pointer; text-decoration: none; box-shadow: var(--shadow); }
 .btn:hover { transform: translateY(-1px); }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); }
-a { font-weight: 700; } :focus-visible { outline: 3px solid var(--sim); outline-offset: 2px; border-radius: 6px; }
+.btn-primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent); }
+a { font-weight: 700; } :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
@@ -60,7 +65,7 @@ a { font-weight: 700; } :focus-visible { outline: 3px solid var(--sim); outline-
 .inactive { background: var(--inactive-soft); color: var(--inactive); }
 .sim { background: var(--sim-soft); color: var(--sim); }
 .plan { background: var(--plan-soft); color: var(--plan); }
-section.block { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-top: 18px; box-shadow: 0 2px 0 rgba(120, 95, 50, .10), 0 8px 24px rgba(90, 70, 30, .08); animation: rise .5s ease both; }
+section.block { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 24px; margin-top: 18px; box-shadow: var(--shadow); animation: rise .5s ease both; }
 .layer { border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 14px; padding: 14px; background: var(--surface-2); }
 .layer-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 10px; }
 .layer-head h3 { margin: 0; color: var(--c); }
@@ -103,7 +108,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: .82rem; }
 <div class="wrap">
 <header class="top">
   <div>
-    <div class="title"><img class="mark" src="/static/img/logo.svg" onerror="this.onerror=null;this.src='../static/img/logo.svg'" alt="" width="64" height="64"><div><h1>NexTest System Architecture</h1><div style="color:var(--muted);font-size:.9rem">CS-10 Exam Item Bank and Randomized Test Generator &middot; ELEC4 Python Case Study &middot; Pangasinan State University BSIT IV</div></div></div>
+    <div class="title"><img class="mark" src="/static/img/logo.svg" onerror="this.onerror=null;this.src='../static/img/logo.svg'" alt="" width="64" height="64"><div><h1><span class="brand-nex">Nex</span><span class="brand-test">Test</span> System Architecture</h1><div style="color:var(--muted);font-size:.9rem">CS-10 Exam Item Bank and Randomized Test Generator &middot; ELEC4 Python Case Study &middot; Pangasinan State University BSIT IV</div></div></div>
     <p class="summary" style="margin-top:12px">NexTest is a Python Flask web system where instructors write exam items by topic and difficulty, the program chair reviews them, and anyone can turn a table of specifications into randomized test sets (Set A, B, C...) with their own answer keys. Items used in recent tests are held back automatically and every use is logged. Item imports (Word, PowerPoint, PDF, Excel or text question files, CSV and Open Trivia DB) pass through a six-stage processing pipeline. Live system: <a id="live-url" href="/">open the deployed site</a>.</p>
     <div class="legend" aria-label="Status legend">
       <span class="st live">Live: built and running</span>
@@ -312,8 +317,8 @@ const r = document.documentElement.getAttribute("data-theme");
 const dark = r === "dark" || (!r && matchMedia("(prefers-color-scheme: dark)").matches);
 mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "base", fontFamily: "Nunito, sans-serif",
   themeVariables: dark
-    ? { primaryColor: "#233026", primaryTextColor: "#efe7d2", primaryBorderColor: "#a8cf7c", lineColor: "#b2a88f", secondaryColor: "#2a3b25", tertiaryColor: "#1d2820", background: "#1d2820" }
-    : { primaryColor: "#e5edd2", primaryTextColor: "#3b3226", primaryBorderColor: "#4a6c2b", lineColor: "#7a4e27", secondaryColor: "#f9ecd2", tertiaryColor: "#fbf6e8", background: "#fbf6e8" } });
+    ? { primaryColor: "#1c2a23", primaryTextColor: "#e8f1eb", primaryBorderColor: "#5fd18f", lineColor: "#a7b8ae", secondaryColor: "#1d3a2b", tertiaryColor: "#17231d", background: "#17231d" }
+    : { primaryColor: "#e1f3e9", primaryTextColor: "#1d2a23", primaryBorderColor: "#0d7f55", lineColor: "#56645c", secondaryColor: "#fdf0d3", tertiaryColor: "#f5f9f3", background: "#ffffff" } });
 </script>
 </body>
 </html>

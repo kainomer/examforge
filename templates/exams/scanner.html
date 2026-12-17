@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06140e">
+  <title>Scanner · {{ exam.name }}</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #06140e; color: #fff; font: 15px/1.4 "Nunito", system-ui, sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; }
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+    #shade { position: absolute; inset: 0; pointer-events: none; }
+    .guide { position: absolute; border: 2px dashed rgba(255,255,255,.55); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); transition: border-color .2s; }
+    .guide.ready { border-color: #34d399; border-style: solid; }
+    .corner { position: absolute; width: 13%; aspect-ratio: 1; border: 4px solid rgba(255,255,255,.75); transition: border-color .15s, transform .15s; }
+    .corner.found { border-color: #34d399; transform: scale(1.06); }
+    .c0 { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+    .c1 { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+    .c2 { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+    .c3 { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+    .bar { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; padding-top: max(12px, env(safe-area-inset-top)); background: linear-gradient(rgba(0,0,0,.7), transparent); }
+    .bar.top { top: 0; }
+    .bar a, .bar button, .btn { color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 99px; padding: 8px 13px; font: inherit; font-weight: 700; font-size: .86rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .bar .title { flex: 1; min-width: 0; }
+    .bar .title b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .title small { opacity: .75; }
+    .count { background: #34d399; color: #06140e; border-radius: 99px; padding: 2px 9px; font-weight: 900; }
+    .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.8) 35%); display: grid; gap: 10px; }
+    #status { text-align: center; font-weight: 800; font-size: 1.02rem; text-shadow: 0 1px 3px #000; }
+    #status small { display: block; font-weight: 600; opacity: .8; font-size: .82rem; }
+    .actions { display: flex; justify-content: center; gap: 10px; }
+    #snap { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.25); padding: 0; justify-content: center; }
+    #snap:active { background: #fff; }
+    .result { position: absolute; left: 14px; right: 14px; top: 50%; transform: translateY(-50%) scale(.96); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; background: #fff; color: #0b1f17; border-radius: 22px; padding: 20px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); max-width: 420px; margin: 0 auto; }
+    .result.show { opacity: 1; transform: translateY(-50%) scale(1); pointer-events: auto; }
+    .result .big { font-size: 2.8rem; font-weight: 900; line-height: 1; margin: 8px 0 2px; }
+    .result.pass .big { color: #0f7a4c; } .result.fail .big { color: #b42318; } .result.err .big { color: #b42318; font-size: 1.4rem; }
+    .result .who { font-size: 1.2rem; font-weight: 900; }
+    .result .meta { color: #55635c; font-size: .9rem; }
+    .result .tag { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-weight: 800; font-size: .8rem; }
+    .pass .tag { background: #d1fae5; color: #065f46; } .fail .tag { background: #fee2e2; color: #991b1b; }
+    .result ul { text-align: left; margin: 10px 0 0; padding-left: 18px; color: #8a5a00; font-size: .86rem; }
+    .result .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .result .row a, .result .row button { color: #0b1f17; background: #eef5f1; border: 1px solid #cfe3d8; }
+    .result .row .primary { background: #0f7a4c; color: #fff; border-color: #0f7a4c; }
+    #list { max-height: 30vh; overflow: auto; display: none; background: rgba(0,0,0,.55); border-radius: 14px; padding: 6px 10px; }
+    #list.open { display: block; }
+    #list div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: .88rem; }
+    #list div:last-child { border: 0; }
+    #list a { color: #a7f3d0; }
+    .fallback { position: absolute; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; background: #06140e; }
+    .fallback.show { display: grid; }
+    .fallback .box { max-width: 380px; display: grid; gap: 12px; }
+    .fallback label { justify-content: center; padding: 14px; background: #0f7a4c; border-color: #0f7a4c; font-size: 1rem; }
+    .busy #status::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 8px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div id="stage">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="guide" id="guide" aria-hidden="true"><i class="corner c0"></i><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i></div>
+
+  <div class="bar top">
+    <a href="{{ url_for('exams.detail', session_id=exam.id, tab='paper') }}" aria-label="Back to the exam">&larr; Back</a>
+    <div class="title"><b>{{ exam.name }}</b><small>Code {{ exam.code }} &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }}</small></div>
+    <button type="button" id="torch" hidden aria-pressed="false">Light</button>
+    <button type="button" id="toggle-list" aria-expanded="false">Scanned <span class="count" id="count">{{ done|length }}</span></button>
+  </div>
+
+  <div class="result" id="result" role="status" aria-live="assertive"></div>
+
+  <div class="bottom">
+    <div id="list" aria-label="Scanned sheets">
+      {% for d in done %}<div><span>{{ d.student_name or ('Class no. ' ~ d.student_no) }} &middot; Set {{ d.set_label }}</span><a href="{{ url_for('exams.answers', submission_id=d.id) }}">{{ d.score|round(1) }}/{{ d.total|round(1) }}</a></div>{% else %}<div class="empty"><span>No sheets scanned yet.</span></div>{% endfor %}
+    </div>
+    <div id="status">Starting the camera...</div>
+    <div class="actions">
+      <button type="button" class="btn" id="snap" aria-label="Take the photo now" title="Take the photo now"></button>
+    </div>
+  </div>
+
+  <div class="fallback" id="fallback">
+    <div class="box">
+      <b style="font-size:1.15rem">The live camera is not available here</b>
+      <p id="fb-why" style="margin:0;opacity:.85"></p>
+      <label class="btn" for="fb-file">Take a photo instead<input id="fb-file" type="file" accept="image/*" capture="environment" hidden></label>
+      <a class="btn" style="justify-content:center" href="{{ url_for('exams.detail', session_id=exam.id, tab='paper') }}">Back to the exam</a>
+    </div>
+  </div>
+</div>
+<canvas id="probe" hidden></canvas>
+<script>
+(function () {
+  const SCAN_URL = {{ url_for('exams.scan', session_id=exam.id)|tojson }};
+  const TOKEN = {{ csrf_token()|tojson }};
+  // Corner squares on the printed sheet, in mm on an A4 page (same as services/answer_sheet.py).
+  const W = 210, H = 297, MARKS = [[14, 14], [196, 14], [14, 283], [196, 283]], MARK = 8;
+  const video = document.getElementById('video'), guide = document.getElementById('guide');
+  const corners = guide.querySelectorAll('.corner'), statusEl = document.getElementById('status');
+  const result = document.getElementById('result'), probe = document.getElementById('probe');
+  const ctx = probe.getContext('2d', { willReadFrequently: true });
+  let box = null, streak = 0, gone = 0, state = 'look', track = null, count = {{ done|length }};
+
+  function say(main, small) { statusEl.innerHTML = main + (small ? '<small>' + small + '</small>' : ''); }
+  function fallback(why) {
+    document.getElementById('fb-why').textContent = why;
+    document.getElementById('fallback').classList.add('show');
+  }
+
+  // The guide has the shape of the sheet; work out where it is in the video's own pixels.
+  function layout() {
+    const cw = innerWidth, ch = innerHeight;
+    let gh = ch * 0.66, gw = gh * W / H;
+    if (gw > cw * 0.86) { gw = cw * 0.86; gh = gw * H / W; }
+    const gx = (cw - gw) / 2, gy = (ch - gh) / 2 - ch * 0.03;
+    Object.assign(guide.style, { left: gx + 'px', top: gy + 'px', width: gw + 'px', height: gh + 'px' });
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw) return;
+    const k = Math.max(cw / vw, ch / vh), ox = (cw - vw * k) / 2, oy = (ch - vh * k) / 2;
+    box = { x: (gx - ox) / k, y: (gy - oy) / k, w: gw / k, h: gh / k };
+  }
+  addEventListener('resize', layout);
+
+  // A corner counts as found when its area holds one separate, solid, square dark blob
+  // (not the dark desk around the paper, which touches the edge of the area).
+  const S = 2;                                       // probe pixels per mm
+  probe.width = W * S; probe.height = H * S;
+  function cornersFound() {
+    const PW = W * S, PH = H * S;
+    ctx.drawImage(video, box.x, box.y, box.w, box.h, 0, 0, PW, PH);
+    const px = ctx.getImageData(0, 0, PW, PH).data;
+    let sum = 0, cnt = 0;
+    for (let y = PH * 0.2 | 0; y < PH * 0.8; y += 4) for (let x = PW * 0.2 | 0; x < PW * 0.8; x += 4) { const i = (y * PW + x) * 4; sum += px[i] + px[i + 1] + px[i + 2]; cnt++; }
+    const cut = sum / cnt * 0.55;                    // paper brightness in the middle of the frame
+    return MARKS.map(function (m) {
+      const r = 24 * S, x0 = Math.max(0, m[0] * S - r), y0 = Math.max(0, m[1] * S - r);
+      const x1 = Math.min(PW, m[0] * S + r), y1 = Math.min(PH, m[1] * S + r), rw = x1 - x0, rh = y1 - y0;
+      const dark = new Uint8Array(rw * rh);
+      for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+        const i = ((y + y0) * PW + x + x0) * 4;
+        dark[y * rw + x] = px[i] + px[i + 1] + px[i + 2] < cut ? 1 : 0;
+      }
+      const stack = [];
+      for (let start = 0; start < dark.length; start++) {
+        if (dark[start] !== 1) continue;
+        let n = 0, minx = 1e9, miny = 1e9, maxx = -1, maxy = -1, edge = false;
+        dark[start] = 2; stack.push(start);
+        while (stack.length) {
+          const k = stack.pop(), x = k % rw, y = (k / rw) | 0;
+          n++; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+          if (x === 0 || y === 0 || x === rw - 1 || y === rh - 1) edge = true;
+          if (x > 0 && dark[k - 1] === 1) { dark[k - 1] = 2; stack.push(k - 1); }
+          if (x < rw - 1 && dark[k + 1] === 1) { dark[k + 1] = 2; stack.push(k + 1); }
+          if (y > 0 && dark[k - rw] === 1) { dark[k - rw] = 2; stack.push(k - rw); }
+          if (y < rh - 1 && dark[k + rw] === 1) { dark[k + rw] = 2; stack.push(k + rw); }
+        }
+        const bw = maxx - minx + 1, bh = maxy - miny + 1, side = MARK * S;
+        if (!edge && bw >= side * 0.4 && bh >= side * 0.4 && bw <= side * 2.2 && bh <= side * 2.2 &&
+            bw / bh > 0.6 && bw / bh < 1.65 && n / (bw * bh) > 0.6) return true;
+      }
+      return false;
+    });
+  }
+
+  function loop() {
+    if (box && video.readyState >= 2 && state !== 'sending') {
+      const found = cornersFound();
+      found.forEach(function (f, i) { corners[i].classList.toggle('found', f); });
+      const all = found.every(Boolean), some = found.filter(Boolean).length;
+      guide.classList.toggle('ready', all);
+      if (state === 'wait') {                       // a sheet was just read: wait until it is taken away
+        gone = all ? 0 : gone + 1;
+        if (gone > 6) { state = 'look'; hideResult(); }
+      } else if (state === 'look') {
+        streak = all ? streak + 1 : 0;
+        if (all && streak >= 4) capture();
+        else if (all) say('Hold still...');
+        else if (some) say('Move so all four black squares are inside the corners', some + ' of 4 found');
+        else say('Point the camera at an answer sheet', 'Fit the whole sheet inside the frame');
+      }
+    }
+    setTimeout(loop, 110);
+  }
+
+  function capture() {
+    state = 'sending'; streak = 0;
+    document.body.classList.add('busy'); say('Checking...');
+    // The guide area plus a margin, at the camera's full resolution, so the reader gets every detail.
+    const m = 0.08, sx = Math.max(0, box.x - box.w * m), sy = Math.max(0, box.y - box.h * m);
+    const sw = Math.min(video.videoWidth - sx, box.w * (1 + 2 * m)), sh = Math.min(video.videoHeight - sy, box.h * (1 + 2 * m));
+    const c = document.createElement('canvas'), k = Math.min(1, 2200 / Math.max(sw, sh));
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    c.toBlob(function (blob) { upload(blob, 'camera.jpg'); }, 'image/jpeg', 0.9);
+  }
+
+  function upload(blob, name) {
+    const fd = new FormData();
+    fd.append('file', blob, name);
+    fetch(SCAN_URL, { method: 'POST', body: fd, headers: { 'X-CSRF-Token': TOKEN } })
+      .then(function (r) {
+        const type = r.headers.get('Content-Type') || '';
+        if (type.indexOf('json') === -1) {
+          // Not an answer from the scanner: signed out (login page), photo too big, or the server is waking up.
+          const why = r.redirected || r.status === 401 || r.status === 403 ? 'You were signed out. Reload this page and sign in again.'
+            : r.status === 400 ? 'This page expired. Reload it and try again.'
+            : r.status === 413 ? 'The photo is too big. Try again a little farther from the sheet.'
+            : 'The server is busy or waking up. Wait a few seconds and try again.';
+          return { j: { error: why } };
+        }
+        return r.json().then(function (j) { return { j: j }; });
+      })
+      .then(function (res) {
+        const one = res.j.results ? res.j.results[0] : { ok: false, error: res.j.error || 'Could not read the sheet.' };
+        show(one);
+      })
+      .catch(function () { show({ ok: false, error: 'No connection. Check the internet and try again.' }); })
+      .finally(function () { document.body.classList.remove('busy'); });
+  }
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function show(one) {
+    if (one.ok) {
+      const pass = one.passed;
+      result.className = 'result show ' + (pass ? 'pass' : 'fail');
+      const probs = (one.problems || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
+      result.innerHTML = '<div class="who">' + esc(one.student || ('Class no. ' + one.class_no)) + '</div>' +
+        '<div class="meta">Set ' + esc(one.set) + '</div>' +
+        '<div class="big">' + one.pct + '%</div>' +
+        '<div class="meta">' + (+one.score).toFixed(1).replace(/\.0$/, '') + ' of ' + (+one.total).toFixed(1).replace(/\.0$/, '') + ' points' +
+        (one.to_check ? ' &middot; ' + one.to_check + ' handwritten to mark' : '') + '</div>' +
+        '<span class="tag">' + (pass ? 'Passed' : 'Failed') + '</span>' +
+        (probs ? '<ul>' + probs + '</ul>' : '') +
+        '<div class="row"><a class="btn" href="' + esc(one.url) + '">Open answers</a><button type="button" class="btn primary" data-next>Scan next</button></div>';
+      count += 1; document.getElementById('count').textContent = count;
+      const list = document.getElementById('list'), e = list.querySelector('.empty'); if (e) e.remove();
+      const row = document.createElement('div');
+      row.innerHTML = '<span>' + esc(one.student || ('Class no. ' + one.class_no)) + ' &middot; Set ' + esc(one.set) + '</span><a href="' + esc(one.url) + '">' + one.pct + '%</a>';
+      list.prepend(row);
+      beep(880); if (navigator.vibrate) navigator.vibrate(120);
+      say('Done. Take the sheet away, then show the next one.');
+      state = 'wait'; gone = 0;
+    } else {
+      result.className = 'result show err';
+      result.innerHTML = '<div class="big">Could not read this sheet</div><div class="meta">' + esc(one.error) + '</div>' +
+        '<div class="row"><button type="button" class="btn primary" data-next>Try again</button></div>';
+      beep(220); if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      say('Try again: flat sheet, good light, all four squares inside.');
+      state = 'wait'; gone = 0;
+    }
+  }
+  function hideResult() { result.className = 'result'; }
+  result.addEventListener('click', function (e) { if (e.target.closest('[data-next]')) { hideResult(); state = 'look'; streak = 0; } });
+
+  let audio;
+  function beep(freq) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = freq; g.gain.value = 0.15; o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + 0.15);
+    } catch (err) { /* no sound is fine */ }
+  }
+
+  document.getElementById('snap').addEventListener('click', function () {
+    if (state === 'sending' || !box) return;
+    hideResult(); capture();
+  });
+  document.getElementById('toggle-list').addEventListener('click', function () {
+    const list = document.getElementById('list'), open = list.classList.toggle('open');
+    this.setAttribute('aria-expanded', String(open));
+  });
+  document.getElementById('fb-file').addEventListener('change', function () {
+    const f = this.files[0]; if (!f) return;
+    document.getElementById('fallback').classList.remove('show');
+    upload(f, f.name);
+  });
+  document.getElementById('torch').addEventListener('click', function () {
+    if (!track) return;
+    const on = this.getAttribute('aria-pressed') !== 'true';
+    track.applyConstraints({ advanced: [{ torch: on }] }).then(() => this.setAttribute('aria-pressed', String(on))).catch(function () {});
+  });
+
+  // Keep the phone screen from turning off while scanning a stack of sheets.
+  function keepScreenOn() {
+    if (!('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && track) keepScreenOn(); });
+
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    fallback('The live camera needs a secure (https) link. It works on the deployed site. Here you can still take one photo at a time.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+    .then(function (stream) {
+      video.srcObject = stream;
+      track = stream.getVideoTracks()[0];
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.torch) document.getElementById('torch').hidden = false;
+      video.addEventListener('loadedmetadata', function () { layout(); loop(); });
+      keepScreenOn();
+    })
+    .catch(function (err) {
+      fallback(err && err.name === 'NotAllowedError'
+        ? 'The camera was blocked. Allow the camera for this site in the browser settings, then reload.'
+        : 'No camera was found on this device.');
+    });
+  layout();
+})();
+</script>
+</body>
+</html>

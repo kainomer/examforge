@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Email preview · {{ exam.name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('exams.detail', session_id=exam.id, tab='follow') }}">{{ exam.name }}</a> / Email preview</div>
+<div class="page-head">
+  <div>
+    <h1>Check the emails before sending</h1>
+    <p>{{ mails|length }} email{{ 's' if mails|length != 1 }} to failed students. Each student sees only their own result.</p>
+  </div>
+</div>
+{% if not email_ready %}<div class="alert alert-warn">Email is not set up on this server yet. If you continue, the emails are saved here as "not sent" so you can see them, but nobody receives them.</div>{% endif %}
+<form method="post" action="{{ url_for('exams.email_send', session_id=exam.id) }}" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="message" value="{{ message }}">
+  {% for k in ('consult_date', 'consult_from', 'consult_to', 'consult_place') %}<input type="hidden" name="{{ k }}" value="{{ exam[k] }}">{% endfor %}
+  {% for m in mails %}
+  <article class="card mail-preview">
+    {% if m.to %}<input type="hidden" name="ids" value="{{ m.student.id }}">{% endif %}
+    <dl class="mail-head">
+      <dt>To</dt><dd>{% if m.to %}{{ m.student.student_name }} &lt;{{ m.to }}&gt;{% else %}<span style="color:var(--red)">{{ m.student.student_name }} has no email address, so this one is skipped.</span>{% endif %}</dd>
+      <dt>Subject</dt><dd>{{ m.subject }}</dd>
+    </dl>
+    <pre class="mail-body">{{ m.body }}</pre>
+  </article>
+  {% endfor %}
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('exams.detail', session_id=exam.id, tab='follow') }}">Go back and edit</a>
+    <button class="btn btn-primary" type="submit" data-confirm="Each student gets only their own email." data-confirm-title="{{ 'Send' if email_ready else 'Save' }} these emails?" data-confirm-ok="{{ 'Send' if email_ready else 'Save' }}" data-confirm-safe="1">{{ icon('mail') }} {{ 'Send' if email_ready else 'Save' }} {{ mails|selectattr('to')|list|length }} email{{ 's' if mails|selectattr('to')|list|length != 1 }}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "take/_layout.html" %}
+{% from "_macros.html" import stem_block %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block take %}
+{% set letters = 'ABCDEF' %}
+<div class="take-bar" role="region" aria-label="Exam status">
+  <div><b>{{ exam.name }}</b><span class="small muted">{{ sub.student_name }} &middot; Set {{ sub.set_label }}</span></div>
+  <div class="take-timer" aria-live="off"><span class="small muted">Time left</span><strong id="timer">--:--</strong></div>
+  <div class="take-progress small"><span id="answered">0</span> of {{ exam.test.item_count }} answered</div>
+</div>
+<form method="post" id="exam-form" class="take-paper" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="time_up" id="time-up" value="">
+  <div class="alert alert-error take-missing" id="missing-alert" role="alert" hidden></div>
+  <div class="alert alert-warn take-conn" id="conn-alert" role="status" hidden></div>
+  {% for part in parts %}
+  <h2>Test {{ part.roman }}. {{ part.title }}</h2>
+  <p class="small muted">{% if part.item_type == 'tf' %}Choose True if the statement is correct, False if it is not.{% elif part.item_type == 'mcq' %}Choose the best answer.{% else %}Type the word or phrase that answers the question.{% endif %}</p>
+  {% for e in part['items'] %}
+  <fieldset class="take-q" data-q>
+    <legend><span class="q-no">{{ e.no }}.</span><span class="sr-only">Question {{ e.no }}</span></legend>
+    {{ stem_block(e.stem) }}
+    {% if e.item_type == 'tf' %}
+      <div class="take-choices two">{% for v in ['True', 'False'] %}<label class="take-choice"><input type="radio" name="a{{ e.no }}" value="{{ v }}"><span>{{ v }}</span></label>{% endfor %}</div>
+    {% elif e.item_type == 'mcq' %}
+      <div class="take-choices">{% for c in e.choices %}<label class="take-choice"><input type="radio" name="a{{ e.no }}" value="{{ letters[loop.index0] }}"><span><b>{{ letters[loop.index0] }}.</b> {{ c }}</span></label>{% endfor %}</div>
+    {% else %}
+      <input class="take-text" type="text" name="a{{ e.no }}" maxlength="200" autocomplete="off" aria-label="Answer to question {{ e.no }}">
+    {% endif %}
+    <p class="q-need" role="alert">Answer this question.</p>
+  </fieldset>
+  {% endfor %}
+  {% endfor %}
+  <div class="take-submit">
+    <p class="small muted" id="left-note"></p>
+    <button class="btn btn-primary btn-lg" type="submit">Submit my answers</button>
+  </div>
+</form>
+<dialog class="take-dialog" id="submit-dialog" aria-labelledby="sd-title">
+  <h2 id="sd-title">Submit your answers?</h2>
+  <p id="sd-text"></p>
+  <div class="sd-actions">
+    <button class="btn" type="button" id="sd-back">Not yet</button>
+    <button class="btn btn-primary" type="button" id="sd-send">Submit</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('exam-form');
+  const key = 'nextest-' + {{ exam.code|tojson }} + '-' + {{ sub.id }};
+  const ends = new Date({{ ends_at|tojson }}).getTime();
+  const timer = document.getElementById('timer');
+  const qs = form.querySelectorAll('[data-q]');
+  let sending = false;
+
+  // Keep answers in this browser so a reload or a dropped connection loses nothing.
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    Object.keys(saved).forEach(function (name) {
+      form.querySelectorAll('[name="' + name + '"]').forEach(function (el) {
+        if (el.type === 'radio') el.checked = el.value === saved[name]; else el.value = saved[name];
+      });
+    });
+  } catch (e) {}
+
+  const dlg = document.getElementById('submit-dialog');
+  const send = document.getElementById('sd-send');
+  const alertBox = document.getElementById('missing-alert');
+  let blanks = [], tried = false;
+
+  function count() {
+    let n = 0;
+    blanks = [];
+    qs.forEach(function (q) {
+      const done = q.querySelector('input[type=radio]:checked') || (q.querySelector('.take-text') && q.querySelector('.take-text').value.trim());
+      q.classList.toggle('answered', !!done);
+      q.classList.toggle('missing', tried && !done);   // red only after they tried to submit
+      if (done) n++; else blanks.push(q);
+    });
+    document.getElementById('answered').textContent = n;
+    const left = qs.length - n;
+    document.getElementById('left-note').textContent = left ? left + ' question' + (left === 1 ? ' is' : 's are') + ' still blank.' : 'All questions answered.';
+    const bar = document.querySelector('.take-progress');
+    bar.classList.toggle('has-missing', tried && left > 0);
+    bar.lastChild.textContent = ' of ' + qs.length + ' answered' + (tried && left ? ' \u00b7 ' + left + ' in red' : '');
+    if (tried) {
+      alertBox.hidden = !left;
+      alertBox.textContent = 'Answer the ' + left + ' question' + (left === 1 ? '' : 's') + ' in red before you submit: ' +
+        blanks.map(function (q) { return q.querySelector('.q-no').textContent.replace('.', ''); }).join(', ') + '.';
+    }
+    return left;
+  }
+  form.addEventListener('input', function () {
+    const data = {};
+    new FormData(form).forEach(function (v, k) { if (k !== 'csrf_token' && k !== 'time_up') data[k] = v; });
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    count();
+  });
+  if (document.querySelector('.take-main > .alert-error')) tried = true;   // the server sent it back: show the blanks
+  count();
+
+  function send_now() { sending = true; send.disabled = true; send.textContent = 'Submitting...'; form.submit(); }
+
+  function tick() {
+    const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
+    timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    timer.parentElement.classList.toggle('low', left <= 300);
+    if (left === 0 && !sending) {            // time is up: hand in what is there, blanks included
+      if (dlg.open) dlg.close();
+      document.getElementById('time-up').value = '1';
+      send_now();
+      return;
+    }
+    setTimeout(tick, 1000);
+  }
+  tick();
+
+  function go(q) {
+    q.scrollIntoView({behavior: 'smooth', block: 'start'});   // scroll-margin keeps it below the timer and the red note
+    const input = q.querySelector('input:not([type=hidden])');
+    if (input) setTimeout(function () { input.focus({preventScroll: true}); }, 400);
+  }
+
+  // Every question must be answered: blanks turn red and the page goes to the first one.
+  form.addEventListener('submit', function (e) {
+    if (sending) return;
+    e.preventDefault();
+    tried = true;
+    if (count()) { go(blanks[0]); return; }
+    document.getElementById('sd-text').textContent = 'All ' + qs.length + ' questions are answered. You cannot change your answers after you submit.';
+    dlg.showModal();
+    send.focus();
+  });
+  document.getElementById('sd-back').addEventListener('click', function () { dlg.close(); });
+  send.addEventListener('click', send_now);
+  // Every 4 minutes tell the server we are still here. This keeps a free server awake while
+  // students answer, and warns the student if the server lost the exam or went offline.
+  const connAlert = document.getElementById('conn-alert');
+  function alive() {
+    if (sending) return;
+    fetch({{ url_for('exams.take_alive', code=exam.code)|tojson }}, {credentials: 'same-origin', cache: 'no-store'})
+      .then(function (r) {
+        if (r.ok) { connAlert.hidden = true; return; }
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          connAlert.textContent = d.reason === 'exam'
+            ? 'The exam server restarted and this exam is no longer on it. Your answers are kept on this device. Do not close this page, and tell your instructor.'
+            : 'The server no longer knows you started this exam. Your answers are kept on this device. Tell your instructor before you submit.';
+          connAlert.hidden = false;
+        });
+      })
+      .catch(function () {
+        connAlert.textContent = 'No connection right now. Your answers are kept on this device, so keep answering. We will try again.';
+        connAlert.hidden = false;
+      });
+  }
+  setInterval(alive, 240000);
+  window.addEventListener('online', alive);
+
+  window.addEventListener('beforeunload', function (e) { if (!sending) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+{% endblock %}

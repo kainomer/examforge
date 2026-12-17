@@ -37,6 +37,45 @@
     <p class="set-note">{{ icon('info') }} To change your name, email or role, ask the program chair.</p>
   </section>
 
+  <section class="card set-card set-print" id="print-info" aria-labelledby="print-title">
+    <h2 id="print-title"><span class="nt-h-icon">{{ icon('print') }}</span> On your printed papers</h2>
+    <p class="muted">Printed on your test papers, answer keys and answer sheets, including quizzes and remedial quizzes.</p>
+    <form class="set-print-form" method="post" action="{{ url_for('pages.settings_print_info') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="pi-name">Name</label><input id="pi-name" type="text" name="full_name" maxlength="120" required value="{{ prep.full_name }}"></div>
+      <div class="field"><label for="pi-pos">Position</label><input id="pi-pos" type="text" name="position" maxlength="80" value="{{ prep.position }}" placeholder="For example: Instructor I"></div>
+      <div class="field"><label for="pi-dept">Department</label><input id="pi-dept" type="text" name="department" maxlength="120" value="{{ prep.department }}" placeholder="For example: Information Technology"></div>
+      <div class="field"><label for="pi-col">College</label><input id="pi-col" type="text" name="college" maxlength="120" value="{{ prep.college }}" placeholder="For example: College of Computing Sciences"></div>
+      <div class="field wide"><label for="pi-sch">School</label><input id="pi-sch" type="text" name="school" maxlength="120" value="{{ prep.school }}" placeholder="For example: Pangasinan State University"></div>
+      <div class="pi-preview wide" aria-label="How it looks on paper">
+        <span class="pi-tag">On paper</span>
+        <b data-pi="school">{{ prep.school }}</b><span data-pi="college">{{ prep.college }}</span><small data-pi="department">{{ prep.department }}</small>
+        <span class="pi-sep"></span>
+        <small>Prepared by:</small>
+        <span class="pi-sig-wrap">{% if prep.signature %}<img class="pi-sig" src="{{ url_for('pages.my_signature') }}?v={{ prep.signature|length }}" alt="Your signature">{% endif %}</span>
+        <b class="pi-sign" data-pi="full_name">{{ prep.full_name|upper }}</b><small data-pi="position">{{ prep.position }}</small>
+      </div>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+    <form class="sig-form" method="post" action="{{ url_for('pages.settings_signature') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="sig-head">
+        <h3>{{ icon('edit') }} Signature</h3>
+        <p class="small muted">Sign with a dark pen on white paper, take a photo, and upload it. The paper is made see-through, so only the ink prints above your name on tests and answer keys.</p>
+      </div>
+      <label class="sig-drop" for="sig-file">
+        {% if prep.signature %}<img src="{{ url_for('pages.my_signature') }}?v={{ prep.signature|length }}" alt="Your current signature">{% else %}<span class="muted">No signature yet</span>{% endif %}
+        <span class="sig-pick">{{ icon('import') }} {{ 'Change picture' if prep.signature else 'Choose a picture' }}</span>
+        <input id="sig-file" type="file" name="signature" accept="image/png,image/jpeg,image/webp" class="sr-only">
+      </label>
+      <div class="sig-actions">
+        <button class="btn btn-primary btn-sm" type="submit" data-sig-save disabled>Upload signature</button>
+        {% if prep.signature %}<button class="btn btn-sm btn-ghost" type="submit" name="remove" value="1" formnovalidate data-confirm="Papers will show only the signature line." data-confirm-title="Remove your signature?" data-confirm-ok="Remove">Remove</button>{% endif %}
+        <span class="small muted" data-sig-name></span>
+      </div>
+    </form>
+  </section>
+
   <section class="card set-card" aria-labelledby="look-title">
     <h2 id="look-title"><span class="nt-h-icon">{{ icon('moon') }}</span> Appearance</h2>
     <p class="muted">Pick how NexTest looks. It is remembered on this browser.</p>
@@ -66,6 +105,28 @@
 {% endblock %}
 {% block scripts %}
 <script>
+(function () {
+  const file = document.getElementById('sig-file');
+  if (file) file.addEventListener('change', function () {
+    const f = file.files[0];
+    document.querySelector('[data-sig-save]').disabled = !f;
+    document.querySelector('[data-sig-name]').textContent = f ? f.name : '';
+    if (f) {
+      const url = URL.createObjectURL(f);
+      const drop = document.querySelector('.sig-drop');
+      let img = drop.querySelector('img');
+      if (!img) { img = document.createElement('img'); drop.prepend(img); const m = drop.querySelector('.muted'); if (m) m.remove(); }
+      img.src = url; img.alt = 'New signature, not uploaded yet';
+    }
+  });
+  document.querySelectorAll('.set-print-form input[name]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      document.querySelectorAll('[data-pi="' + inp.name + '"]').forEach(function (el) {
+        el.textContent = inp.name === 'full_name' ? inp.value.toUpperCase() : inp.value;
+      });
+    });
+  });
+})();
 (function () {
   function mark() {
     var now = document.documentElement.getAttribute('data-theme') || 'light';

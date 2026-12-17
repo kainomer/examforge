@@ -119,6 +119,81 @@ CREATE TABLE IF NOT EXISTS pipeline_errors (
     reason     TEXT NOT NULL,
     raw_json   TEXT NOT NULL DEFAULT '{}'
 );
+
+-- One sitting of a generated test: students answer online with the code,
+-- or on a printed answer sheet that is scanned afterwards.
+CREATE TABLE IF NOT EXISTS exam_sessions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    test_id      INTEGER NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+    code         TEXT NOT NULL UNIQUE,
+    name         TEXT NOT NULL,
+    minutes      INTEGER NOT NULL DEFAULT 60,
+    passing_pct  INTEGER NOT NULL DEFAULT 60,
+    online_open  INTEGER NOT NULL DEFAULT 0,
+    show_score   INTEGER NOT NULL DEFAULT 1,
+    roster       TEXT NOT NULL DEFAULT '',
+    created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS submissions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id   INTEGER NOT NULL REFERENCES exam_sessions(id) ON DELETE CASCADE,
+    set_label    TEXT NOT NULL,
+    student_name TEXT NOT NULL DEFAULT '',
+    student_no   TEXT NOT NULL DEFAULT '',
+    email        TEXT,
+    section      TEXT NOT NULL DEFAULT '',
+    source       TEXT NOT NULL CHECK (source IN ('online', 'scan')),
+    started_at   TEXT NOT NULL DEFAULT (datetime('now')),
+    submitted_at TEXT,
+    score        REAL NOT NULL DEFAULT 0,
+    total        REAL NOT NULL DEFAULT 0,
+    to_check     INTEGER NOT NULL DEFAULT 0,
+    note         TEXT NOT NULL DEFAULT '',
+    UNIQUE (session_id, email)
+);
+CREATE INDEX IF NOT EXISTS idx_submissions_session ON submissions(session_id);
+
+-- One row per question per student. is_correct is NULL until a person checks it
+-- (a handwritten answer, or an online answer that is close to the key).
+CREATE TABLE IF NOT EXISTS answers (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+    no            INTEGER NOT NULL,
+    item_id       INTEGER,
+    given         TEXT NOT NULL DEFAULT '',
+    is_correct    INTEGER,
+    points        REAL NOT NULL DEFAULT 1,
+    flag          TEXT NOT NULL DEFAULT '',
+    image         BLOB,
+    UNIQUE (submission_id, no)
+);
+CREATE INDEX IF NOT EXISTS idx_answers_item ON answers(item_id);
+
+-- Notes an instructor saves to reuse in result emails.
+CREATE TABLE IF NOT EXISTS email_templates (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT NOT NULL,
+    body       TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (owner_id, name)
+);
+
+-- Every result email, sent or not, so the instructor can see what went out.
+CREATE TABLE IF NOT EXISTS email_log (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id    INTEGER REFERENCES exam_sessions(id) ON DELETE CASCADE,
+    submission_id INTEGER REFERENCES submissions(id) ON DELETE SET NULL,
+    to_email      TEXT NOT NULL,
+    subject       TEXT NOT NULL,
+    body          TEXT NOT NULL,
+    status        TEXT NOT NULL CHECK (status IN ('sent', 'not_sent', 'failed')),
+    detail        TEXT NOT NULL DEFAULT '',
+    sent_by       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 MAIN_TABLES = ("users", "topics", "items", "tos", "tests", "test_sets",
@@ -141,11 +216,35 @@ def init_schema(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+LATER_COLUMNS = {
+    "items": {"reviewed_at": "TEXT"},                       # when the chair approved or rejected it
+    "users": {"position": "TEXT NOT NULL DEFAULT ''",          # printed on papers, e.g. Instructor I
+              "college": "TEXT NOT NULL DEFAULT ''",           # e.g. College of Computing Sciences
+              "school": "TEXT NOT NULL DEFAULT ''",            # e.g. Pangasinan State University
+              "signature": "BLOB"},                            # PNG printed above the name on papers
+    "exam_sessions": {"remedial_of": "INTEGER",             # this exam is a remedial quiz for that one
+                      "opened_at": "TEXT",                    # last time it was opened for online answers
+                      "message": "TEXT NOT NULL DEFAULT ''",   # what to do next, put in result emails
+                      "consult_when": "TEXT NOT NULL DEFAULT ''",   # the schedule as written in emails
+                      "consult_date": "TEXT NOT NULL DEFAULT ''",   # YYYY-MM-DD
+                      "consult_from": "TEXT NOT NULL DEFAULT ''",   # HH:MM
+                      "consult_to": "TEXT NOT NULL DEFAULT ''",
+                      "consult_place": "TEXT NOT NULL DEFAULT ''"},
+    "submissions": {"next_step": "TEXT NOT NULL DEFAULT ''",   # what the instructor chose: email, consult, remedial
+                    "next_step_at": "TEXT",
+                    "follow_up": "TEXT NOT NULL DEFAULT ''",   # consulted or settled
+                    "follow_up_note": "TEXT NOT NULL DEFAULT ''",
+                    "follow_up_at": "TEXT"},
+}
+
+
 def add_missing_columns(conn: sqlite3.Connection) -> None:
     """Columns added after the first release, so older databases keep working."""
-    columns = {r["name"] for r in conn.execute("PRAGMA table_info(items)")}
-    if "reviewed_at" not in columns:  # when the program chair approved or rejected it
-        conn.execute("ALTER TABLE items ADD COLUMN reviewed_at TEXT")
+    for table, wanted in LATER_COLUMNS.items():
+        have = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, kind in wanted.items():
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
 
 
 def refresh_stem_keys(conn: sqlite3.Connection) -> int:

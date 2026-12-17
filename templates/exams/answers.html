@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, stem_block %}
+{% from "exams/_letter.html" import letter %}
+{% block title %}{{ sub.student_name }} · {{ exam.name }}{% endblock %}
+{% block content %}
+<div class="stu-top">
+  <div class="breadcrumb"><a href="{{ url_for('pages.test_detail', test_id=exam.test_id) }}#give">{{ exam.test.title }}</a> / <a href="{{ url_for('exams.detail', session_id=exam.id) }}">{{ exam.name }}</a> / {{ sub.student_name }}</div>
+  {% if nav.total > 1 %}
+  <nav class="stu-nav" aria-label="Other students">
+    {% if nav.prev %}<a class="btn btn-sm" href="{{ url_for('exams.answers', submission_id=nav.prev) }}{{ '#follow' if nav.failed }}">&larr; Previous</a>{% else %}<span class="btn btn-sm" aria-disabled="true">&larr; Previous</span>{% endif %}
+    <span class="stu-pos">{{ 'Failed student' if nav.failed else 'Student' }} <b>{{ nav.at }}</b> of {{ nav.total }}</span>
+    {% if nav.next %}<a class="btn btn-sm {{ 'btn-primary' if nav.failed }}" href="{{ url_for('exams.answers', submission_id=nav.next) }}{{ '#follow' if nav.failed }}">Next &rarr;</a>{% else %}<span class="btn btn-sm" aria-disabled="true">Next &rarr;</span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+
+<div class="stu-hero">
+  <span class="stu-avatar {{ 'pass' if passed else 'fail' }}" aria-hidden="true">{{ (sub.student_name or '?')[:1]|upper }}</span>
+  <div class="stu-id">
+    <h1>{{ sub.student_name }}</h1>
+    <ul class="exam-facts" aria-label="About this answer sheet">
+      <li>Set {{ sub.set_label }}</li>
+      <li>{{ icon('print' if sub.source == 'scan' else 'play') }} {{ 'Paper answer sheet' if sub.source == 'scan' else 'Answered online' }}</li>
+      {% if sub.student_no %}<li>{{ sub.student_no }}</li>{% endif %}
+      {% if sub.email %}<li>{{ icon('mail') }} {{ sub.email }}</li>{% endif %}
+      {% if sub.section %}<li>{{ sub.section }}</li>{% endif %}
+    </ul>
+  </div>
+  <div class="score-box {{ 'pass' if passed else 'fail' }}" aria-live="polite">
+    <span class="sb-label">Score</span>
+    <strong><span data-score>{{ sub.score|round(1)|replace('.0', '') }}</span><small> / {{ sub.total|round(1)|replace('.0', '') }}</small></strong>
+    <span class="sb-meter"><span data-meter style="width:{{ [pct, 100]|min }}%"></span><i style="left:{{ exam.passing_pct }}%" title="Passing score {{ exam.passing_pct }}%"></i></span>
+    <span class="sb-foot"><span data-pct>{{ pct }}</span>% &middot; <b data-result>{{ 'Passed' if passed else 'Failed' }}</b> <span class="sb-pass">pass at {{ exam.passing_pct }}%</span></span>
+  </div>
+</div>
+
+{% if sub.note or sub.to_check %}
+{% set first_open = data.answers|selectattr('is_correct', 'none')|first %}
+<section class="attn" aria-label="Needs your attention">
+  {% if sub.note %}<div class="attn-row warn"><span class="attn-ic">{{ icon('info') }}</span><p><b>From the scanner:</b> {{ sub.note }}</p></div>{% endif %}
+  {% if sub.to_check %}<div class="attn-row mark" data-to-check><span class="attn-ic">{{ icon('edit') }}</span><p><b><span data-to-check-n>{{ sub.to_check }}</span> answer{{ 's' if sub.to_check != 1 }} to mark.</b> Use Right or Wrong on the highlighted answers below.</p>
+    {% if first_open %}<a class="btn btn-sm" href="#a{{ first_open.no }}">Go to the first one {{ icon('arrow') }}</a>{% endif %}</div>{% endif %}
+</section>
+{% endif %}
+
+{% if follow %}
+{% set first = sub.student_name.split(' ')[0] %}
+<section class="card fu-panel" id="follow">
+  <div class="fu-top">
+    <div><span class="fu-kicker">After failing</span><h2>Next step for {{ first }}</h2><p class="small muted">Choose one. Nothing is sent or made until you do.</p></div>
+    <span class="badge fu-{{ follow.status }}">{{ follow.status_words }}</span>
+  </div>
+  <form class="fu-choices" method="post" action="{{ url_for('exams.next_steps', session_id=exam.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ sub.id }}">
+    {% set tiles = [('email', 'mail', 'Email only', 'Send the score and lessons to review'),
+                    ('consult', 'users', 'Talk with them', 'Meet during consultation hours'),
+                    ('remedial', 'wand', 'Remedial quiz', 'A short quiz on the weak lessons')] %}
+    {% for key, ic, label, hint in tiles %}
+    {% set off = key == 'email' and not sub.email %}
+    <button class="fu-tile {{ 'on' if sub.next_step == key }}" type="submit" name="step_{{ sub.id }}" value="{{ '' if sub.next_step == key else key }}"
+            aria-pressed="{{ 'true' if sub.next_step == key else 'false' }}" {% if off %}disabled title="Add the student's email first"{% endif %}>
+      <span class="fu-ic">{{ icon(ic) }}</span>
+      <span><b>{{ label }}</b><small>{{ 'Add an email first' if off else hint }}</small></span>
+      {% if sub.next_step == key %}<span class="fu-check">{{ icon('check') }}</span>{% endif %}
+    </button>
+    {% endfor %}
+  </form>
+
+  {% if sub.next_step == 'email' and draft %}
+  <form class="fu-body" method="post" action="{{ url_for('exams.email_send', session_id=exam.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="ids" value="{{ sub.id }}"><input type="hidden" name="back" value="{{ sub.id }}">
+    {% if mails and mails[0].status in ('sent', 'not_sent') %}
+    <div class="fu-sent-banner {{ 'is-sent' if mails[0].status == 'sent' else 'is-saved' }}">
+      {{ icon('check' if mails[0].status == 'sent' else 'info') }}
+      <p>{% if mails[0].status == 'sent' %}<b>Emailed to {{ first }}</b> on {{ mails[0].created_at|dt('%b %d, %I:%M %p') }}. You can send it again below if needed.
+         {% else %}<b>Saved for {{ first }}</b> on {{ mails[0].created_at|dt('%b %d, %I:%M %p') }}, not sent yet: email is not set up on this server.{% endif %}</p>
+    </div>
+    {% endif %}
+    <div class="fu-mail">
+      <h3 class="fu-step"><span>1</span> Check the email</h3>
+      {{ letter(draft, exam.message or default_message, exam.consult_when) }}
+    </div>
+    <div class="fu-side">
+      <div class="fu-box">
+        <h3 class="fu-step"><span>2</span> Your note to {{ first }}</h3>
+        {% set target = 'fu-msg' %}{% include "exams/_note_picker.html" %}
+        <div class="field"><label class="sr-only" for="fu-msg">Your note to {{ first }}</label>
+          <textarea id="fu-msg" name="message" rows="5" maxlength="2000" data-note-source>{{ exam.message or default_message }}</textarea>
+          <div class="hint">The highlighted parts of the email change as you type.</div></div>
+      </div>
+      <div class="fu-box fu-box-plain">
+        <h3 class="fu-step"><span>3</span> Consultation <small>optional</small></h3>
+        {% include "exams/_schedule_fields.html" %}
+      </div>
+      <div class="fu-sendbox">
+        {% if not email_ready %}<p class="fu-warn">{{ icon('info') }} Email is not set up on this server yet, so it will be saved but not sent.</p>{% endif %}
+        {% if mails %}<p class="small muted">Last time: {{ 'sent' if mails[0].status == 'sent' else ('saved, not sent' if mails[0].status == 'not_sent' else 'could not send') }} on {{ mails[0].created_at|dt('%b %d, %I:%M %p') }}</p>{% endif %}
+        <button class="btn btn-primary" type="submit" data-confirm="This email goes to {{ draft.to }}." data-confirm-title="{{ 'Send' if email_ready else 'Save' }} the email to {{ first }}?" data-confirm-ok="{{ 'Send' if email_ready else 'Save' }}" data-confirm-safe="1">{{ icon('mail') }} {{ 'Send email' if email_ready else 'Save email' }}{{ ' again' if mails and mails[0].status == 'sent' }} to {{ first }}</button>
+      </div>
+    </div>
+  </form>
+
+  {% elif sub.next_step == 'consult' %}
+  <div class="fu-body fu-simple">
+    {% if sub.follow_up == 'consulted' %}<p>{{ icon('check') }} <b>Consulted</b> on {{ sub.follow_up_at|dt('%b %d') }}.</p>
+    {% else %}<p>Talk with {{ first }} about the lessons on the right, then mark it here.</p>{% endif %}
+  </div>
+
+  {% elif sub.next_step == 'remedial' %}
+  <div class="fu-body fu-simple">
+    {% if follow.remedial %}<p><b>Remedial result: {{ follow.remedial.pct }}%</b>, {{ 'passed' if follow.remedial.passed else 'still below the passing score' }}.</p>
+    {% else %}<p>The remedial quiz is made for every student you chose, from the lessons they missed.</p>
+    <a class="btn btn-primary" href="{{ url_for('exams.detail', session_id=exam.id, tab='follow') }}#remedial">{{ icon('wand') }} Go make the remedial quiz</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if events %}
+  <details class="fu-history" {% if events|length > 1 %}open{% endif %}>
+    <summary><b>History</b> <span class="small muted">{{ events|length }} step{{ 's' if events|length != 1 }}</span></summary>
+    <ol class="timeline">{% for e in events %}<li class="tl-{{ e.tone }}"><span class="small muted">{{ e.at|dt('%b %d, %I:%M %p') }}</span> {{ e.text }}</li>{% endfor %}</ol>
+  </details>
+  {% endif %}
+  <form class="fu-foot" method="post" action="{{ url_for('exams.set_follow_up', submission_id=sub.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="fu-foot-label" for="fu-note">{{ icon('lock') }} Private note <small>only you see this</small></label>
+    <input id="fu-note" type="text" name="note" maxlength="500" value="{{ sub.follow_up_note }}" placeholder="Private note, e.g. talked on Dec 15, will retake Friday">
+    {% if sub.follow_up != 'consulted' %}<button class="btn btn-sm" name="status" value="consulted" type="submit">Mark as consulted</button>{% endif %}
+    {% if sub.follow_up != 'settled' %}<button class="btn btn-sm" name="status" value="settled" type="submit">Mark as settled</button>{% endif %}
+    {% if sub.follow_up %}<button class="btn btn-sm btn-ghost" name="status" value="" type="submit">Undo "{{ statuses[sub.follow_up] }}"</button>
+    {% else %}<button class="btn btn-sm btn-ghost" name="status" value="" type="submit">Save note</button>{% endif %}
+  </form>
+</section>
+{% endif %}
+
+<div class="grid grid-detail">
+  <div class="stack">
+  {% for a in data.answers %}
+    {% set e = a.entry %}
+    <article class="card ans {{ 'ans-open' if a.is_correct is none else ('ans-right' if a.is_correct else 'ans-wrong') }}" id="a{{ a.no }}" data-answer="{{ a.id }}">
+      <div class="ans-head">
+        <span class="ans-no">{{ a.no }}.</span>
+        <span class="ans-mark" data-mark>{% if a.is_correct is none %}To mark{% elif a.is_correct %}{{ icon('check') }} Right{% else %}Wrong{% endif %}</span>
+        {% if a.flag %}<span class="badge b-pending">{{ a.flag }}</span>{% endif %}
+        <span class="small muted" style="margin-left:auto">{{ a.points|round(1)|replace('.0', '') }} pt{{ 's' if a.points != 1 }}</span>
+      </div>
+      <div class="ans-stem">{{ stem_block(e.stem) }}</div>
+      <div class="ans-grid">
+        <div><span class="small muted">Student's answer</span>
+          {% if a.image %}<img class="ans-img" src="{{ url_for('exams.answer_image', answer_id=a.id) }}" alt="Handwritten answer for item {{ a.no }}">
+          {% elif a.given %}<b>{{ a.given }}{% if e.item_type == 'mcq' %}{% set i = 'ABCDEF'.find(a.given) %}{% if 0 <= i < (e.choices|length) %}. {{ e.choices[i] }}{% endif %}{% endif %}</b>
+          {% else %}<span class="muted">blank</span>{% endif %}
+        </div>
+        <div><span class="small muted">Answer key</span><b>{{ a.key }}</b></div>
+      </div>
+      <div class="ans-actions">
+        <button class="btn btn-sm btn-success" type="button" data-set="1">Right</button>
+        <button class="btn btn-sm btn-danger" type="button" data-set="0">Wrong</button>
+        {% if sub.source == 'scan' and e.item_type != 'identification' %}
+        <form class="ans-fix" method="post" action="{{ url_for('exams.mark', submission_id=sub.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="answer_id" value="{{ a.id }}"><input type="hidden" name="no" value="{{ a.no }}">
+          <label class="small muted" for="fix{{ a.id }}">Read wrong? Change it:</label>
+          <select id="fix{{ a.id }}" name="given" onchange="this.form.submit()">
+            <option value="" {% if not a.given %}selected{% endif %}>blank</option>
+            {% if e.item_type == 'tf' %}{% for v in ['True', 'False'] %}<option {% if a.given == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+            {% else %}{% for c in e.choices %}{% set l = 'ABCDEF'[loop.index0] %}<option value="{{ l }}" {% if a.given == l %}selected{% endif %}>{{ l }}</option>{% endfor %}{% endif %}
+          </select>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+
+  <aside class="stack" style="align-self:start;position:sticky;top:20px">
+    <section class="card stack">
+      <h2>{{ 'Needs help' if not passed else 'Lessons to review' }}</h2>
+      {% if weak %}
+      <p class="small muted">Lessons where {{ sub.student_name.split(' ')[0] }} missed the most:</p>
+      <ul class="weak-list">{% for w in weak %}<li><b>{{ w.topic }}</b><span class="small muted">{{ w.wrong }} of {{ w.n }} wrong</span></li>{% endfor %}</ul>
+      {% else %}<p class="small muted">No wrong answers yet.</p>{% endif %}
+    </section>
+    <form class="card stack" method="post" action="{{ url_for('exams.rename', submission_id=sub.id) }}">
+      <h2>Student</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="sn">Name</label><input id="sn" type="text" name="student_name" value="{{ sub.student_name }}" maxlength="80"></div>
+      <div class="field"><label for="se">Email</label><input id="se" name="email" type="email" value="{{ sub.email or '' }}"></div>
+      <button class="btn btn-sm" type="submit">Save</button>
+    </form>
+    <form method="post" action="{{ url_for('exams.delete_answers', submission_id=sub.id) }}" data-confirm="Delete this student's answers? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-ghost" style="color:var(--red)" type="submit">{{ icon('trash') }} Delete these answers</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const url = {{ url_for('exams.mark', submission_id=sub.id)|tojson }};
+  const token = {{ csrf_token()|tojson }};
+  const passing = {{ exam.passing_pct }};
+  document.querySelectorAll('[data-answer]').forEach(function (card) {
+    card.querySelectorAll('[data-set]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const body = new FormData();
+        body.append('answer_id', card.dataset.answer);
+        body.append('correct', btn.dataset.set);
+        fetch(url, {method: 'POST', body: body, credentials: 'same-origin',
+                    headers: {'X-CSRF-Token': token, 'X-Requested-With': 'fetch'}})
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            const right = btn.dataset.set === '1';
+            card.classList.remove('ans-open', 'ans-right', 'ans-wrong');
+            card.classList.add(right ? 'ans-right' : 'ans-wrong');
+            card.querySelector('[data-mark]').textContent = right ? '✓ Right' : 'Wrong';
+            const pct = d.total ? Math.round(1000 * d.score / d.total) / 10 : 0;
+            document.querySelector('[data-score]').textContent = Math.round(d.score * 10) / 10;
+            document.querySelector('[data-pct]').textContent = pct;
+            document.querySelector('[data-result]').textContent = pct >= passing ? 'Passed' : 'Failed';
+            const box = document.querySelector('.score-box');
+            box.classList.toggle('pass', pct >= passing); box.classList.toggle('fail', pct < passing);
+            const meter = document.querySelector('[data-meter]');
+            if (meter) meter.style.width = Math.min(pct, 100) + '%';
+            document.querySelectorAll('.stu-avatar').forEach(function (a) { a.classList.toggle('pass', pct >= passing); a.classList.toggle('fail', pct < passing); });
+            const left = document.querySelector('[data-to-check]');
+            const n = document.querySelector('[data-to-check-n]');
+            if (n) n.textContent = d.to_check;
+            if (left) left.hidden = d.to_check === 0;
+            const next = document.querySelector('.ans-open');
+            if (next) next.scrollIntoView({behavior: 'smooth', block: 'center'});
+          });
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

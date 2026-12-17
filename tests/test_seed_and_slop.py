@@ -49,6 +49,14 @@ class TestSeedData(unittest.TestCase):
         names = {r[0] for r in self.conn.execute("SELECT username FROM users")}
         self.assertTrue({"chair", "instructor"} <= names)
 
+    def test_demo_instructor_has_a_ready_paper_exam(self):
+        # Scanning can be tried right after a fresh start, with a class list so names show.
+        row = self.conn.execute("""SELECT s.code, s.roster FROM exam_sessions s JOIN users u ON u.id = s.created_by
+                                    WHERE u.username = 'instructor'""").fetchone()
+        self.assertIsNotNone(row)
+        self.assertEqual(len(row["code"]), 6)
+        self.assertIn("Ana Reyes", row["roster"])
+
     def test_seed_items_have_correct_answers(self):
         # Every seeded MCQ answer must be one of its own choices.
         import json

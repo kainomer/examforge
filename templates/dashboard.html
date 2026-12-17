@@ -118,8 +118,8 @@
     {% if is_chair %}
     <a class="nt-action" href="{{ url_for('pages.reports') }}"><span class="nt-action-icon">{{ icon('reports') }}</span> View reports {{ icon('chevron') }}</a>
     {% else %}
-    <a class="nt-action" href="{{ url_for('pages.tests') }}"><span class="nt-action-icon">{{ icon('print') }}</span> Print my tests {{ icon('chevron') }}</a>
     {% endif %}
+    <a class="nt-action" href="{{ url_for('exams.scan_home') }}"><span class="nt-action-icon">{{ icon('print') }}</span> Scan paper answers {{ icon('chevron') }}</a>
   </section>
 </div>
 
@@ -130,6 +130,24 @@
     {% for s in next_steps %}
     <li class="nx-{{ s.tone }}"><span class="nx-dot" aria-hidden="true"></span><span class="nx-text">{{ s.text }}</span>
       <a class="btn btn-sm {{ 'btn-primary' if loop.first }}" href="{{ url_for(s.href, **s.args) }}">{{ s.cta }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if follow_ups %}
+<section class="card nt-follow" aria-labelledby="fu-title">
+  <div class="nt-card-head">
+    <h2 id="fu-title"><span class="nt-h-icon">{{ icon('users') }}</span> Students needing follow-up</h2>
+    <span class="tab-count">{{ follow_ups|sum(attribute='waiting') }}</span>
+  </div>
+  <ul class="nt-follow-list">
+    {% for f in follow_ups[:4] %}
+    <li>
+      <div><a href="{{ url_for('exams.detail', session_id=f.id, tab='follow') }}"><b>{{ f.name }}</b></a>
+        <span class="small muted">{{ f.waiting }} of {{ f.failed }} failed student{{ 's' if f.failed != 1 }} not handled yet: {{ f.names|join(', ') }}{{ '...' if f.waiting > 3 }}</span></div>
+      <a class="btn btn-sm {{ 'btn-primary' if loop.first }}" href="{{ url_for('exams.detail', session_id=f.id, tab='follow') }}">Choose next steps</a>
+    </li>
     {% endfor %}
   </ul>
 </section>

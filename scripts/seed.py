@@ -203,12 +203,14 @@ def seed(conn, seed_value: int = 42) -> dict:
     rng = random.Random(seed_value)
     init_schema(conn)
     users = seed_users(conn, rng)
+    seed_print_info(conn)
     seed_topics(conn)
     seed_items(conn, users, rng)
     from scripts import catalog
     catalog.load(conn, user=users["chair"][0])  # the BSIT subjects with ready questions
     catalog.make_blueprints(conn, users["chair"][0])
     seed_tos_and_tests(conn, users, rng)
+    seed_demo_exam(conn, users["instructor"][0])
     return table_counts(conn)
 
 
@@ -218,6 +220,35 @@ def seed_if_empty(conn) -> bool:
         seed(conn)
         return True
     return False
+
+
+DEMO_ROSTER = "1, Ana Reyes, ana.reyes@examforge.test\n2, Mark Santos, mark.santos@examforge.test\n3, Bea Cruz, bea.cruz@examforge.test"
+
+
+def seed_demo_exam(conn, instructor) -> int | None:
+    """A ready paper exam for the demo instructor, so scanning can be tried right after a fresh start
+    (the free host wipes its disk on restart, so anything made by hand disappears)."""
+    from services import exam_service
+    row = conn.execute("SELECT id FROM tests WHERE created_by = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+                       (instructor.id,)).fetchone()
+    if row is None:
+        return None
+    session_id = exam_service.create_session(conn, row["id"], instructor, name="BSIT 3A Paper Quiz (demo)",
+                                             minutes=30, passing_pct=60)
+    conn.execute("UPDATE exam_sessions SET roster = ? WHERE id = ?", (DEMO_ROSTER, session_id))
+    conn.commit()
+    return session_id
+
+
+def seed_print_info(conn) -> None:
+    """What the demo accounts print on their papers, plus a demo signature for the instructor."""
+    from pathlib import Path
+    sig = Path(__file__).resolve().parent.parent / "static" / "img" / "demo-signature.png"
+    common = ("College of Computing Sciences", "Pangasinan State University")
+    conn.execute("UPDATE users SET position = 'Instructor I', college = ?, school = ?, signature = ? WHERE username = 'instructor'",
+                 (*common, sig.read_bytes() if sig.exists() else None))
+    conn.execute("UPDATE users SET position = 'Program Chair', college = ?, school = ? WHERE username = 'chair'", common)
+    conn.commit()
 
 
 def main(argv=None) -> int:

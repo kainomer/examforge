@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% from "exams/_letter.html" import letter %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+{% set s = data.summary %}
+<div class="breadcrumb"><a href="{{ url_for('pages.tests') }}">Generated tests</a> / <a href="{{ url_for('pages.test_detail', test_id=test.id) }}#give">{{ test.title }}</a> / {{ exam.name }}</div>
+<div class="exam-hero">
+  <div class="exam-hero-main">
+    <h1>{{ exam.name }}</h1>
+    {% if parent %}<p class="remedial-of">{{ icon('arrow') }} Remedial quiz for <a href="{{ url_for('exams.detail', session_id=parent.id, tab='follow') }}">{{ parent.name }}</a></p>{% endif %}
+    <ul class="exam-facts" aria-label="About this exam">
+      <li>{{ icon('doc') }} {{ test.item_count }} questions</li>
+      <li>{{ icon('tests') }} {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }}</li>
+      <li>{{ icon('bolt') }} {{ exam.minutes }} minutes</li>
+      <li>{{ icon('check') }} pass at {{ exam.passing_pct }}%</li>
+    </ul>
+  </div>
+  <aside class="exam-share {{ 'is-open' if exam.online_open }}" aria-label="Exam code">
+    <div class="share-top">
+      <span class="share-label">Exam code</span>
+      {% if exam.online_open %}<span class="badge b-approved">Open online</span>{% else %}<span class="badge b-retired">Closed online</span>{% endif %}
+    </div>
+    <strong class="share-code">{{ exam.code }}</strong>
+    <input id="head-url" type="text" readonly value="{{ take_url }}" aria-label="Link for students" hidden>
+    <div class="share-ways">
+      {% if exam.online_open %}
+      <button class="btn btn-sm" type="button" data-copy="#head-url">{{ icon('copy') }} Copy student link</button>
+      {% else %}
+      <a class="btn btn-sm" href="?tab=online">{{ icon('play') }} Open online</a>
+      {% endif %}
+      <a class="btn btn-sm" href="?tab=paper#print">{{ icon('print') }} Print sheets</a>
+      <a class="btn btn-sm btn-primary" href="{{ url_for('exams.scanner', session_id=exam.id) }}">{{ icon('import') }} Scan papers</a>
+    </div>
+  </aside>
+</div>
+
+{% set pass_pct = (100 * s.passed / s.taken)|round|int if s.taken else 0 %}
+<section class="card exam-overview" aria-label="Results at a glance">
+  <div class="ov-stat ov-main">
+    <span class="ov-label">Answered</span>
+    <b class="ov-value">{{ s.taken }}</b>
+    <span class="ov-note">{% if s.in_progress %}{{ s.in_progress }} still answering online{% else %}online and on paper{% endif %}</span>
+  </div>
+  <div class="ov-split">
+    <div class="ov-row">
+      <div class="ov-stat"><span class="ov-label">{{ icon('check') }} Passed</span><b class="ov-value good">{{ s.passed }}</b><span class="ov-note">at {{ exam.passing_pct }}% or higher</span></div>
+      <div class="ov-stat"><span class="ov-label">Failed</span><b class="ov-value bad">{{ s.failed }}</b><span class="ov-note">below {{ exam.passing_pct }}%</span></div>
+    </div>
+    <div class="ov-bar" role="img" aria-label="{{ pass_pct }}% passed">
+      <span class="good" style="width:{{ pass_pct }}%"></span><span class="bad" style="width:{{ 100 - pass_pct if s.taken else 0 }}%"></span>
+    </div>
+    <span class="ov-note">{{ pass_pct }}% of the class passed</span>
+  </div>
+  <div class="ov-stat">
+    <span class="ov-label">Average</span>
+    <b class="ov-value">{{ s.average }}%</b>
+    <span class="ov-note">highest {{ s.highest }}% &middot; lowest {{ s.lowest }}%</span>
+  </div>
+</section>
+{% if s.to_check %}
+{% set first_mark = data.submissions|selectattr('to_check')|first %}
+<div class="mark-strip" role="status">
+  <span class="mark-ic">{{ icon('edit') }}</span>
+  <p><b>{{ s.to_check }} answer{{ 's' if s.to_check != 1 }} to mark</b> <span>(handwritten)</span></p>
+  {% if first_mark %}<a class="btn btn-sm" href="{{ url_for('exams.answers', submission_id=first_mark.id) }}">Start marking {{ icon('arrow') }}</a>{% endif %}
+</div>
+{% endif %}
+
+{% set tabs = [('results', 'Students'), ('follow', 'Failed students'), ('analysis', 'Item analysis'), ('online', 'Online exam'), ('paper', 'Paper exam'), ('settings', 'Settings')] %}
+<nav class="tabs" aria-label="Exam sections">
+  {% for key, label in tabs %}<a class="tab" href="?tab={{ key }}" {% if tab == key %}aria-current="page" aria-selected="true"{% endif %}>{{ label }}{% if key == 'follow' and follow_open %} <span class="tab-count">{{ follow_open }}</span>{% endif %}</a>{% endfor %}
+</nav>
+
+{% if tab == 'results' %}
+  {% if data.submissions %}
+  <div class="res-toolbar">
+    <h2>{{ data.submissions|length }} student{{ 's' if data.submissions|length != 1 }}</h2>
+    <details class="dl-menu">
+      <summary class="btn btn-sm">{{ icon('download') }} Download</summary>
+      <div class="dl-list" role="menu">
+        <p class="dl-head">Results</p>
+        {% for kind, label, hint in [('results.csv', 'Results', 'CSV, opens in Excel'), ('results.pdf', 'Class record', 'PDF, ready to print and sign'), ('answers.csv', "Each student's answers", 'CSV, one row per question')] %}
+        <a role="menuitem" href="{{ url_for('exams.download', session_id=exam.id, kind=kind) }}"><b>{{ label }}</b><span>{{ hint }}</span></a>
+        {% endfor %}
+        <p class="dl-head">Analysis and follow-up</p>
+        <a role="menuitem" href="{{ url_for('exams.download', session_id=exam.id, kind='analysis.csv') }}"><b>Item analysis</b><span>CSV, difficulty and discrimination per question</span></a>
+        <a role="menuitem" href="{{ url_for('exams.download', session_id=exam.id, kind='follow-up.csv') }}"><b>Failed students</b><span>CSV, lessons, next step and follow-up</span></a>
+        <p class="dl-head">Test papers</p>
+        <a role="menuitem" href="{{ url_for('exams.download', session_id=exam.id, kind='papers.zip') }}"><b>All sets and answer keys</b><span>ZIP of PDFs</span></a>
+        {% for st in exam.test.sets %}
+        <span class="dl-row"><b>Set {{ st.label }}</b>
+          <a href="{{ url_for('pages.test_pdf', test_id=exam.test.id, label=st.label) }}">Test PDF</a>
+          <a href="{{ url_for('pages.test_pdf', test_id=exam.test.id, label=st.label, key=1) }}">Answer key</a></span>
+        {% endfor %}
+        <a role="menuitem" href="?tab=paper"><b>Answer sheet</b><span>PDF for scanning, in Paper exam</span></a>
+      </div>
+    </details>
+  </div>
+  <div class="table-wrap res-wrap"><table class="results-table">
+    <thead><tr><th>Student</th><th>Set</th><th>Score</th><th>Result</th><th>Follow-up</th><th>To mark</th><th class="hide-sm">Note</th><th><span class="sr-only">Open</span></th></tr></thead>
+    <tbody>{% for b in data.submissions %}
+      {% set f = failed|selectattr('id', 'equalto', b.id)|first %}
+      {% set state = 'wait' if not b.submitted_at else ('pass' if b.passed else 'fail') %}
+      <tr class="r-{{ state }}">
+        <td><div class="r-student">
+          <span class="r-avatar" aria-hidden="true">{{ (b.student_name or '?')[:1]|upper }}</span>
+          <div><a class="r-name" href="{{ url_for('exams.answers', submission_id=b.id) }}">{{ b.student_name }}</a>
+            <span class="r-sub">{% if b.student_no %}{{ b.student_no }} &middot; {% endif %}{{ b.email or 'no email' }}{% if b.section %} &middot; {{ b.section }}{% endif %}</span></div>
+        </div></td>
+        <td><span class="r-set">{{ b.set_label }}</span><span class="r-how">{{ 'Online' if b.source == 'online' else 'Paper' }}</span></td>
+        <td class="r-score">{% if b.submitted_at %}
+          <b>{{ b.pct }}%</b><span class="r-meter"><span style="width:{{ [b.pct, 100]|min }}%"></span><i style="left:{{ exam.passing_pct }}%"></i></span>
+          <span class="r-sub">{{ b.score|round(1)|replace('.0', '') }} / {{ b.total|round(1)|replace('.0', '') }} points</span>
+          {% else %}<span class="r-sub">still answering</span>{% endif %}</td>
+        <td>{% if state == 'wait' %}<span class="badge b-retired">Not submitted</span>{% elif state == 'pass' %}<span class="badge b-approved">Passed</span>{% else %}<span class="badge b-rejected">Failed</span>{% endif %}</td>
+        <td>{% if f %}<a class="fu-text fu-{{ f.status }}" href="?tab=follow">{{ f.status_words }}</a>{% else %}<span class="r-none">&mdash;</span>{% endif %}</td>
+        <td>{% if b.to_check %}<a class="to-mark" href="{{ url_for('exams.answers', submission_id=b.id) }}">{{ icon('edit') }} {{ b.to_check }}</a>{% else %}<span class="r-none">&mdash;</span>{% endif %}</td>
+        <td class="hide-sm r-note">{{ b.note or '' }}</td>
+        <td class="right"><a class="btn btn-sm" href="{{ url_for('exams.answers', submission_id=b.id) }}">Answers</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="card empty">
+    <p><b>No answers yet.</b></p>
+    <p class="muted">Open the exam for <a href="?tab=online">online answers</a>, or print the <a href="?tab=paper">paper answer sheet</a> and scan the sheets after the exam.</p>
+  </div>
+  {% endif %}
+
+{% elif tab == 'follow' %}
+  {% if not failed %}
+  <div class="card empty"><p><b>No failed students{{ ' yet' if not s.taken }}.</b></p><p class="muted">Students below {{ exam.passing_pct }}% show up here. You then choose what to do for each one.</p></div>
+  {% else %}
+  {% if s.to_check %}<div class="alert alert-info">Mark the {{ s.to_check }} answer{{ 's' if s.to_check != 1 }} still to check first. A student may still pass once they are marked.</div>{% endif %}
+  <div class="fu-progress" role="group" aria-label="Follow-up progress">
+    <div class="fu-progress-text"><b>{{ progress.done }} of {{ progress.total }}</b> failed student{{ 's' if progress.total != 1 }} handled<span class="small muted"> &middot; nothing is sent or made until you choose</span></div>
+    <div class="fu-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ progress.total }}" aria-valuenow="{{ progress.done }}"><span style="width:{{ progress.pct }}%"></span></div>
+  </div>
+  {% set undecided = failed|rejectattr('next_step')|rejectattr('handled')|list %}
+  <details class="card fu-rules" {% if undecided|length == failed|length %}open{% endif %}>
+    <summary><span class="fu-rules-ic">{{ icon('wand') }}</span><span><b>Fill in for everyone by score</b><br><span class="small muted">Set the rules once, then check the table. Each student still gets their own letter.</span></span></summary>
+    <form method="post" action="{{ url_for('exams.suggest_steps', session_id=exam.id) }}" class="fu-rules-form" data-rules>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="fu-rule"><span class="fu-band band-high">Close to passing</span><span>Score <input type="number" name="high" value="50" min="0" max="100" step="1" aria-label="Upper limit in percent" data-high>% or higher</span><span class="fu-arrow">&rarr;</span><select name="step_high" aria-label="What to do for this range">{% set k = 'email' %}<option value="email" {{ 'selected' if k == 'email' }}>{{ next_steps['email'] }}</option>{% set k = 'consult' %}<option value="consult" {{ 'selected' if k == 'email' }}>{{ next_steps['consult'] }}</option>{% set k = 'remedial' %}<option value="remedial" {{ 'selected' if k == 'email' }}>{{ next_steps['remedial'] }}</option></select><span class="fu-n" data-n="high"></span></div>
+      <div class="fu-rule"><span class="fu-band band-mid">In between</span><span>From <b data-low-copy>25</b>% to below <b data-high-copy>50</b>%</span><span class="fu-arrow">&rarr;</span><select name="step_mid" aria-label="What to do for this range">{% set k = 'email' %}<option value="email" {{ 'selected' if k == 'consult' }}>{{ next_steps['email'] }}</option>{% set k = 'consult' %}<option value="consult" {{ 'selected' if k == 'consult' }}>{{ next_steps['consult'] }}</option>{% set k = 'remedial' %}<option value="remedial" {{ 'selected' if k == 'consult' }}>{{ next_steps['remedial'] }}</option></select><span class="fu-n" data-n="mid"></span></div>
+      <div class="fu-rule"><span class="fu-band band-low">Far from passing</span><span>Below <input type="number" name="low" value="25" min="0" max="100" step="1" aria-label="Lower limit in percent" data-low>%</span><span class="fu-arrow">&rarr;</span><select name="step_low" aria-label="What to do for this range">{% set k = 'email' %}<option value="email" {{ 'selected' if k == 'remedial' }}>{{ next_steps['email'] }}</option>{% set k = 'consult' %}<option value="consult" {{ 'selected' if k == 'remedial' }}>{{ next_steps['consult'] }}</option>{% set k = 'remedial' %}<option value="remedial" {{ 'selected' if k == 'remedial' }}>{{ next_steps['remedial'] }}</option></select><span class="fu-n" data-n="low"></span></div>
+      <div class="fu-rules-foot">
+        <label class="check-line"><input type="checkbox" name="overwrite" value="1" data-overwrite> Also change students I already chose</label>
+        <button class="btn btn-primary" type="submit">{{ icon('wand') }} Fill in the table</button>
+      </div>
+    </form>
+  </details>
+  <form method="post" action="{{ url_for('exams.next_steps', session_id=exam.id) }}" id="steps-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="table-wrap"><table class="follow-table">
+      <thead><tr><th>Student</th><th class="num">Score</th><th>Lessons to review</th><th>What to do</th><th>Follow-up</th></tr></thead>
+      <tbody>{% for f in failed %}
+        <tr data-pct="{{ f.pct }}" data-chosen="{{ '1' if f.next_step or f.handled }}" data-locked="{{ '1' if f.handled }}">
+          <td><a href="{{ url_for('exams.answers', submission_id=f.id) }}#follow"><strong>{{ f.student_name }}</strong></a><br><span class="small muted">{{ f.email or 'no email yet' }}</span></td>
+          <td class="num nowrap">{{ f.pct }}%</td>
+          <td class="small">{% for l in f.lessons %}{{ l.topic }} <span class="muted">({{ l.wrong }}/{{ l.n }})</span>{{ ', ' if not loop.last }}{% else %}<span class="muted">-</span>{% endfor %}</td>
+          <td><select name="step_{{ f.id }}" aria-label="What to do for {{ f.student_name }}" data-step>
+                <option value="">Choose...</option>
+                {% for key, label in next_steps.items() %}<option value="{{ key }}" {{ 'selected' if f.next_step == key }} {% if key == 'email' and not f.email %}disabled{% endif %}>{{ label }}{{ ' (no email)' if key == 'email' and not f.email }}</option>{% endfor %}
+              </select></td>
+          <td><span class="badge fu-{{ f.status }}">{{ f.status_words }}</span>{% if f.last_mail and f.last_mail.status == 'failed' %}<br><span class="small" style="color:var(--red)">last email could not be sent</span>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <noscript><button class="btn btn-sm" type="submit">Save choices</button></noscript>
+    <p class="small muted" id="steps-saved" aria-live="polite"></p>
+  </form>
+
+  {% set to_send = letters|map(attribute='student')|list %}
+  {% set mailed_list = failed|selectattr('mailed')|list %}
+  {% set saved_list = mailed_list|selectattr('status', 'equalto', 'saved')|list %}
+  {% set to_talk = failed|selectattr('next_step', 'equalto', 'consult')|list %}
+  {% set to_rem = failed|selectattr('next_step', 'equalto', 'remedial')|list %}
+  {% set rem_first = to_rem and not remedials %}
+  {% set first_tab = 'remedial' if rem_first else ('email' if to_send else ('remedial' if to_rem else ('talk' if to_talk else 'email'))) %}
+  <section class="card fu-actions" data-fu-tabs>
+    <div class="fu-tabbar" role="tablist" aria-label="Next steps">
+      {% for key, ic, label, group in [('email', 'mail', 'Send the letters', to_send), ('talk', 'users', 'Talk with them', to_talk), ('remedial', 'wand', 'Remedial quiz', to_rem)] %}
+      <button type="button" role="tab" class="fu-tab" id="fu-t-{{ key }}" aria-controls="fu-p-{{ key }}" aria-selected="{{ 'true' if key == first_tab else 'false' }}" data-fu-tab="{{ key }}">
+        <span class="fu-tab-ic">{{ icon(ic) }}</span><span>{{ label }}</span><span class="fu-tab-n {{ 'has' if group }}">{{ group|length }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="fu-pane" role="tabpanel" id="fu-p-email" aria-labelledby="fu-t-email" {% if first_tab != 'email' %}hidden{% endif %}>
+      {% if to_send %}
+      {% set n = to_send|length %}
+      <form class="stack" method="post" action="{{ url_for('exams.email_send', session_id=exam.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for f in to_send %}<input type="hidden" name="ids" value="{{ f.id }}">{% endfor %}
+        <div class="fu-to" data-letter-tabs role="group" aria-label="Whose letter to show">
+          <span class="small muted">Letter for:</span>
+          {% for m in letters %}<button type="button" class="chip" data-show-letter="{{ m.student.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ m.student.student_name }} <span class="chip-step step-{{ m.student.next_step }}">{{ next_steps[m.student.next_step] }}</span></button>{% endfor %}
+          <span class="small muted fu-to-hint">Each student gets their own letter: Email only has the result and lessons, Talk with them adds a meeting request, Remedial quiz adds the quiz link. Your note and schedule are the same for all.</span>
+        </div>
+        {% if rem_first %}<div class="alert alert-warn small">{{ to_rem|length }} student{{ 's' if to_rem|length != 1 }} chose a remedial quiz, but it is not made yet. Make it first in the Remedial quiz tab so the link is in their letter.</div>{% endif %}
+        <div class="fu-email-cols">
+          <div class="fu-letters">
+            {% for m in letters %}<div data-letter-for="{{ m.student.id }}" {% if not loop.first %}hidden{% endif %}>{{ letter(m, exam.message or default_message, exam.consult_when) }}</div>{% endfor %}
+          </div>
+          <div class="fu-controls">
+            {% set target = 'fu-msg' %}{% include "exams/_note_picker.html" %}
+            <div class="field"><label for="fu-msg">Your note (What to do next)</label>
+              <textarea id="fu-msg" name="message" rows="5" maxlength="2000" data-note-source>{{ exam.message or default_message }}</textarea></div>
+            {% include "exams/_schedule_fields.html" %}
+          </div>
+        </div>
+        <div class="fu-send-row">
+          {% if not email_ready %}<div class="alert alert-info small">Email is not set up on this server yet, so emails are saved, not sent.</div>{% endif %}
+          <div class="fu-buttons">
+            <button class="btn" type="submit" formaction="{{ url_for('exams.email_preview', session_id=exam.id) }}">Preview first</button>
+            <button class="btn btn-primary" type="submit"
+                    data-confirm="{{ n }} email{{ 's' if n != 1 }} will {{ 'be sent to ' if email_ready else 'be saved for ' }}{{ to_send|map(attribute='student_name')|join(', ') }}. Each one has their own name, score, lessons and next step."
+                    data-confirm-title="{{ 'Send' if email_ready else 'Save' }} {{ n }} email{{ 's' if n != 1 }}?" data-confirm-ok="{{ 'Send' if email_ready else 'Save' }}" data-confirm-safe="1">
+              {{ icon('mail') }} {{ 'Send' if email_ready else 'Save' }} {{ n }} email{{ 's' if n != 1 }}</button>
+          </div>
+        </div>
+      </form>
+      {% else %}
+      {% if mailed_list %}
+      <div class="fu-empty fu-done">{{ icon('check') }}<p><b>All letters are {{ 'sent' if not saved_list else 'done' }}.</b><br><span class="muted">Choose a step for more students in the table above to write them a letter.</span></p></div>
+      {% else %}
+      <div class="fu-empty">{{ icon('mail') }}<p><b>No letters yet.</b><br><span class="muted">Choose what to do for each student in the table above, or use "Fill in for everyone by score".</span></p></div>
+      {% endif %}
+      {% endif %}
+      {% if mailed_list %}
+      <div class="fu-mailed">
+        <h3 class="give-sub">{{ 'Already emailed' if not saved_list else 'Already sent or saved' }} <span class="tab-count soft">{{ mailed_list|length }}</span></h3>
+        <ul>{% for f in mailed_list %}
+          <li class="{{ 'is-saved' if f.status == 'saved' else 'is-sent' }}">
+            <span class="fm-ic">{{ icon('check' if f.last_mail.status == 'sent' else 'info') }}</span>
+            <a href="{{ url_for('exams.answers', submission_id=f.id) }}#follow"><b>{{ f.student_name }}</b></a>
+            <span class="chip-step step-{{ f.next_step }}">{{ next_steps.get(f.next_step, '') }}</span>
+            <span class="fm-when">{{ 'Sent' if f.last_mail.status == 'sent' else 'Saved, not sent' }} {{ f.last_mail.created_at|dt('%b %d, %I:%M %p') }}</span>
+          </li>{% endfor %}</ul>
+        {% if saved_list and email_ready %}
+        <form method="post" action="{{ url_for('exams.email_send', session_id=exam.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="message" value="{{ exam.message or default_message }}">
+          {% for f in saved_list %}<input type="hidden" name="ids" value="{{ f.id }}">{% endfor %}
+          <button class="btn btn-primary btn-sm" type="submit" data-confirm="{{ saved_list|map(attribute='student_name')|join(', ') }} will get the letter now." data-confirm-title="Send the {{ saved_list|length }} saved email{{ 's' if saved_list|length != 1 }}?" data-confirm-ok="Send" data-confirm-safe="1">{{ icon('mail') }} Send the {{ saved_list|length }} saved email{{ 's' if saved_list|length != 1 }} now</button>
+        </form>
+        {% elif saved_list %}<p class="small muted">Saved emails can be sent once email is set up on the server. To send one again, open the student.</p>
+        {% else %}<p class="small muted">To send one again, open the student.</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="fu-pane" role="tabpanel" id="fu-p-talk" aria-labelledby="fu-t-talk" {% if first_tab != 'talk' %}hidden{% endif %}>
+      {% if to_talk %}
+      {% if exam.consult_when %}<p class="fu-sched-note">{{ icon('bell') }} Consultation: <b>{{ exam.consult_when }}</b></p>{% endif %}
+      <ul class="talk-list">{% for f in to_talk %}
+        <li>
+          <div><a href="{{ url_for('exams.answers', submission_id=f.id) }}#follow"><b>{{ f.student_name }}</b></a>
+            <span class="small muted">{{ f.pct }}% &middot; {% for l in f.lessons[:2] %}{{ l.topic }}{{ ', ' if not loop.last }}{% endfor %}</span></div>
+          {% if f.follow_up == 'consulted' %}<span class="badge fu-consulted">Consulted</span>
+          {% else %}<form method="post" action="{{ url_for('exams.set_follow_up', submission_id=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="follow"><button class="btn btn-sm" name="status" value="consulted" type="submit">{{ icon('check') }} Mark as consulted</button></form>{% endif %}
+        </li>{% endfor %}</ul>
+      <p class="small muted">Open a student to add a private note.</p>
+      {% else %}
+      <div class="fu-empty">{{ icon('users') }}<p><b>No one to talk with yet.</b><br><span class="muted">Choose "Talk with them" for a student in the table above.</span></p></div>
+      {% endif %}
+    </div>
+
+    <div class="fu-pane" role="tabpanel" id="fu-p-remedial" aria-labelledby="fu-t-remedial" {% if first_tab != 'remedial' %}hidden{% endif %}>
+      {% if remedials %}
+      <div class="remedial-list">{% for r in remedials %}
+        <a class="remedial-row" href="{{ url_for('exams.detail', session_id=r.id) }}"><b>{{ r.name }}</b>
+          <span class="small muted">code {{ r.code }} &middot; {{ r.taken }} answered &middot; {{ 'open online' if r.online_open else 'closed' }}</span></a>
+      {% endfor %}</div>
+      {% endif %}
+      {% if to_rem %}
+      <form method="post" action="{{ url_for('exams.remedial', session_id=exam.id) }}" id="remedial">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="fu-to"><span class="small muted">For:</span>{% for f in to_rem %}<span class="chip">{{ f.student_name }}</span>{% endfor %}
+          <span class="small muted fu-to-hint">Only these students can answer it online. Questions come from the bank, not from this exam when possible.</span></div>
+        <div class="fu-rem-cols">
+          <fieldset class="field fu-box"><legend>Lessons</legend>
+            {% for w in weak %}<label class="check-line"><input type="checkbox" name="topic_ids" value="{{ w.topic_id }}" checked> {{ w.topic }} <span class="small muted">({{ w.students }} student{{ 's' if w.students != 1 }})</span></label>{% endfor %}
+          </fieldset>
+          <div class="fu-box">
+            <div class="grid grid-2">
+              <div class="field"><label for="rq-items">Questions</label><input id="rq-items" name="items" type="number" min="5" max="50" value="10"></div>
+              <div class="field"><label for="rq-min">Minutes</label><input id="rq-min" name="minutes" type="number" min="5" max="300" value="30"></div>
+            </div>
+            <p class="small muted">It opens right away for online answers with its own code. You can also print its answer sheet.</p>
+          </div>
+        </div>
+        <div class="fu-send-row"><span></span><button class="btn btn-primary" type="submit">{{ icon('wand') }} Make the remedial quiz</button></div>
+      </form>
+      {% elif not remedials %}
+      <div class="fu-empty">{{ icon('wand') }}<p><b>No remedial quiz yet.</b><br><span class="muted">Choose "Remedial quiz" for a student in the table above.</span></p></div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+{% elif tab == 'analysis' %}
+  {% if not s.taken %}
+  <div class="card empty"><p>The item analysis appears after students answer.</p></div>
+  {% else %}
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>Lessons, weakest first</h2>
+      <p class="small muted">Share of answers that were right in each lesson. Lessons at the top need reteaching.</p>
+      <ul class="lesson-bars">{% for l in data.lessons %}
+        <li><span class="lb-name">{{ l.topic }}</span><span class="lb-bar"><i style="width:{{ (l.p * 100)|round }}%" class="{{ 'lb-bad' if l.p < 0.5 else ('lb-mid' if l.p < 0.75 else 'lb-ok') }}"></i></span><b>{{ (l.p * 100)|round|int }}%</b></li>
+      {% endfor %}</ul>
+    </section>
+    <section class="card">
+      <h2>Most missed questions</h2>
+      <ol class="missed">{% for i in data.most_missed %}
+        <li><span class="missed-pct">{{ (i.p * 100)|round|int }}%</span><span><a href="{{ url_for('pages.item_detail', item_id=i.item_id) }}">#{{ i.item_id }}</a> {{ i.stem|preview(90) }}<br><span class="small muted">{{ i.topic }} &middot; {{ i.right }} of {{ i.answered }} right</span></span></li>
+      {% endfor %}</ol>
+    </section>
+  </div>
+  <section class="card" style="margin-top:16px">
+    <h2>Every question</h2>
+    <p class="small muted"><b>Right</b> is the share of students who answered it correctly (the difficulty index): 75% and up is easy, 25% to 74% average, below 25% difficult. <b>Separates</b> compares the top 27% of students with the bottom 27% (the discrimination index): a good question is answered right more often by the stronger students. "Check the key" means weaker students did better, which often means a wrong answer key. Shown from 4 students up.</p>
+    <div class="table-wrap"><table class="analysis-table">
+      <thead><tr><th>Question</th><th>Lesson</th><th>Labelled</th><th class="num">Right</th><th>Found</th><th>Separates</th></tr></thead>
+      <tbody>{% for i in data['items']|rejectattr('p', 'none')|sort(attribute='p') %}
+        <tr class="{{ 'row-warn' if i.mismatch or i.d_word == 'check the key' }}">
+          <td><a href="{{ url_for('pages.item_detail', item_id=i.item_id) }}">#{{ i.item_id }}</a> {{ i.stem|preview(80) }}</td>
+          <td class="small">{{ i.topic }}</td>
+          <td><span class="badge b-{{ i.label }}">{{ i.label }}</span></td>
+          <td class="num nowrap">{{ (i.p * 100)|round|int }}%<br><span class="small muted">{{ i.right }}/{{ i.answered }}</span></td>
+          <td><span class="badge b-{{ i.found }}">{{ i.found }}</span>{% if i.mismatch %}<br><span class="small" style="color:var(--amber)">label differs</span>{% endif %}</td>
+          <td class="small">{% if i.d is not none %}{{ '%.2f'|format(i.d) }} &middot; <b style="{{ 'color:var(--red)' if i.d_word in ('poor', 'check the key') }}">{{ i.d_word }}</b>{% else %}<span class="muted">too few students</span>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+{% elif tab == 'online' %}
+  {% if config.ON_FREE_HOST %}
+  <div class="alert alert-warn small"><b>Free server:</b> while this exam is open, the server stays awake so students' answers are kept. Do not deploy a new version (merge to main) while students are answering, because a deploy wipes the answers. Download the results right after the exam.</div>
+  {% endif %}
+  <div class="grid grid-2">
+    <section class="card stack">
+      <h2>Answer online</h2>
+      <p class="muted small">Students open the link (or go to <b>{{ url_for('exams.take', _external=True) }}</b> and type the code), write their name and email, and answer on a phone or computer. No account is needed. Each student gets Set A, B, C... in turn, and the timer starts when they begin.</p>
+      <div class="take-link"><input id="take-url" type="text" readonly value="{{ take_url }}" aria-label="Link for students"><button class="btn btn-sm" type="button" data-copy="#take-url">{{ icon('copy') }} Copy</button></div>
+      <form method="post" action="{{ url_for('exams.settings', session_id=exam.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tab" value="online">
+        {% if exam.online_open %}
+          <input type="hidden" name="online_open" value="0">
+          <button class="btn btn-danger" type="submit">{{ icon('lock') }} Close the exam</button>
+          <p class="small muted">Closing stops new students from starting. Students who are answering can still submit.</p>
+        {% else %}
+          <input type="hidden" name="online_open" value="1">
+          <button class="btn btn-primary" type="submit">{{ icon('play') }} Open the exam now</button>
+        {% endif %}
+      </form>
+    </section>
+    <section class="card stack">
+      <h2>What students see</h2>
+      <form method="post" action="{{ url_for('exams.settings', session_id=exam.id) }}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tab" value="online">
+        <input type="hidden" name="show_score" value="0">
+        <label class="check"><input type="checkbox" name="show_score" value="1" {% if exam.show_score %}checked{% endif %}> Show the score right after they submit</label>
+        <p class="small muted">They never see the answer key. Handwritten-style answers that are close to the key are marked by you later, so a shown score may still go up.</p>
+        <button class="btn btn-sm" type="submit">Save</button>
+      </form>
+    </section>
+  </div>
+
+{% elif tab == 'paper' %}
+  {% if sheet_error %}<div class="alert alert-error">{{ sheet_error }}</div>{% else %}
+  {% set scanned = data.submissions|selectattr('source', 'equalto', 'scan')|list %}
+  {% set marks = scanned|selectattr('to_check')|list %}
+  {% set phone_url = url_for('exams.scanner', session_id=exam.id, _external=True) %}
+  <ol class="pp-flow" aria-label="How a paper exam works">
+    <li><a href="#print"><span class="pp-n">1</span><b>Print</b></a></li>
+    <li><a href="#during"><span class="pp-n">2</span><b>Students shade</b></a></li>
+    <li><a href="#scan"><span class="pp-n">3</span><b>Scan</b></a></li>
+    <li class="{{ 'is-done' if scanned }}"><a href="#check"><span class="pp-n">{% if scanned %}{{ icon('check') }}{% else %}4{% endif %}</span><b>Scores</b>{% if scanned %}<small>{{ scanned|length }} checked</small>{% endif %}</a></li>
+  </ol>
+
+  <section class="card pp-step" id="print">
+    <header class="pp-head"><span class="pp-n">1</span><div><h2>Print</h2></div></header>
+    <div class="pp-print">
+      <div class="pp-box">
+        <h3>{{ icon('doc') }} Test papers</h3>
+        <div class="pp-sets">
+          {% for st in test.sets %}<a class="btn btn-sm" href="{{ url_for('pages.test_pdf', test_id=test.id, label=st.label) }}" target="_blank">{{ icon('download') }} Set {{ st.label }}</a>{% endfor %}
+          {% if test.sets|length > 1 %}<a class="btn btn-sm" href="{{ url_for('exams.download', session_id=exam.id, kind='papers.zip') }}">{{ icon('download') }} All (ZIP)</a>{% endif %}
+        </div>
+        {% if test.sets|length > 1 %}<p class="small muted">Hand out {{ test.sets|map(attribute='label')|join(', ') }} in turn.</p>{% endif %}
+      </div>
+      <div class="pp-box">
+        <h3>{{ icon('print') }} Answer sheets</h3>
+        <form class="pp-copies" method="get" action="{{ url_for('exams.sheet_pdf', session_id=exam.id) }}" target="_blank">
+          <label for="copies">Copies</label>
+          <input id="copies" name="copies" type="number" min="1" max="200" value="{{ roster_count or 40 }}">
+          <button class="btn btn-primary btn-sm" type="submit">{{ icon('download') }} Answer sheet PDF</button>
+        </form>
+        <p class="small muted">One sheet for all sets.</p>
+      </div>
+      <details class="pp-box pp-roster" {% if not roster_count %}open{% endif %}>
+        <summary><h3>{{ icon('users') }} Class list {% if roster_count %}<span class="badge b-approved">{{ roster_count }} students</span>{% endif %}</h3></summary>
+        <form method="post" action="{{ url_for('exams.settings', session_id=exam.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tab" value="paper">
+          <textarea name="roster" rows="5" aria-label="Class list: class no, name, email" placeholder="1, Juan Dela Cruz, juan@school.edu.ph&#10;2, Maria Santos, maria@school.edu.ph">{{ exam.roster }}</textarea>
+          <button class="btn btn-sm" type="submit">Save class list</button>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <section class="card pp-step pp-during" id="during">
+    <header class="pp-head"><span class="pp-n">2</span><div><h2>Tell students</h2></div></header>
+    <ol class="pp-say">
+      <li><span class="pp-mini"><i class="setbox">SET<b>{{ test.sets[0].label }}</b></i>{{ icon('arrow') }}<i class="bub on">{{ test.sets[0].label }}</i></span><span><b>Shade your set</b></span></li>
+      <li><span class="pp-mini"><i class="bub on">0</i><i class="bub on">7</i></span><span><b>Shade your class no.</b></span></li>
+      <li><span class="pp-mini"><i class="bub">A</i><i class="bub on">B</i><i class="bub">C</i></span><span><b>One dark circle each</b></span></li>
+    </ol>
+  </section>
+
+  <section class="card pp-step" id="scan">
+    <header class="pp-head"><span class="pp-n">3</span><div><h2>Scan with your phone</h2></div></header>
+    <div class="pp-scan">
+      <div class="pp-scan-main">
+        <a class="btn btn-primary pp-camera" href="{{ url_for('exams.scanner', session_id=exam.id) }}">{{ icon('play') }} Open the scanner</a>
+        <p class="small muted pp-one">Point at a sheet. It scans when the 4 corners turn green.</p>
+        <div class="pp-practice">
+          <span class="pp-practice-ic">{{ icon('sparkle') }}</span>
+          <b>No printed sheets yet?</b>
+          <a class="btn btn-sm" href="{{ url_for('exams.practice', session_id=exam.id) }}" target="_blank">Try a practice sheet</a>
+          {% if practice_n %}
+          <form method="post" action="{{ url_for('exams.practice_clear', session_id=exam.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-ghost" type="submit">{{ icon('trash') }} Remove practice results</button>
+          </form>
+          {% endif %}
+        </div>
+        <details class="pp-more">
+          <summary>Upload photos instead</summary>
+        <label class="btn btn-sm scan-camera" for="scan-camera">{{ icon('plus') }} Take one photo<input id="scan-camera" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="dropzone scan-drop" for="scan-files">
+          <input id="scan-files" type="file" accept="image/*,application/pdf" multiple hidden>
+          <span class="dz-main pp-dz">{{ icon('import') }}<b>Choose photos or a scanned PDF</b></span>
+        </label>
+        </details>
+        <ul class="scan-list" id="scan-list" aria-live="polite"></ul>
+        <a class="btn btn-sm" id="scan-done" href="?tab=results" hidden>See the results</a>
+      </div>
+      <aside class="pp-phone" aria-label="Open the scanner on your phone">
+        <img src="{{ url_for('exams.phone_qr', session_id=exam.id) }}" alt="QR code that opens the scanner" width="150" height="150">
+        <b>Scan this with your phone</b>
+        {% if phone_hint %}<p class="pp-hint small">Phones can't open localhost. <a href="{{ phone_hint }}{{ request.full_path.rstrip('?') }}">Switch to the Wi-Fi link</a> first.</p>{% endif %}
+      </aside>
+    </div>
+  </section>
+
+  <section class="card pp-step" id="check">
+    <header class="pp-head"><span class="pp-n">4</span><div><h2>Scores</h2></div></header>
+    <div class="pp-check">
+      <div class="pp-stat"><b>{{ scanned|length }}</b><span>sheet{{ 's' if scanned|length != 1 }} checked</span></div>
+      <div class="pp-stat {{ 'warn' if marks }}"><b>{{ marks|length }}</b><span>handwriting to mark</span></div>
+      <div class="pp-check-actions">
+        <a class="btn btn-primary btn-sm" href="?tab=results">See the scores {{ icon('arrow') }}</a>
+        {% if marks %}<a class="btn btn-sm" href="{{ url_for('exams.answers', submission_id=marks[0].id) }}">{{ icon('edit') }} Mark handwriting</a>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+{% elif tab == 'settings' %}
+  <div class="grid grid-2">
+    <form class="card stack" method="post" action="{{ url_for('exams.settings', session_id=exam.id) }}">
+      <h2>Settings</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tab" value="settings">
+      <div class="field"><label for="st-name">Exam name</label><input id="st-name" name="name" value="{{ exam.name }}" maxlength="80"></div>
+      <div class="field"><label for="st-min">Time limit for online answers (minutes)</label><input id="st-min" name="minutes" type="number" min="5" max="300" value="{{ exam.minutes }}"></div>
+      <div class="field"><label for="st-pass">Passing score (%)</label><input id="st-pass" name="passing_pct" type="number" min="1" max="100" value="{{ exam.passing_pct }}"><div class="hint">Changing it updates who passed right away.</div></div>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+    <section class="card stack">
+      <h2>Delete this exam</h2>
+      <p class="small muted">Removes the code and every student's answers for this exam. The test and its questions stay.</p>
+      <form method="post" action="{{ url_for('exams.delete', session_id=exam.id) }}" data-confirm="Delete this exam and all {{ s.taken }} students' answers? This cannot be undone.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">{{ icon('trash') }} Delete exam</button>
+      </form>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  // Save the choice as soon as it changes, then reload so the steps below show the right students.
+  const form = document.getElementById('steps-form');
+  if (!form) return;
+  form.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-step]')) return;
+    document.getElementById('steps-saved').textContent = 'Saving...';
+    fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'X-Requested-With': 'fetch', 'X-CSRF-Token': form.csrf_token.value}})
+      .then(function (r) { if (!r.ok) throw r; sessionStorage.setItem('nextest-scroll', String(window.scrollY)); location.reload(); })
+      .catch(function () { document.getElementById('steps-saved').textContent = 'Could not save. Try again.'; });
+  });
+  const y = sessionStorage.getItem('nextest-scroll');
+  if (y) { sessionStorage.removeItem('nextest-scroll'); window.scrollTo(0, +y); }
+})();
+(function () {
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const input = document.querySelector(b.dataset.copy);
+      input.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
+      b.lastChild.textContent = ' Copied';
+    });
+  });
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+
+  const list = document.getElementById('scan-list');
+  if (!list) return;
+  const url = {{ url_for('exams.scan', session_id=exam.id)|tojson }};
+  const token = {{ csrf_token()|tojson }};
+  const done = document.getElementById('scan-done');
+  let queue = Promise.resolve();
+
+  // Phone photos are large; shrink them in the browser so uploads are quick.
+  function shrink(file) {
+    if (!file.type.startsWith('image/')) return Promise.resolve(file);
+    return new Promise(function (resolve) {
+      const img = new Image();
+      img.onload = function () {
+        const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { resolve(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', {type: 'image/jpeg'}) : file); }, 'image/jpeg', 0.88);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = function () { resolve(file); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function row(name) {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="spinner" aria-hidden="true"></span><b></b><span class="small muted">Reading...</span>';
+    li.querySelector('b').textContent = name;
+    list.prepend(li);
+    return li;
+  }
+
+  function send(file) {
+    const li = row(file.name);
+    queue = queue.then(function () { return shrink(file); }).then(function (small) {
+      const body = new FormData();
+      body.append('file', small);
+      return fetch(url, {method: 'POST', body: body, headers: {'X-CSRF-Token': token}, credentials: 'same-origin'})
+        .then(function (r) { return r.json(); });
+    }).then(function (data) {
+      li.innerHTML = '';
+      const results = data.results || [{file: file.name, ok: false, error: data.error || 'Could not read it.'}];
+      results.forEach(function (r) {
+        const p = document.createElement('div');
+        p.className = r.ok ? (r.problems.length ? 'scan-warn' : 'scan-ok') : 'scan-bad';
+        const text = r.ok ? (r.student + (r.problems.length ? ': ' + r.problems.join(' ') : ': checked.')) : (r.file + ': ' + r.error);
+        p.textContent = (r.ok ? (r.problems.length ? '⚠ ' : '✓ ') : '✗ ') + text;
+        if (r.ok) { const a = document.createElement('a'); a.href = r.url; a.textContent = ' Open'; p.appendChild(a); }
+        li.appendChild(p);
+      });
+      done.hidden = false;
+    }).catch(function () {
+      li.innerHTML = '<div class="scan-bad">✗ ' + file.name + ': the upload failed. Try again.</div>';
+    });
+  }
+
+  function take(files) { Array.prototype.forEach.call(files, send); }
+  ['scan-files', 'scan-camera'].forEach(function (id) {
+    const input = document.getElementById(id);
+    input.addEventListener('change', function () { take(input.files); input.value = ''; });
+  });
+  const zone = document.querySelector('.scan-drop');
+  ['dragover', 'dragenter'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.remove('over'); }); });
+  zone.addEventListener('drop', function (e) { take(e.dataTransfer.files); });
+})();
+</script>
+{% endblock %}

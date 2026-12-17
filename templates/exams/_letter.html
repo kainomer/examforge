@@ -1,0 +1,8 @@
+{# One result letter; the note and schedule spots follow what the instructor types (app.js, data-letter). #}
+{% macro letter(m, note, when) -%}
+<dl class="mail-head"><dt>To</dt><dd>{{ m.student.student_name if m.student else '' }} &lt;{{ m.to }}&gt;</dd><dt>Subject</dt><dd>{{ m.subject }}</dd>{% if m.reply_to %}<dt>Replies</dt><dd class="muted">go to {{ m.reply_to }}</dd>{% endif %}</dl>
+<pre class="mail-body" data-letter>{% for kind, text in m.parts %}{% if kind == 'note' %}<mark data-note-out>{{ note }}</mark>{% elif kind == 'when' %}<span data-when-line {% if not when %}hidden{% endif %}>
+
+CONSULTATION
+  <mark data-when-out>{{ when }}</mark></span>{% else %}{{ text }}{% endif %}{% endfor %}</pre>
+{%- endmacro %}

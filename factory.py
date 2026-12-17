@@ -42,6 +42,15 @@ def create_app(config_class=Config, **overrides) -> Flask:
     if on_host and not app.config.get("TESTING") and app.config["SECRET_KEY"] == "dev-only-change-me":
         raise RuntimeError("SECRET_KEY is not set. Add a long random SECRET_KEY in the host's variables.")
 
+    if on_host:
+        # The host's proxy talks to the app over plain HTTP. Trust its X-Forwarded headers so
+        # links made for students (the exam link, remedial quiz links in emails) start with
+        # https:// and the real host name, not http://localhost.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        app.config["PREFERRED_URL_SCHEME"] = "https"
+    app.config["ON_FREE_HOST"] = bool(os.getenv("RENDER"))
+
     for folder in ("DATA_DIR", "PROCESSED_DIR", "CACHE_DIR", "LOG_DIR"):
         app.config[folder].mkdir(parents=True, exist_ok=True)
 
@@ -58,9 +67,14 @@ def create_app(config_class=Config, **overrides) -> Flask:
     finally:
         conn.close()
 
+    from services import keep_awake
+    keep_awake.start(app)
+
     from routes.api import api_bp
+    from routes.exams import exams_bp
     from routes.pages import pages_bp
     app.register_blueprint(pages_bp)
+    app.register_blueprint(exams_bp)
     app.register_blueprint(api_bp, url_prefix="/api")
 
     app.teardown_appcontext(close_db)

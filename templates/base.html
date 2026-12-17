@@ -15,7 +15,8 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-{% if current_user %}
+{# Student exam pages set bare_page: no sidebar even when an instructor is signed in. #}
+{% if current_user and not bare_page %}
 {% set ep = request.endpoint or '' %}
 {# One plain-language "how this page works" note per page. Shown at the top of
    the page until the user closes it (remembered per page in the browser). #}
@@ -60,6 +61,7 @@
         <a href="{{ url_for('pages.tos_list') }}" {% if ep.startswith('pages.tos') %}aria-current="page"{% endif %}>{{ icon('grid4') }} Test Blueprints</a>
         <a href="{{ url_for('pages.generate') }}" {% if ep == 'pages.generate' %}aria-current="page"{% endif %}>{{ icon('wand') }} Generate Test</a>
         <a href="{{ url_for('pages.tests') }}" {% if ep in ('pages.tests', 'pages.test_detail') %}aria-current="page"{% endif %}>{{ icon('doc') }} {{ 'Generated Tests' if chair else 'My Tests' }}</a>
+        <a href="{{ url_for('exams.scan_home') }}" {% if ep in ('exams.scan_home', 'exams.scanner') %}aria-current="page"{% endif %}>{{ icon('print') }} Scan Papers</a>
       </div>
       <div class="nav-group nav-tools">
         {% if chair %}
@@ -166,6 +168,8 @@
         {% for category, message in messages %}
           {% if category == 'error' %}
           <div class="alert alert-error" role="alert">{{ message }}</div>
+          {% elif category == 'warning' %}
+          <div class="alert alert-warn" role="status">{{ message }}</div>
           {% else %}
           {# Confirmations pop up as a toast (app.js); shown inline if scripts are off. #}
           <div class="alert alert-{{ 'success' if category == 'success' else 'info' }}" role="status" data-flash-toast>{{ message }}</div>

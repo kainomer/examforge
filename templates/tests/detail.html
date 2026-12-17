@@ -11,9 +11,69 @@
     <p>{{ test.item_count }} questions &middot; {{ test.total_points }} points &middot; {{ test.sets|length }} set{{ 's' if test.sets|length != 1 }} ({{ 'same questions, shuffled' if test.mode == 'shuffle' else 'different questions per set' }}) &middot; seed {{ test.seed }} &middot; {{ test.created_at|dt('%b %d, %Y %H:%M') }}</p>
   </div>
   <div class="page-actions">
+    <a class="btn btn-primary" href="#give">{{ icon('play') }} Give to students</a>
     <button class="btn btn-danger" data-delete="/api/tests/{{ test.id }}" data-redirect="{{ url_for('pages.tests') }}" data-title="Delete this test?" data-message="The sets and answer keys are removed. The item usage history is kept.">{{ icon('trash') }} Delete</button>
   </div>
 </div>
+
+<section class="card give-card" id="give">
+  <header class="give-head">
+    <span class="give-ic">{{ icon('clipboard') }}</span>
+    <div class="give-title">
+      <h2>Give this test to students</h2>
+      <p class="muted small">NexTest checks the answers and shows who passed and which questions were hard.</p>
+    </div>
+    <nav class="give-ways" aria-label="Ways to answer">
+      {% if exams %}
+      <a href="{{ url_for('exams.detail', session_id=exams[0].id, tab='online') }}" title="Open {{ exams[0].name }} for online answers">{{ icon('play') }} Online with a code</a>
+      <a href="{{ url_for('exams.detail', session_id=exams[0].id, tab='paper') }}" title="Print and scan answer sheets for {{ exams[0].name }}">{{ icon('print') }} Paper answer sheet</a>
+      {% else %}
+      <a href="#ex-name" data-focus-new title="Create an exam first">{{ icon('play') }} Online with a code</a>
+      <a href="#ex-name" data-focus-new title="Create an exam first">{{ icon('print') }} Paper answer sheet</a>
+      {% endif %}
+    </nav>
+    {% if exams|length > 1 %}<p class="give-ways-note small muted">These open the newest exam, {{ exams[0].name }}.</p>{% endif %}
+  </header>
+
+  {% if exams %}
+  <h3 class="give-sub">Exams for this test <span class="tab-count soft">{{ exams|length }}</span></h3>
+  <ul class="give-list">
+    {% for x in exams %}
+    <li class="give-exam {{ 'is-open' if x.online_open }}">
+      <div class="ge-main">
+        <a class="ge-name" href="{{ url_for('exams.detail', session_id=x.id) }}">{{ x.name }}</a>
+        <span class="ge-meta">{{ x.created_at|dt('%b %d, %Y') }} &middot; {{ x.minutes }} min &middot; pass at {{ x.passing_pct }}%</span>
+      </div>
+      <div class="ge-code">
+        <span class="ge-label">Code</span>
+        <code>{{ x.code }}</code>
+        {% if x.online_open %}<button class="link-copy" type="button" data-copy-text="{{ url_for('exams.take_start', code=x.code, _external=True) }}">{{ icon('copy') }}<span>Copy student link</span></button>{% endif %}
+      </div>
+      <div class="ge-stat"><b>{{ x.done or 0 }}</b><span>answered</span></div>
+      <div class="ge-state">{% if x.online_open %}<span class="badge b-approved">Open online</span>{% else %}<span class="badge b-retired">Closed</span>{% endif %}</div>
+      <div class="ge-btns">
+        <a class="btn btn-sm btn-ghost ge-scan" href="{{ url_for('exams.scanner', session_id=x.id) }}" title="Check paper answer sheets with your phone camera">{{ icon('print') }} Scan papers</a>
+        <a class="btn btn-sm ge-open" href="{{ url_for('exams.detail', session_id=x.id) }}">Open exam {{ icon('arrow') }}</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form class="give-new" method="post" action="{{ url_for('exams.create', test_id=test.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="give-new-head">
+      <h3>{{ icon('plus') }} {{ 'Start another exam' if exams else 'Start an exam' }}</h3>
+      <p class="small muted">For each class or section. Each exam gets its own code and results.</p>
+    </div>
+    <div class="give-form">
+      <div class="field"><label for="ex-name">Exam name</label><input id="ex-name" name="name" type="text" maxlength="80" placeholder="For example: BSIT 3A Midterm"><span class="hint">Students see this name.</span></div>
+      <div class="field"><label for="ex-min">Time limit</label><div class="unit-input"><input id="ex-min" name="minutes" type="number" min="5" max="300" value="60"><span>min</span></div><span class="hint">5 to 300 minutes</span></div>
+      <div class="field"><label for="ex-pass">Passing score</label><div class="unit-input"><input id="ex-pass" name="passing_pct" type="number" min="1" max="100" value="60"><span>%</span></div><span class="hint">Below this is failed</span></div>
+      <button class="btn btn-primary" type="submit">{{ icon('plus') }} Create exam</button>
+    </div>
+  </form>
+</section>
 
 <div class="check-bar">
   <p><b>Check the questions:</b> the right answer is shown in green (the right choice, or the answer under the question). Something wrong? Click the item number (for example #12) to fix that question.</p>
@@ -32,6 +92,7 @@
     <a class="btn btn-sm" href="{{ url_for('pages.test_print', test_id=test.id, label=s.label, key=1) }}" target="_blank" rel="noopener">{{ icon('print') }} Print answer key</a>
     <a class="btn btn-sm" href="{{ url_for('pages.test_pdf', test_id=test.id, label=s.label) }}">{{ icon('download') }} PDF</a>
     <a class="btn btn-sm" href="{{ url_for('pages.test_pdf', test_id=test.id, label=s.label, key=1) }}">{{ icon('download') }} Answer key PDF</a>
+    <a class="btn btn-sm" href="{{ url_for('pages.test_zip', test_id=test.id) }}">{{ icon('download') }} All sets and keys (ZIP)</a>
   </div>
   <div class="grid grid-detail">
     <div class="paper">
@@ -59,6 +120,14 @@
 {% block scripts %}
 <script>
 (function () {
+  document.querySelectorAll('[data-copy-text]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const text = b.dataset.copyText, label = b.querySelector('span');
+      const done = function () { label.textContent = 'Copied!'; setTimeout(function () { label.textContent = 'Copy student link'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt('Copy this link:', text); });
+      else prompt('Copy this link:', text);
+    });
+  });
   const box = document.getElementById('show-answers');
   if (!box) return;
   const apply = function () { document.body.classList.toggle('hide-answers', !box.checked); localStorage.setItem('ef-show-answers', box.checked ? '1' : '0'); };
