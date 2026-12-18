@@ -32,7 +32,7 @@
   </li>
   {% endfor %}
 </ul>
-<p class="small muted sh-tip">{{ icon('info') }} On a computer? Open an exam's <b>Print sheets</b> page: it has a QR code that opens the scanner on your phone.</p>
+<p class="small muted sh-tip">{{ icon('info') }} <span>Use the same site on your computer and phone: <b class="sh-host">{{ request.host }}</b>, signed in with the same account. On a computer, <b>Practice</b> and <b>Print sheets</b> show a QR code that opens the scanner on your phone.</span></p>
 {% else %}
 <section class="card empty-state">
   <h2>No exams yet</h2>

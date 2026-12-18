@@ -30,8 +30,12 @@ class Config:
     OPENTDB_CACHE_HOURS = int(os.getenv("OPENTDB_CACHE_HOURS", "24"))
     HTTP_TIMEOUT = float(os.getenv("HTTP_TIMEOUT", "6"))
     # Result emails to students go through Brevo (free plan). Without a key, emails are only previewed.
+    # Result emails go through Mailjet or Brevo (both have free plans and send over HTTPS,
+    # which free hosts allow). Set the keys of one of them, plus a verified sender address.
+    MAILJET_API_KEY = os.getenv("MAILJET_API_KEY", "")
+    MAILJET_SECRET_KEY = os.getenv("MAILJET_SECRET_KEY", "")
     BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
-    MAIL_FROM = os.getenv("MAIL_FROM", "")              # a sender address verified in Brevo
+    MAIL_FROM = os.getenv("MAIL_FROM", "")              # a sender address verified in Mailjet or Brevo
     MAIL_FROM_NAME = os.getenv("MAIL_FROM_NAME", "NexTest")
 
     # Business rules
@@ -56,4 +60,6 @@ class TestConfig(Config):
     AUTO_CATALOG = False
     SECRET_KEY = "test-secret"
     BREVO_API_KEY = ""           # tests never send real email
+    MAILJET_API_KEY = ""
+    MAILJET_SECRET_KEY = ""
     MAIL_FROM = ""

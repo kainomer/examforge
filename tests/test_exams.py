@@ -85,6 +85,17 @@ class TestOnline(ExamCase):
         again = self.form_post(f"/take/{exam['code']}", {"name": "Ana Reyes", "email": "ana@school.edu"})
         self.assertIn("already submitted", again.get_data(as_text=True))
 
+    def test_back_button_after_submitting_does_not_show_the_exam_again(self):
+        exam = self.new_exam()
+        self.form_post(f"/exams/{exam['id']}/settings", {"online_open": "1"})
+        self.start(exam)
+        page = self.client.get(f"/take/{exam['code']}/exam")
+        self.assertIn("no-store", page.headers["Cache-Control"])     # the browser keeps no copy for Back
+        self.form_post(f"/take/{exam['code']}/exam", self.right_answers("A"))
+        again = self.client.get(f"/take/{exam['code']}/exam")
+        self.assertIn("/done", again.headers["Location"])
+        self.assertTrue(self.client.get(f"/take/{exam['code']}/alive").get_json()["submitted"])
+
     def test_closing_stops_new_students_but_not_those_answering(self):
         exam = self.new_exam()
         self.form_post(f"/exams/{exam['id']}/settings", {"online_open": "1"})
@@ -365,6 +376,37 @@ class TestAfterFailing(TestResults):
             self.assertEqual(follow_up.status_for(self.conn, self.exam, self.low)["status"], "emailed")
         finally:
             self.app.config.update(BREVO_API_KEY="", MAIL_FROM="")
+
+    def test_emails_go_through_mailjet_when_its_keys_are_set(self):
+        from unittest import mock
+        self.app.config.update(MAILJET_API_KEY="mj-key", MAILJET_SECRET_KEY="mj-secret", MAIL_FROM="teacher@school.edu")
+        try:
+            with mock.patch("services.follow_up.requests.post") as post:
+                post.return_value.status_code = 200
+                self.form_post(f"/exams/{self.exam['id']}/emails/send", {"ids": [str(self.low)], "message": "Hi"})
+            self.assertEqual(post.call_args.args[0], "https://api.mailjet.com/v3.1/send")
+            self.assertEqual(post.call_args.kwargs["auth"], ("mj-key", "mj-secret"))
+            msg = post.call_args.kwargs["json"]["Messages"][0]
+            self.assertEqual(msg["To"], [{"Email": "low@x.edu"}])
+            self.assertEqual(msg["From"]["Email"], "teacher@school.edu")
+            self.assertIn("WHAT TO REVIEW", msg["TextPart"])
+            from services import follow_up
+            self.assertEqual(follow_up.status_for(self.conn, self.exam, self.low)["status"], "emailed")
+        finally:
+            self.app.config.update(MAILJET_API_KEY="", MAILJET_SECRET_KEY="", MAIL_FROM="")
+
+    def test_a_refused_mailjet_key_is_explained(self):
+        from unittest import mock
+        from services import follow_up
+        self.app.config.update(MAILJET_API_KEY="bad", MAILJET_SECRET_KEY="bad", MAIL_FROM="teacher@school.edu")
+        try:
+            with self.app.app_context(), mock.patch("services.follow_up.requests.post") as post:
+                post.return_value.status_code = 401
+                status, why = follow_up.send_email("a@x.edu", "Hi", "Body")
+            self.assertEqual(status, "failed")
+            self.assertIn("MAILJET_API_KEY", why)
+        finally:
+            self.app.config.update(MAILJET_API_KEY="", MAILJET_SECRET_KEY="", MAIL_FROM="")
 
     def test_remedial_quiz_and_passing_it(self):
         res = self.form_post(f"/exams/{self.exam['id']}/remedial", {"items": "6", "minutes": "20"})
