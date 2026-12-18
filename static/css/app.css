@@ -2815,3 +2815,12 @@ td > .u-sets:only-child { margin-top: 0; }
 .pp-head { align-items: center; }
 .pp-phone > b { text-align: center; }
 .pp-hint { word-break: normal; overflow-wrap: anywhere; text-align: center; }
+
+/* Scan Papers on phones */
+.sh-tip { align-items: flex-start; } .sh-tip svg { flex: none; margin-top: 2px; } .sh-host { overflow-wrap: anywhere; }
+.sh-actions { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .sh-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sh-actions .btn-primary { grid-column: 1 / -1; order: -1; }
+  .sh-actions .btn { min-width: 0; }
+}

@@ -33,16 +33,50 @@ DEFAULT_MESSAGE = ("Please review the lessons above before our next assessment. 
 
 # ---- sending ----------------------------------------------------------------
 
-def email_ready() -> bool:
+def mail_service() -> str:
+    """Which email service is set up: mailjet, brevo, or an empty string for none."""
     cfg = current_app.config
-    return bool(cfg.get("BREVO_API_KEY") and cfg.get("MAIL_FROM"))
+    if not cfg.get("MAIL_FROM"):
+        return ""
+    if cfg.get("MAILJET_API_KEY") and cfg.get("MAILJET_SECRET_KEY"):
+        return "mailjet"
+    return "brevo" if cfg.get("BREVO_API_KEY") else ""
+
+
+def email_ready() -> bool:
+    return bool(mail_service())
+
+
+def _send_mailjet(cfg, to, subject, text, reply_to):
+    message = {"From": {"Email": cfg["MAIL_FROM"], "Name": cfg.get("MAIL_FROM_NAME") or "NexTest"},
+               "To": [{"Email": to}], "Subject": subject, "TextPart": text}
+    if reply_to:
+        message["ReplyTo"] = {"Email": reply_to}           # replies go to the instructor
+    res = requests.post("https://api.mailjet.com/v3.1/send",
+                        auth=(cfg["MAILJET_API_KEY"], cfg["MAILJET_SECRET_KEY"]),
+                        json={"Messages": [message]}, timeout=cfg.get("HTTP_TIMEOUT", 6))
+    if res.status_code >= 300:
+        if res.status_code == 401:
+            return "failed", "The email service refused the keys (401). Check MAILJET_API_KEY and MAILJET_SECRET_KEY."
+        try:
+            why = res.json()["Messages"][0]["Errors"][0]["ErrorMessage"]
+        except (ValueError, KeyError, IndexError, TypeError):
+            why = ""
+        return "failed", f"The email service refused it ({res.status_code}){': ' + why if why else '.'}"
+    return "sent", ""
 
 
 def send_email(to: str, subject: str, text: str, reply_to: str = "") -> tuple:
     """Send one plain-text email. Returns (status, detail); status is sent, not_sent or failed."""
-    if not email_ready():
+    service = mail_service()
+    if not service:
         return "not_sent", "Email is not set up on this server, so it was not sent."
     cfg = current_app.config
+    if service == "mailjet":
+        try:
+            return _send_mailjet(cfg, to, subject, text, reply_to)
+        except requests.RequestException:
+            return "failed", "Could not reach the email service."
     try:
         res = requests.post(
             "https://api.brevo.com/v3/smtp/email",

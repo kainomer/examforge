@@ -3,7 +3,7 @@
 Instructor pages need a sign-in. The /take pages are for students and need
 only the exam code; they never show the answer key.
 """
-from flask import (Blueprint, Response, abort, flash, jsonify, redirect, render_template,
+from flask import (Blueprint, Response, abort, flash, jsonify, make_response, redirect, render_template,
                    request, session, url_for)
 from flask import g
 
@@ -547,8 +547,12 @@ def take_exam(code):
     entries = [{k: v for k, v in e.items() if k != "answer"}
                for e in exam_service.set_entries(exam["test"], sub["set_label"])]
     ends = exam_service.deadline(exam, sub)
-    return render_template("take/exam.html", exam=exam, sub=sub, parts=group_parts(entries),
-                           ends_at=ends.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    page = make_response(render_template("take/exam.html", exam=exam, sub=sub, parts=group_parts(entries),
+                                         ends_at=ends.strftime("%Y-%m-%dT%H:%M:%SZ")))
+    # Never keep this page in the browser's history cache: after submitting, the Back button
+    # must ask the server again (which sends the student to the done page), not show the old form.
+    page.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return page
 
 
 @exams_bp.get("/take/<code>/alive")

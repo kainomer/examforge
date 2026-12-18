@@ -49,6 +49,7 @@
 <script>
 (function () {
   const form = document.getElementById('exam-form');
+  const DONE = {{ url_for('exams.take_done', code=exam.code)|tojson }};
   const key = 'nextest-' + {{ exam.code|tojson }} + '-' + {{ sub.id }};
   const ends = new Date({{ ends_at|tojson }}).getTime();
   const timer = document.getElementById('timer');
@@ -142,7 +143,10 @@
     if (sending) return;
     fetch({{ url_for('exams.take_alive', code=exam.code)|tojson }}, {credentials: 'same-origin', cache: 'no-store'})
       .then(function (r) {
-        if (r.ok) { connAlert.hidden = true; return; }
+        if (r.ok) {
+          connAlert.hidden = true;
+          return r.json().then(function (d) { if (d.submitted) { sending = true; location.replace(DONE); } }).catch(function () {});
+        }
         return r.json().catch(function () { return {}; }).then(function (d) {
           connAlert.textContent = d.reason === 'exam'
             ? 'The exam server restarted and this exam is no longer on it. Your answers are kept on this device. Do not close this page, and tell your instructor.'
@@ -157,6 +161,9 @@
   }
   setInterval(alive, 240000);
   window.addEventListener('online', alive);
+  // Opened again with Back after submitting: the browser may show its saved copy of this page.
+  // Ask the server, which sends a submitted student to the done page.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { sending = false; alive(); } });
 
   window.addEventListener('beforeunload', function (e) { if (!sending) { e.preventDefault(); e.returnValue = ''; } });
 })();
