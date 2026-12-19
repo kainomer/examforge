@@ -408,6 +408,7 @@
         <form method="post" action="{{ url_for('exams.settings', session_id=exam.id) }}" class="stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tab" value="paper">
           <textarea name="roster" rows="5" aria-label="Class list: class no, name, email" placeholder="1, Juan Dela Cruz, juan@school.edu.ph&#10;2, Maria Santos, maria@school.edu.ph">{{ exam.roster }}</textarea>
+          <p class="small muted">One per line: class no, name, email. Saving also fills in sheets already scanned.</p>
           <button class="btn btn-sm" type="submit">Save class list</button>
         </form>
       </details>
