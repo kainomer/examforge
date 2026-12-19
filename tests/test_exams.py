@@ -819,6 +819,21 @@ class TestPracticeSheet(ExamCase):
         self.form_post(f"/exams/{exam['id']}/practice/clear", {})
         self.assertEqual(exam_service.practice_scans(self.conn, exam["id"]), [])
 
+    def test_practice_sheet_for_a_student_in_the_class_list(self):
+        exam = self.new_exam()
+        self.form_post(f"/exams/{exam['id']}/settings", {"tab": "paper", "roster": "5, Ana Reyes, ana@x.edu"})
+        page = self.client.get(f"/exams/{exam['id']}/practice?set=A&seed=3&no=5").get_data(as_text=True)
+        self.assertIn("Name:  Ana Reyes", page)                       # the sheet shows the student's name
+        self.assertIn("class no. <b>05</b>", page)
+        self.assertIn('value="5" selected', page)
+        self.assertIn("class no. <b>99</b>", self.client.get(f"/exams/{exam['id']}/practice?no=500").get_data(as_text=True))
+        given = A.practice_answers(exam_service.set_entries(self.test, "A"), 3)
+        photo = draw_sheet(self.test, exam["id"], "A", 5, given)
+        out = self.client.post(f"/exams/{exam['id']}/scan", data={"file": (io.BytesIO(png(photo)), "screen.jpg")},
+                               headers={"X-CSRF-Token": self._csrf()}, content_type="multipart/form-data").get_json()["results"][0]
+        self.assertEqual(out["student"], "Ana Reyes")                 # counts as the student, so emails can be tried
+        self.assertEqual(self.conn.execute("SELECT email FROM submissions WHERE id = ?", (out["submission_id"],)).fetchone()[0], "ana@x.edu")
+
     def test_svg_has_the_marks_and_shaded_set(self):
         exam = self.new_exam()
         svg = A.practice_svg(self.test, exam, 0, "A", {})

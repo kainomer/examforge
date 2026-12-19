@@ -140,15 +140,27 @@ def practice(session_id):
         seed = int(request.args.get("seed", ""))
     except ValueError:
         seed = random.randint(1, 99999)
+    # The class number shaded on the sheet: 99 is "Practice sheet"; a number from the class list
+    # makes the scan count as that student, to try the class list and emails without printing.
+    roster = sorted(exam_service.parse_roster(exam["roster"]).values(), key=lambda s: s["class_no"])
+    try:
+        class_no = int(request.args.get("no", answer_sheet.PRACTICE_CLASS_NO))
+    except ValueError:
+        class_no = answer_sheet.PRACTICE_CLASS_NO
+    if not 1 <= class_no <= 99:
+        class_no = answer_sheet.PRACTICE_CLASS_NO
+    student = next((s for s in roster if s["class_no"] == class_no), None)
     entries = exam_service.set_entries(exam["test"], label)
     given = answer_sheet.practice_answers(entries, seed)
     pages = len(answer_sheet.build_layout(exam["test"]))
-    svgs = [answer_sheet.practice_svg(exam["test"], exam, i, label, given) for i in range(pages)]
+    svgs = [answer_sheet.practice_svg(exam["test"], exam, i, label, given, class_no=class_no,
+                                     name=student["name"] if student else "Practice sheet") for i in range(pages)]
     right = sum(e["points"] for e in entries if e["item_type"] != "identification"
                 and given.get(e["no"]) == (exam_service.right_letter(e) if e["item_type"] == "mcq" else e["answer"]))
     written = [e for e in entries if e["item_type"] == "identification"]
     return render_template("exams/practice.html", exam=exam, test=exam["test"], label=label, labels=labels,
                            seed=seed, svgs=svgs, right=right, total=sum(e["points"] for e in entries),
+                           roster=roster, class_no=class_no, student=student,
                            written=len(written), written_points=sum(e["points"] for e in written),
                            practice_n=len(exam_service.practice_scans(conn, session_id)), phone_hint=_phone_hint())
 

@@ -280,7 +280,7 @@ def practice_answers(entries: list, seed: int, right_share: float = 0.75) -> dic
 
 
 def practice_svg(test: dict, session: dict, page_index: int, label: str, answers: dict,
-                 class_no: int = PRACTICE_CLASS_NO) -> str:
+                 class_no: int = PRACTICE_CLASS_NO, name: str = "Practice sheet") -> str:
     """One page of a filled answer sheet as SVG (units are mm), drawn from the same layout as the PDF."""
     from html import escape
     page = build_layout(test)[page_index]
@@ -306,7 +306,7 @@ def practice_svg(test: dict, session: dict, page_index: int, label: str, answers
 
     text(105, 25.5, f"PRACTICE SHEET: {test['title']}", 3.9, "bold", "middle")
     text(105, 30.5, f"{session['name']}  |  Code {session['code']}  |  Page {page.index + 1}", 2.9, anchor="middle")
-    text(14, 41, "Name:  Practice sheet", 3.4, family="'Segoe Print', 'Comic Sans MS', cursive")
+    text(14, 41, f"Name:  {name[:40]}", 3.4, family="'Segoe Print', 'Comic Sans MS', cursive")
     for t, y in (("Set", SET_Y), ("Class no. tens", TENS_Y), ("Class no. ones", ONES_Y)):
         text(14, y + 1, t, 3, "bold")
     for i, lab in enumerate(labels):

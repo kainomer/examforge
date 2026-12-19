@@ -23,6 +23,10 @@
     .pr-row .btn { flex: 1 1 auto; justify-content: center; }
     .pr-warn { padding: 10px 12px; border-radius: 12px; background: #fff6e5; border: 1px solid #f2d39b; font-size: .82rem; color: #7a4b00; }
     .pr-warn code { font-weight: 800; }
+    .pr-who { display: grid; gap: 6px; font-size: .86rem; }
+    .pr-who label { font-weight: 800; }
+    .pr-who select { padding: 9px 10px; border-radius: 10px; border: 1px solid #cfdcd5; font: inherit; background: #fff; }
+    .pr-who small { color: #5b6b63; line-height: 1.45; }
     @media (max-width: 900px) { .pr-wrap { grid-template-columns: 1fr; } .pr-sheets svg { height: auto; width: 100%; } .pr-side { position: static; } }
   </style>
 </head>
@@ -49,14 +53,24 @@
       <small>Opens the scanner on your phone</small>
     </div>
     <div class="pr-expect">
-      <small>This sheet is <b>Set {{ label }}</b>, class no. 99. The scanner should show:</small>
+      <small>This sheet is <b>Set {{ label }}</b>, class no. <b>{{ '%02d'|format(class_no) }}</b>{% if student %} (<b>{{ student.name }}</b>){% endif %}. The scanner should show:</small>
       <b class="big">{{ right|round(1)|string|replace('.0', '') }} of {{ total|round(1)|string|replace('.0', '') }} points</b>
       {% if written %}<small>plus {{ written }} handwritten answer{{ 's' if written != 1 }} for you to mark ({{ written_points|round(1)|string|replace('.0', '') }} points).</small>{% endif %}
     </div>
     <div class="pr-row">
-      <a class="btn btn-sm btn-primary" href="{{ url_for('exams.practice', session_id=exam.id) }}">{{ icon('generate') }} Another sheet</a>
-      {% for l in labels if labels|length > 1 %}<a class="btn btn-sm {{ 'btn-primary' if l == label }}" href="{{ url_for('exams.practice', session_id=exam.id, set=l) }}">Set {{ l }}</a>{% endfor %}
+      <a class="btn btn-sm btn-primary" href="{{ url_for('exams.practice', session_id=exam.id, no=class_no) }}">{{ icon('generate') }} Another sheet</a>
+      {% for l in labels if labels|length > 1 %}<a class="btn btn-sm {{ 'btn-primary' if l == label }}" href="{{ url_for('exams.practice', session_id=exam.id, set=l, no=class_no) }}">Set {{ l }}</a>{% endfor %}
     </div>
+    <form method="get" action="{{ url_for('exams.practice', session_id=exam.id) }}" class="pr-who">
+      <label for="pr-no">Class no. on the sheet</label>
+      <select id="pr-no" name="no" onchange="this.form.submit()">
+        <option value="99" {{ 'selected' if class_no == 99 }}>99 &middot; Practice sheet (not a student)</option>
+        {% for s in roster %}<option value="{{ s.class_no }}" {{ 'selected' if class_no == s.class_no }}>{{ '%02d'|format(s.class_no) }} &middot; {{ s.name }}{{ ' (no email)' if not s.email }}</option>{% endfor %}
+      </select>
+      <input type="hidden" name="set" value="{{ label }}">
+      <noscript><button class="btn btn-sm" type="submit">Use</button></noscript>
+      {% if not roster %}<small>Add a class list on the Paper exam tab to pick a student here.</small>{% elif class_no != 99 %}<small>This scan counts as a real result for {{ student.name if student else 'this class number' }}, so you can try the emails. Delete it later from the Students tab.</small>{% endif %}
+    </form>
     <form method="post" action="{{ url_for('exams.practice_clear', session_id=exam.id) }}" class="pr-row">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ url_for('exams.practice', session_id=exam.id, set=label, seed=seed) }}">
