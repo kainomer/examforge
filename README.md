@@ -345,7 +345,7 @@ What each test file covers:
    (Or **New > Web Service** and enter the same build and start commands and the variables from `.env.example` by hand.)
 4. After the first deploy, open the URL: the empty database seeds itself in a few seconds.
 5. Test on the live URL: sign in, upload a lesson, generate a test, import from Open Trivia DB, register a new user.
-6. Put the live URL at the top of this README, in the repository's About box and in the group sign-up sheet. Every merge to `main` redeploys automatically.
+6. Put the live URL at the top of this README and in the repository's About box. Every merge to `main` redeploys automatically.
 
 The app refuses to start on Render (or Railway) without a real `SECRET_KEY`, so a deployed copy can never run with the development secret.
 
