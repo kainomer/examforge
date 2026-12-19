@@ -192,6 +192,27 @@ def png(img):
 
 
 class TestPaperSheets(ExamCase):
+    def test_class_list_saved_after_scanning_fills_in_names_and_emails(self):
+        exam = self.new_exam()
+        def scanned(no, name, email=None, note=""):
+            self.conn.execute("""INSERT INTO submissions (session_id, set_label, student_name, student_no, email, source, note, submitted_at)
+                                 VALUES (?, 'A', ?, ?, ?, 'scan', ?, datetime('now'))""", (exam["id"], name, f"#{no:02d}", email, note))
+        scanned(1, "Class no. 1", note="Class no. 01 is not in the class list.")
+        scanned(2, "Maria (typed by hand)")                    # a name typed by the instructor is kept
+        scanned(3, "Class no. 3", email="own@x.edu")            # an email typed by hand is kept
+        scanned(4, "Class no. 4")                               # not in the list: left alone
+        self.conn.commit()
+        res = self.form_post(f"/exams/{exam['id']}/settings", {"tab": "paper", "roster":
+                             "1, Ana Reyes, ana@x.edu\n2, Maria Santos, maria@x.edu\n3, Bea Cruz, bea@x.edu"})
+        rows = {r["student_no"]: r for r in self.conn.execute(
+            "SELECT student_no, student_name, email, note FROM submissions WHERE session_id = ?", (exam["id"],))}
+        self.assertEqual((rows["#01"]["student_name"], rows["#01"]["email"]), ("Ana Reyes", "ana@x.edu"))
+        self.assertEqual(rows["#01"]["note"], "")                                   # the old warning is gone
+        self.assertEqual((rows["#02"]["student_name"], rows["#02"]["email"]), ("Maria (typed by hand)", "maria@x.edu"))
+        self.assertEqual((rows["#03"]["student_name"], rows["#03"]["email"]), ("Bea Cruz", "own@x.edu"))
+        self.assertEqual((rows["#04"]["student_name"], rows["#04"]["email"]), ("Class no. 4", None))
+        self.assertIn("/exams/", res.headers["Location"])
+
     def test_answer_sheet_pdf(self):
         exam = self.new_exam()
         res = self.client.get(f"/exams/{exam['id']}/answer-sheet.pdf?copies=3")

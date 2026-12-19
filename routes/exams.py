@@ -67,7 +67,17 @@ def detail(session_id):
 def settings(session_id):
     try:
         exam_service.update_session(get_db(), session_id, g.user, request.form)
-        flash("Saved.", "success")
+        message = "Saved."
+        if "roster" in request.form:
+            # Sheets scanned before the class list was saved get their names and emails now.
+            done = exam_service.apply_roster(get_db(), session_id)
+            if done["updated"]:
+                message = (f"Class list saved. {done['updated']} scanned sheet{'s' if done['updated'] != 1 else ''} "
+                           "now show the student's name and email.")
+            if done["skipped"]:
+                message += (" Not changed (that email is already used by another student here): class no. "
+                            + ", ".join(f"{n:02d}" for n in done["skipped"]) + ".")
+        flash(message, "success")
     except ValidationError as err:
         flash(str(err), "error")
     return redirect(url_for("exams.detail", session_id=session_id, tab=request.form.get("tab", "results")))

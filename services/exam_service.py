@@ -401,6 +401,39 @@ def add_scanned(conn, session: dict, read) -> dict:
     return {"submission_id": submission_id, "student": name, "problems": problems}
 
 
+def apply_roster(conn, session_id: int) -> dict:
+    """Give sheets scanned before the class list was saved their student's name and email.
+    A name or email typed by hand is kept. Returns {"updated": n, "skipped": [class numbers]}."""
+    import sqlite3
+    row = conn.execute("SELECT roster FROM exam_sessions WHERE id = ?", (session_id,)).fetchone()
+    roster = parse_roster(row["roster"] if row else "")
+    updated, skipped = 0, []
+    for sub in conn.execute("SELECT id, student_no, student_name, email, note FROM submissions "
+                            "WHERE session_id = ? AND source = 'scan' AND student_no LIKE '#%'", (session_id,)).fetchall():
+        try:
+            number = int(sub["student_no"][1:])
+        except ValueError:
+            continue
+        student = roster.get(number)
+        if student is None:
+            continue
+        placeholder = sub["student_name"] in (f"Class no. {number}", f"Class no. {number:02d}", "Unknown student")
+        name = student["name"] if placeholder else sub["student_name"]
+        email = sub["email"] or student["email"] or None
+        if name == sub["student_name"] and email == sub["email"]:
+            continue
+        note = "; ".join(p for p in (sub["note"] or "").split("; ")
+                         if p and not p.endswith("is not in the class list.") and not p.startswith("No class number"))
+        try:
+            conn.execute("UPDATE submissions SET student_name = ?, email = ?, note = ? WHERE id = ?",
+                         (name, email, note, sub["id"]))
+            updated += 1
+        except sqlite3.IntegrityError:          # that email already belongs to another student in this exam
+            skipped.append(number)
+    conn.commit()
+    return {"updated": updated, "skipped": skipped}
+
+
 def rename_submission(conn, submission_id: int, user, name: str, email: str) -> None:
     sub = get_submission(conn, submission_id)
     get_session(conn, sub["session_id"], user)
